@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ركن الصقر | Falcon Corner — ألعاب PC، بلايستيشن، غرف خاصة، بلوت</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%2305070d'/%3E%3Cpolygon points='40,16 82,22 104,44 98,54 106,70 96,74 92,58 76,56 72,76 62,104 34,88 14,76 22,42' fill='none' stroke='%23eab308' stroke-width='4.5' stroke-linejoin='round'/%3E%3Cpolygon points='57,39 74,41 68,49 58,47' fill='%2338bdf8'/%3E%3C/svg%3E">
+    <link id="site-favicon" rel="icon" type="image/jpeg" href="falcon-logo.jpg">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,13 +39,14 @@
         }
         .floating-sticker {
             position: absolute;
-            border-radius: 9999px;
+            border-radius: 18px;
             background: rgba(15, 23, 42, 0.72);
             border: 1.5px solid rgba(234, 179, 8, 0.28);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(56, 189, 248, 0.14);
             display: flex;
             align-items: center;
             justify-content: center;
+            overflow: hidden;
             will-change: transform;
             animation-timing-function: ease-in-out;
             animation-iteration-count: infinite;
@@ -67,19 +68,23 @@
             100% { transform: translate3d(-44px, -26px, 0) rotate(-7deg); opacity: 0.23; }
         }
 
-        @keyframes falconStrobeFlicker {
-            0%, 100% { opacity: 1; filter: drop-shadow(0 0 14px rgba(234, 179, 8, 0.75)) drop-shadow(0 0 8px rgba(56, 189, 248, 0.5)); }
-            18% { opacity: 0.12; filter: none; }
-            22% { opacity: 0.96; filter: drop-shadow(0 0 14px rgba(234, 179, 8, 0.75)); }
-            48% { opacity: 1; }
-            50% { opacity: 0.08; filter: none; }
-            54% { opacity: 0.92; }
-            78% { opacity: 1; }
-            80% { opacity: 0.15; filter: none; }
-            84% { opacity: 1; }
+        /* وميض خافت وانسيابي: تخفت الإضاءة وترجع بدون انقطاع أو إطفاء كامل */
+        @keyframes falconDimPulse {
+            0%, 100% {
+                opacity: 1;
+                filter: brightness(1) drop-shadow(0 0 14px rgba(234, 179, 8, 0.65)) drop-shadow(0 0 8px rgba(56, 189, 248, 0.35));
+            }
+            45% {
+                opacity: 0.62;
+                filter: brightness(0.76) drop-shadow(0 0 5px rgba(234, 179, 8, 0.22));
+            }
+            72% {
+                opacity: 0.88;
+                filter: brightness(0.94) drop-shadow(0 0 11px rgba(234, 179, 8, 0.5));
+            }
         }
         .falcon-flicker {
-            animation: falconStrobeFlicker 3.2s infinite;
+            animation: falconDimPulse 3.6s ease-in-out infinite;
         }
 
         @keyframes redOfferScrollRtl {
@@ -141,7 +146,7 @@
     <header class="sticky top-0 z-50 falcon-panel border-b border-amber-500/20 shadow-2xl">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
             <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="flex items-center gap-3 shrink-0">
-                <div id="header-falcon-logo" class="w-12 h-12 rounded-2xl bg-black/90 border border-amber-400/50 flex items-center justify-center p-1.5"></div>
+                <div id="header-falcon-logo" class="w-12 h-12 rounded-2xl bg-black/90 border border-amber-400/50 flex items-center justify-center p-1 overflow-hidden"></div>
                 <div class="flex flex-col text-start">
                     <span class="text-lg sm:text-xl font-black text-white leading-tight">
                         ركن الصقر <span class="text-amber-400">| Falcon Corner</span>
@@ -212,9 +217,9 @@
                 </div>
 
                 <!-- شعار الصقر الرئيسي -->
-                <div class="mx-auto lg:mx-0 w-44 h-44 sm:w-52 sm:h-52 rounded-3xl bg-black/75 border border-amber-400/40 flex flex-col items-center justify-center p-4 shadow-2xl shrink-0">
+                <div class="mx-auto lg:mx-0 w-44 h-44 sm:w-52 sm:h-52 rounded-3xl bg-black/75 border border-amber-400/40 flex flex-col items-center justify-center p-3 shadow-2xl shrink-0">
                     <div id="hero-falcon-logo"></div>
-                    <span class="text-xs font-black text-amber-300 mt-1">ركن الصقر</span>
+                    <span class="text-xs font-black text-amber-300 mt-1.5">ركن الصقر</span>
                     <span class="text-[10px] font-bold text-sky-300 tracking-wider">FALCON CORNER</span>
                 </div>
             </div>
@@ -467,6 +472,9 @@
         const OWNER_EMAIL = 'mddbadr@gmail.com';
         const MAX_STAFF_DELETES = 3;
 
+        // غيّر هذا المسار إذا سميت الصورة باسم مختلف أو حطيتها في مجلد فرعي
+        const FALCON_LOGO_SRC = 'falcon-logo.jpg';
+
         const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
             : null;
@@ -474,42 +482,20 @@
         let currentLang = localStorage.getItem('falcon_lang') === 'en' ? 'en' : 'ar';
 
         function getFalconLogoSvg(extraClass = 'w-28 h-28 sm:w-32 sm:h-32 falcon-flicker') {
-            return `
-            <svg viewBox="0 0 120 120" class="${extraClass}" aria-label="شعار ركن الصقر">
-                <defs>
-                    <linearGradient id="falconGoldUnified" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#f3d27a"/>
-                        <stop offset="50%" stop-color="#d4a843"/>
-                        <stop offset="100%" stop-color="#a87c24"/>
-                    </linearGradient>
-                    <radialGradient id="falconBlueEye" cx="50%" cy="50%" r="55%">
-                        <stop offset="0%" stop-color="#7dd3fc"/>
-                        <stop offset="55%" stop-color="#0ea5e9"/>
-                        <stop offset="100%" stop-color="#0369a1"/>
-                    </radialGradient>
-                </defs>
-                <polygon points="40,16 82,22 104,44 98,54 106,70 96,74 92,58 76,56 72,76 62,104 34,88 14,76 22,42"
-                         fill="rgba(255,255,255,0.04)" stroke="url(#falconGoldUnified)" stroke-width="3.2" stroke-linejoin="round"/>
-                <polyline points="40,16 54,38 82,22" fill="none" stroke="url(#falconGoldUnified)" stroke-width="2.4" stroke-linejoin="round"/>
-                <polyline points="54,38 76,34 82,22" fill="none" stroke="url(#falconGoldUnified)" stroke-width="2.2" stroke-linejoin="round"/>
-                <polyline points="22,42 54,38 42,58 14,76" fill="none" stroke="url(#falconGoldUnified)" stroke-width="2.3" stroke-linejoin="round"/>
-                <polyline points="42,58 60,54 76,34" fill="none" stroke="url(#falconGoldUnified)" stroke-width="2.2" stroke-linejoin="round"/>
-                <polyline points="76,34 94,45 76,56" fill="none" stroke="url(#falconGoldUnified)" stroke-width="2.2" stroke-linejoin="round"/>
-                <polyline points="76,56 96,52 98,54" fill="none" stroke="url(#falconGoldUnified)" stroke-width="2.2"/>
-                <circle cx="85" cy="46" r="1.6" fill="#d4a843"/>
-                <polyline points="42,58 60,54 62,104" fill="none" stroke="url(#falconGoldUnified)" stroke-width="2.4" stroke-linejoin="round"/>
-                <polyline points="60,54 76,56 62,82" fill="none" stroke="url(#falconGoldUnified)" stroke-width="2.2" stroke-linejoin="round"/>
-                <polyline points="14,76 42,74 62,104" fill="none" stroke="url(#falconGoldUnified)" stroke-width="2.2" stroke-linejoin="round"/>
-                <polygon points="57,39 74,41 68,49 58,47" fill="url(#falconBlueEye)" stroke="#bae6fd" stroke-width="1.3" stroke-linejoin="round"/>
-                <polygon points="62,41 69,42 66,46" fill="#e0f2fe" opacity="0.85"/>
-            </svg>`;
+            return `<img src="${FALCON_LOGO_SRC}" alt="شعار ركن الصقر" class="${extraClass} object-contain rounded-2xl select-none" />`;
         }
 
         function renderBrandLogos() {
             const headerLogo = document.getElementById('header-falcon-logo');
-            if (headerLogo) headerLogo.innerHTML = getFalconLogoSvg('w-9 h-9 falcon-flicker');
+            if (headerLogo) headerLogo.innerHTML = getFalconLogoSvg('w-10 h-10 falcon-flicker');
+
             const heroLogo = document.getElementById('hero-falcon-logo');
-            if (heroLogo) heroLogo.innerHTML = getFalconLogoSvg('w-28 h-28 sm:w-32 sm:h-32 falcon-flicker');
+            if (heroLogo) heroLogo.innerHTML = getFalconLogoSvg('w-32 h-32 sm:w-36 sm:h-36 falcon-flicker');
+
+            const favicon = document.getElementById('site-favicon');
+            if (favicon) favicon.href = FALCON_LOGO_SRC;
+
+            renderRandomStickerBackground();
         }
 
         const defaultTournaments = [
@@ -630,7 +616,7 @@
         function renderRandomStickerBackground() {
             const layer = document.getElementById('stickers-bg-layer');
             if (!layer) return;
-            const stickerSvg = getFalconLogoSvg('w-10 h-10');
+            const stickerImg = getFalconLogoSvg('w-11 h-11 falcon-flicker');
             const anims = ['stickerDriftA', 'stickerDriftB', 'stickerDriftC'];
             let html = '';
             for (let i = 0; i < 18; i++) {
@@ -640,7 +626,7 @@
                 const duration = 12 + ((i * 3) % 10);
                 const delay = -((i * 2.3) % 9);
                 const animName = anims[i % anims.length];
-                html += `<div class="floating-sticker" style="top:${top}%;left:${left}%;width:${size}px;height:${size}px;animation-name:${animName};animation-duration:${duration}s;animation-delay:${delay}s;">${stickerSvg}</div>`;
+                html += `<div class="floating-sticker" style="top:${top}%;left:${left}%;width:${size}px;height:${size}px;animation-name:${animName};animation-duration:${duration}s;animation-delay:${delay}s;">${stickerImg}</div>`;
             }
             layer.innerHTML = html;
         }
