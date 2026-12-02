@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ركن الصقر | Falcon Corner — ألعاب PC، بلايستيشن، غرف خاصة، بلوت</title>
-    <link id="site-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%2305070d'/%3E%3Cpolygon points='38,18 80,22 102,44 96,54 104,70 94,74 90,58 74,56 64,102 34,86 14,74 22,42' fill='none' stroke='%23eab308' stroke-width='4' stroke-linejoin='round'/%3E%3Cpolygon points='56,39 74,41 68,49 58,47' fill='%2338bdf8'/%3E%3C/svg%3E">
+    <link id="site-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%2305070d'/%3E%3Cpolygon points='28,28 66,18 94,36 106,58 96,64 88,52 74,52 62,102 36,84 18,68' fill='none' stroke='%23eab308' stroke-width='4' stroke-linejoin='round'/%3E%3Cpolygon points='52,38 72,39 66,48 54,46' fill='%2338bdf8'/%3E%3C/svg%3E">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -72,11 +72,11 @@
         @keyframes falconDimPulse {
             0%, 100% {
                 opacity: 1;
-                filter: brightness(1.05) drop-shadow(0 0 12px rgba(234, 179, 8, 0.65)) drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+                filter: brightness(1.06) drop-shadow(0 0 13px rgba(234, 179, 8, 0.68)) drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
             }
             48% {
                 opacity: 0.58;
-                filter: brightness(0.72) drop-shadow(0 0 4px rgba(234, 179, 8, 0.2));
+                filter: brightness(0.72) drop-shadow(0 0 4px rgba(234, 179, 8, 0.22));
             }
             75% {
                 opacity: 0.9;
@@ -478,47 +478,50 @@
 
         let currentLang = localStorage.getItem('falcon_lang') === 'en' ? 'en' : 'ar';
 
-        /* رسم هندسي متكامل لرأس صقر ذهبـي بعين زرقاء وميضها ناعم (لا يعتمد على ملف خارجي) */
+        /* شعار صقر هندسي حادّ (منقار معقوف حاد، حاجب بارز، فك سفلي حاد، وعين زرقاء متوهجة) */
         function getFalconLogoSvg(extraClass = 'w-28 h-28 sm:w-32 sm:h-32 falcon-flicker') {
             return `
             <svg viewBox="0 0 120 120" class="${extraClass}" aria-label="شعار ركن الصقر">
                 <defs>
-                    <linearGradient id="falconGoldGradMain" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#fde68a"/>
+                    <linearGradient id="falconSharpGold" x1="10%" y1="5%" x2="90%" y2="95%">
+                        <stop offset="0%" stop-color="#fef08a"/>
                         <stop offset="50%" stop-color="#eab308"/>
                         <stop offset="100%" stop-color="#b45309"/>
                     </linearGradient>
-                    <radialGradient id="falconEyeCyan" cx="50%" cy="50%" r="55%">
+                    <radialGradient id="falconSharpEye" cx="50%" cy="50%" r="55%">
                         <stop offset="0%" stop-color="#e0f2fe"/>
                         <stop offset="45%" stop-color="#38bdf8"/>
                         <stop offset="100%" stop-color="#0284c7"/>
                     </radialGradient>
                 </defs>
 
-                <!-- إطار ذهبي ناعم يشبه بطاقة الشعار -->
-                <rect x="6" y="6" width="108" height="108" rx="22" fill="rgba(5,7,13,0.45)" stroke="url(#falconGoldGradMain)" stroke-width="1.6" opacity="0.65"/>
+                <!-- إطار ذهبي خارجي ناعم -->
+                <rect x="6" y="6" width="108" height="108" rx="22" fill="rgba(5,7,13,0.45)" stroke="url(#falconSharpGold)" stroke-width="1.5" opacity="0.6"/>
 
-                <!-- مخطط رأس الصقر والمنقار المعقوف والرقبة -->
-                <path d="M24 46 L38 26 L66 20 L88 34 L98 48 L104 68 L95 72 L91 55 L78 52 L73 66 L64 102 L42 86 L18 76 Z"
-                      fill="rgba(234,179,8,0.08)" stroke="url(#falconGoldGradMain)" stroke-width="2.6" stroke-linejoin="round"/>
+                <!-- الهيكل الخارجي الحادّ لرأس الصقر: جبهة حادة، منقار معقوف حاد للأسفل، فك سفلي ورقبة مدببة -->
+                <path d="M22 44 L38 22 L72 18 L96 34 L106 54 L102 68 L94 66 L93 52 L82 46 L76 58 L62 104 L40 84 L16 68 Z"
+                      fill="rgba(234,179,8,0.08)" stroke="url(#falconSharpGold)" stroke-width="2.6" stroke-linejoin="miter"/>
 
-                <!-- الشبكة الهندسية المثلثة للرأس والخد والرقبة -->
-                <polyline points="38,26 52,38 66,20" fill="none" stroke="url(#falconGoldGradMain)" stroke-width="1.6" stroke-linejoin="round"/>
-                <polyline points="52,38 74,34 88,34" fill="none" stroke="url(#falconGoldGradMain)" stroke-width="1.6" stroke-linejoin="round"/>
-                <polyline points="24,46 52,38 44,56 18,76" fill="none" stroke="url(#falconGoldGradMain)" stroke-width="1.6" stroke-linejoin="round"/>
-                <polyline points="44,56 62,53 74,34" fill="none" stroke="url(#falconGoldGradMain)" stroke-width="1.6" stroke-linejoin="round"/>
-                <polyline points="74,34 86,44 78,52" fill="none" stroke="url(#falconGoldGradMain)" stroke-width="1.5" stroke-linejoin="round"/>
-                <polyline points="44,56 62,53 64,102" fill="none" stroke="url(#falconGoldGradMain)" stroke-width="1.7" stroke-linejoin="round"/>
-                <polyline points="62,53 78,52 64,80" fill="none" stroke="url(#falconGoldGradMain)" stroke-width="1.5" stroke-linejoin="round"/>
-                <polyline points="18,76 44,74 64,102" fill="none" stroke="url(#falconGoldGradMain)" stroke-width="1.5" stroke-linejoin="round"/>
+                <!-- حافة الحاجب الحادة والمنقار المعقوف -->
+                <polyline points="38,22 52,36 72,18" fill="none" stroke="url(#falconSharpGold)" stroke-width="1.8" stroke-linejoin="miter"/>
+                <polyline points="52,36 78,34 96,34" fill="none" stroke="url(#falconSharpGold)" stroke-width="1.8" stroke-linejoin="miter"/>
+                <polyline points="78,34 86,44 82,46" fill="none" stroke="url(#falconSharpGold)" stroke-width="1.6" stroke-linejoin="miter"/>
 
-                <!-- فتحة المنقار -->
-                <polygon points="81,43 85,43 84,46 80,45" fill="none" stroke="url(#falconGoldGradMain)" stroke-width="1.4" stroke-linejoin="round"/>
+                <!-- فتحة المنقار الحادة -->
+                <polygon points="84,39 89,40 87,43 83,42" fill="none" stroke="url(#falconSharpGold)" stroke-width="1.4" stroke-linejoin="miter"/>
 
-                <!-- عين الصقر الزرقاء المضيئة -->
-                <polygon points="56,39 73,41 68,49 58,47" fill="url(#falconEyeCyan)" stroke="#bae6fd" stroke-width="1.2" stroke-linejoin="round"/>
-                <circle cx="66" cy="44" r="2.1" fill="#05070d"/>
-                <circle cx="67" cy="43" r="0.9" fill="#ffffff"/>
+                <!-- تقسيمات هندسية حادة للرأس والفك والرقبة -->
+                <polyline points="22,44 52,36 44,58 16,68" fill="none" stroke="url(#falconSharpGold)" stroke-width="1.6" stroke-linejoin="miter"/>
+                <polyline points="44,58 64,54 78,34" fill="none" stroke="url(#falconSharpGold)" stroke-width="1.6" stroke-linejoin="miter"/>
+                <polyline points="44,58 62,104" fill="none" stroke="url(#falconSharpGold)" stroke-width="1.8" stroke-linejoin="miter"/>
+                <polyline points="64,54 76,58 62,82" fill="none" stroke="url(#falconSharpGold)" stroke-width="1.5" stroke-linejoin="miter"/>
+                <polyline points="16,68 46,72 62,104" fill="none" stroke="url(#falconSharpGold)" stroke-width="1.5" stroke-linejoin="miter"/>
+                <polyline points="46,72 64,54" fill="none" stroke="url(#falconSharpGold)" stroke-width="1.4" stroke-linejoin="miter"/>
+
+                <!-- عين الصقر الزرقاء الحادة المتوهجة -->
+                <polygon points="52,38 72,39 67,48 54,46" fill="url(#falconSharpEye)" stroke="#e0f2fe" stroke-width="1.2" stroke-linejoin="miter"/>
+                <circle cx="63" cy="43" r="2.2" fill="#05070d"/>
+                <circle cx="64" cy="42" r="0.9" fill="#ffffff"/>
             </svg>`;
         }
 
