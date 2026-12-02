@@ -132,7 +132,7 @@
     <div id="stickers-bg-layer" aria-hidden="true"></div>
     <div id="falcon-toast-container" class="fixed bottom-5 end-5 z-[70] flex flex-col gap-2.5 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
-    <!-- الشريط الأحمر للعروض (يُفعّل أو يُعطّل من لوحة التحكم) -->
+    <!-- الشريط الأحمر للعروض -->
     <div id="red-offers-banner" class="hidden relative z-40 w-full bg-gradient-to-r from-red-800 via-red-600 to-rose-700 border-b border-red-400/50 text-white overflow-hidden py-2.5 shadow-lg">
         <div id="red-offers-track" class="red-offer-track items-center gap-8 text-xs sm:text-sm font-extrabold whitespace-nowrap px-4"></div>
     </div>
@@ -186,7 +186,7 @@
                         لوحة إدارة ركن الصقر (<span id="logged-admin-name">أبو ساره</span>) — الرتبة: <span id="logged-admin-role" class="text-amber-400">مالك</span>
                     </h3>
                     <p id="admin-bar-desc" class="text-xs text-slate-300">
-                        متابعة تسجيلات البطولات (Log)، الحجوزات، حالة الصالة، العروض الحمراء، والرتب.
+                        متابعة تسجيلات البطولات (Log)، الحجوزات، حالة الصالة، العروض، وروابط التواصل.
                     </p>
                 </div>
             </div>
@@ -198,7 +198,6 @@
 
     <!-- المحتوى الرئيسي -->
     <main class="relative z-20 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-        <!-- واجهة مقهى ركن الصقر -->
         <section class="rounded-3xl overflow-hidden falcon-panel border border-amber-500/30 p-6 sm:p-10">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
                 <div class="max-w-2xl text-center lg:text-start">
@@ -220,7 +219,6 @@
                     </div>
                 </div>
 
-                <!-- شعار الصقر الرئيسي مع وميض -->
                 <div class="mx-auto lg:mx-0 w-44 h-44 sm:w-52 sm:h-52 rounded-3xl bg-black/75 border border-amber-400/40 flex flex-col items-center justify-center p-4 shadow-2xl shrink-0">
                     <svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-32 sm:h-32 falcon-flicker" aria-label="شعار ركن الصقر">
                         <defs>
@@ -400,7 +398,7 @@
                     </div>
                     <div class="text-start">
                         <h2 id="dash-modal-title" class="text-lg sm:text-xl font-black text-white">لوحة تحكم ركن الصقر | Falcon Corner</h2>
-                        <p id="dash-modal-subtitle" class="text-[11px] text-slate-400">سجل التقديمات (Log)، الحجوزات، الصالة، العروض الحمراء، والبطولات</p>
+                        <p id="dash-modal-subtitle" class="text-[11px] text-slate-400">سجل التقديمات (Log)، الحجوزات، الصالة، البطولات، وروابط التواصل</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -573,10 +571,11 @@
         let storeLinks = JSON.parse(localStorage.getItem('falcon_store_links') || 'null');
         if (!storeLinks || typeof storeLinks !== 'object') {
             storeLinks = {
-                whatsapp: 'https://wa.me/966500125387',
-                snapchat: 'https://snapchat.com',
-                tiktok: 'https://tiktok.com',
-                maps: 'https://maps.google.com'
+                whatsapp: '',
+                phone: '',
+                snapchat: '',
+                tiktok: '',
+                maps: ''
             };
             localStorage.setItem('falcon_store_links', JSON.stringify(storeLinks));
         }
@@ -693,16 +692,45 @@
             `).join('');
         }
 
+        function normalizeWhatsAppLink(rawWa, rawPhone) {
+            const waTrim = String(rawWa || '').trim();
+            if (waTrim) {
+                if (waTrim.startsWith('http://') || waTrim.startsWith('https://')) return waTrim;
+                const digitsOnly = waTrim.replace(/\D/g, '');
+                if (digitsOnly) return `https://wa.me/${digitsOnly}`;
+            }
+            const phoneDigits = String(rawPhone || '').replace(/\D/g, '');
+            return phoneDigits ? `https://wa.me/${phoneDigits}` : '';
+        }
+
         function renderFooterLinks() {
             const el = document.getElementById('footer-links');
             if (!el) return;
+            const waUrl = normalizeWhatsAppLink(storeLinks.whatsapp, storeLinks.phone);
+            const cleanPhone = String(storeLinks.phone || '').trim();
             const items = [
-                storeLinks.whatsapp ? `<a href="${storeLinks.whatsapp}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300"><i class="fa-brands fa-whatsapp me-1"></i>${currentLang === 'ar' ? 'واتساب' : 'WhatsApp'}</a>` : '',
-                storeLinks.snapchat ? `<a href="${storeLinks.snapchat}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300"><i class="fa-brands fa-snapchat me-1"></i>${currentLang === 'ar' ? 'سناب' : 'Snapchat'}</a>` : '',
-                storeLinks.tiktok ? `<a href="${storeLinks.tiktok}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-pink-500/15 border border-pink-400/30 text-pink-300"><i class="fa-brands fa-tiktok me-1"></i>${currentLang === 'ar' ? 'تيك توك' : 'TikTok'}</a>` : '',
-                storeLinks.maps ? `<a href="${storeLinks.maps}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-300"><i class="fa-solid fa-location-dot me-1"></i>${currentLang === 'ar' ? 'الموقع' : 'Location'}</a>` : ''
+                waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300"><i class="fa-brands fa-whatsapp me-1"></i>${currentLang === 'ar' ? 'واتساب' : 'WhatsApp'}</a>` : '',
+                cleanPhone ? `<a href="tel:${cleanPhone.replace(/\s+/g, '')}" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-slate-200"><i class="fa-solid fa-phone me-1 text-amber-400"></i>${cleanPhone}</a>` : '',
+                storeLinks.snapchat ? `<a href="${storeLinks.snapchat.trim()}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300"><i class="fa-brands fa-snapchat me-1"></i>${currentLang === 'ar' ? 'سناب' : 'Snapchat'}</a>` : '',
+                storeLinks.tiktok ? `<a href="${storeLinks.tiktok.trim()}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-pink-500/15 border border-pink-400/30 text-pink-300"><i class="fa-brands fa-tiktok me-1"></i>${currentLang === 'ar' ? 'تيك توك' : 'TikTok'}</a>` : '',
+                storeLinks.maps ? `<a href="${storeLinks.maps.trim()}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-300"><i class="fa-solid fa-location-dot me-1"></i>${currentLang === 'ar' ? 'الموقع' : 'Location'}</a>` : ''
             ].filter(Boolean);
             el.innerHTML = items.join('');
+        }
+
+        function saveSocialLinks(e) {
+            e.preventDefault();
+            if (!isStaff()) return;
+            storeLinks = {
+                snapchat: (document.getElementById('soc-snapchat')?.value || '').trim(),
+                tiktok: (document.getElementById('soc-tiktok')?.value || '').trim(),
+                whatsapp: (document.getElementById('soc-whatsapp')?.value || '').trim(),
+                phone: (document.getElementById('soc-phone')?.value || '').trim(),
+                maps: (document.getElementById('soc-maps')?.value || '').trim()
+            };
+            localStorage.setItem('falcon_store_links', JSON.stringify(storeLinks));
+            renderFooterLinks();
+            showToast(currentLang === 'ar' ? 'تم حفظ منصات التواصل والرقم بنجاح' : 'Social links and phone number saved', 'success');
         }
 
         function isOwnerAccountObj(u) {
@@ -1146,6 +1174,7 @@
                 { id: 'bookings', icon: 'fa-calendar-check', label: currentLang === 'ar' ? 'سجل الحجوزات' : 'Bookings Log' },
                 { id: 'lounge', icon: 'fa-signal', label: currentLang === 'ar' ? 'حالة الصالة والغرف' : 'Lounge Status' },
                 { id: 'tournaments', icon: 'fa-trophy', label: currentLang === 'ar' ? 'البطولات والعروض' : 'Tournaments & Offers' },
+                { id: 'socials', icon: 'fa-share-nodes', label: currentLang === 'ar' ? 'روابط التواصل والرقم' : 'Socials & Phone' },
                 { id: 'users', icon: 'fa-users', label: currentLang === 'ar' ? 'المستخدمون والرتب' : 'Users & Roles' }
             ];
             const sidebar = document.getElementById('dash-sidebar');
@@ -1259,6 +1288,44 @@
                         <textarea id="red-offer-messages" rows="2" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white outline-none">${(redOffersConfig.messages || []).join('\n')}</textarea>
                         <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold">
                             ${currentLang === 'ar' ? 'حفظ الشريط الأحمر' : 'Save Red Banner'}
+                        </button>
+                    </form>
+                `;
+            } else if (tab === 'socials') {
+                content.innerHTML = `
+                    <form onsubmit="saveSocialLinks(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start">
+                        <div class="text-xs font-extrabold text-amber-300">${currentLang === 'ar' ? 'إدارة منصات التواصل ورقم المقهى والموقع' : 'Manage Social Links, Phone & Location'}</div>
+                        <p class="text-[11px] text-slate-400">${currentLang === 'ar' ? 'اكتب الروابط أو الرقم ثم اضغط حفظ؛ أي خانة تتركها فارغة لا تظهر في الفوتر.' : 'Enter links or phone number and click Save; empty fields stay hidden.'}</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">${currentLang === 'ar' ? 'رقم الجوال' : 'Phone Number'}</label>
+                                <input type="text" id="soc-phone" value="${storeLinks.phone || ''}" placeholder="05xxxxxxxx أو 9665xxxxxxxx" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">${currentLang === 'ar' ? 'رابط واتساب (أو رقم واتساب)' : 'WhatsApp Link or Number'}</label>
+                                <input type="text" id="soc-whatsapp" value="${storeLinks.whatsapp || ''}" placeholder="https://wa.me/9665..." class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">${currentLang === 'ar' ? 'رابط سناب شات' : 'Snapchat Link'}</label>
+                                <input type="text" id="soc-snapchat" value="${storeLinks.snapchat || ''}" placeholder="https://snapchat.com/add/..." class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">${currentLang === 'ar' ? 'رابط تيك توك' : 'TikTok Link'}</label>
+                                <input type="text" id="soc-tiktok" value="${storeLinks.tiktok || ''}" placeholder="https://www.tiktok.com/@..." class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1">${currentLang === 'ar' ? 'رابط الموقع (Google Maps)' : 'Location Link (Google Maps)'}</label>
+                            <input type="text" id="soc-maps" value="${storeLinks.maps || ''}" placeholder="https://maps.app.goo.gl/..." class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                        </div>
+
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-extrabold">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> ${currentLang === 'ar' ? 'حفظ الروابط والرقم' : 'Save Links & Phone'}
                         </button>
                     </form>
                 `;
@@ -1475,7 +1542,7 @@
                 document.getElementById('apply-modal-tag').textContent = 'قدّم الآن';
                 document.getElementById('apply-submit-btn').textContent = 'إرسال التقديم';
                 document.getElementById('dash-modal-title').textContent = 'لوحة تحكم ركن الصقر | Falcon Corner';
-                document.getElementById('dash-modal-subtitle').textContent = 'سجل التقديمات (Log)، الحجوزات، الصالة، العروض الحمراء، والبطولات';
+                document.getElementById('dash-modal-subtitle').textContent = 'سجل التقديمات (Log)، الحجوزات، الصالة، البطولات، وروابط التواصل';
             } else {
                 document.getElementById('header-subtitle').textContent = 'PC Gaming • PlayStation • Private Rooms • Baloot Tables';
                 document.getElementById('header-book-btn').textContent = 'Book Session';
@@ -1491,7 +1558,7 @@
                 document.getElementById('apply-modal-tag').textContent = 'Apply Now';
                 document.getElementById('apply-submit-btn').textContent = 'Submit Application';
                 document.getElementById('dash-modal-title').textContent = 'Falcon Corner | ركن الصقر Dashboard';
-                document.getElementById('dash-modal-subtitle').textContent = 'Applications Log, Bookings, Lounge, Red Offers & Tournaments';
+                document.getElementById('dash-modal-subtitle').textContent = 'Applications Log, Bookings, Lounge, Tournaments & Socials';
             }
 
             renderRedOffersBanner();
