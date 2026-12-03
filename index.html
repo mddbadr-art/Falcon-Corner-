@@ -182,7 +182,7 @@
                         لوحة إدارة ركن الصقر (<span id="logged-admin-name">أبو ساره</span>) — الرتبة: <span id="logged-admin-role" class="text-amber-400">مالك</span>
                     </h3>
                     <p id="admin-bar-desc" class="text-xs text-slate-300">
-                        متابعة تسجيلات البطولات (Log)، الحجوزات، حالة الصالة، العروض، وروابط التواصل.
+                        متابعة تسجيلات البطولات (Log)، الحجوزات، حالة الصالة، الفائزين، العروض، وروابط التواصل.
                     </p>
                 </div>
             </div>
@@ -211,7 +211,7 @@
                         <button type="button" onclick="openBookingModal('ألعاب PC')" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-300 transition"><i class="fa-solid fa-desktop me-1.5"></i>PC Gaming</button>
                         <button type="button" onclick="openBookingModal('بلايستيشن')" class="px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/35 text-indigo-300 transition"><i class="fa-brands fa-playstation me-1.5"></i>PlayStation</button>
                         <button type="button" onclick="openBookingModal('غرفة خاصة')" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-300 transition"><i class="fa-solid fa-door-closed me-1.5"></i>غرف خاصة</button>
-                        <button type="button" onclick="openBookingModal('طاولة بلوت')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 transition"><i class="fa-solid fa-spade me-1.5"></i>طاولات بلوت</button>
+                        <button type="button" onclick="openBookingModal('طاولة بلوت')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 transition"><i class="fa-solid fa-clone me-1.5"></i>طاولات بلوت</button>
                     </div>
                 </div>
 
@@ -377,7 +377,7 @@
                     </div>
                     <div class="text-start">
                         <h2 id="dash-modal-title" class="text-lg sm:text-xl font-black text-white">لوحة تحكم ركن الصقر | Falcon Corner</h2>
-                        <p id="dash-modal-subtitle" class="text-[11px] text-slate-400">سجل التقديمات (Log)، الحجوزات، الصالة، البطولات، وروابط التواصل</p>
+                        <p id="dash-modal-subtitle" class="text-[11px] text-slate-400">سجل التقديمات (Log)، الحجوزات، الصالة، البطولات، الفائزين، وروابط التواصل</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -471,6 +471,8 @@
         const OWNER_EMAIL = 'mddbadr@gmail.com';
         const MAX_STAFF_DELETES = 3;
         const FALCON_LOGO_SRC = './falcon-logo.png';
+        const STATE_TABLE = 'falcon_portal_state';
+        const STATE_ROW_ID = 'main_portal';
 
         const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -478,8 +480,41 @@
 
         let currentLang = localStorage.getItem('falcon_lang') === 'en' ? 'en' : 'ar';
 
+        function formatSaudiTime() {
+            try {
+                return new Date().toLocaleString(currentLang === 'ar' ? 'ar-SA' : 'en-GB', {
+                    timeZone: 'Asia/Riyadh',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (_) {
+                return new Date().toLocaleString(currentLang === 'ar' ? 'ar-SA' : 'en-US');
+            }
+        }
+
+        function normalizePhone(val) {
+            return String(val || '').replace(/\D/g, '');
+        }
+
         function getFalconLogoImg(extraClass = 'w-28 h-28 sm:w-32 sm:h-32 falcon-flicker') {
             return `<img src="${FALCON_LOGO_SRC}" alt="شعار ركن الصقر" class="${extraClass} object-contain select-none" onerror="this.style.display='none'">`;
+        }
+
+        function getStickerItemHtml(index) {
+            const mode = index % 4;
+            if (mode === 0) {
+                return getFalconLogoImg('w-11 h-11 falcon-flicker');
+            }
+            if (mode === 1) {
+                return `<i class="fa-solid fa-desktop text-xl text-sky-400"></i>`;
+            }
+            if (mode === 2) {
+                return `<i class="fa-brands fa-playstation text-2xl text-indigo-400"></i>`;
+            }
+            return `<i class="fa-solid fa-clone text-xl text-emerald-400"></i>`;
         }
 
         function renderBrandLogos() {
@@ -503,7 +538,7 @@
                 descEn: '2v2 Baloot tournament on dedicated tables at Falcon Corner. Requires your name/phone and your partner’s name/phone.',
                 tagAr: 'ثنائي بلوت (2v2)',
                 tagEn: 'Baloot Duo (2v2)',
-                icon: 'fa-spade'
+                icon: 'fa-clone'
             },
             {
                 id: 'ps-fifa-cup',
@@ -519,6 +554,18 @@
             }
         ];
 
+        const defaultLoungeZones = [
+            { id: 'pc', labelAr: 'أجهزة PC', labelEn: 'PC Gaming', availableCount: 8, totalCount: 12, open: true, icon: 'fa-desktop' },
+            { id: 'ps', labelAr: 'بلايستيشن', labelEn: 'PlayStation', availableCount: 5, totalCount: 8, open: true, icon: 'fa-gamepad' },
+            { id: 'rooms', labelAr: 'الغرف الخاصة', labelEn: 'Private Rooms', availableCount: 2, totalCount: 4, open: true, icon: 'fa-door-closed' },
+            { id: 'baloot', labelAr: 'طاولات بلوت', labelEn: 'Baloot Tables', availableCount: 4, totalCount: 6, open: true, icon: 'fa-clone' }
+        ];
+
+        const defaultChampions = [
+            { id: 'c1', tournament: 'بطولة بلوت — ركن الصقر', winner: 'فريق الصقور (بدر وخويه)', note: 'بطل الجولة السابقة' },
+            { id: 'c2', tournament: 'بطولة بلايستيشن فيفا', winner: 'بطل النسخة السابقة', note: 'أعلى معدل تهديف' }
+        ];
+
         let tournaments = JSON.parse(localStorage.getItem('falcon_tournaments') || 'null');
         if (!Array.isArray(tournaments) || tournaments.length === 0) {
             tournaments = defaultTournaments;
@@ -526,19 +573,20 @@
         } else {
             tournaments = tournaments.map(tr => ({
                 ...tr,
+                icon: tr.type === 'baloot' ? 'fa-clone' : (tr.icon || 'fa-gamepad'),
                 maxSlots: Number(tr.maxSlots) > 0 ? Number(tr.maxSlots) : (tr.type === 'baloot' ? 16 : 32)
             }));
         }
 
         let loungeZones = JSON.parse(localStorage.getItem('falcon_lounge_zones') || 'null');
         if (!Array.isArray(loungeZones) || loungeZones.length === 0) {
-            loungeZones = [
-                { id: 'pc', labelAr: 'أجهزة PC', labelEn: 'PC Gaming', availableCount: 8, totalCount: 12, open: true, icon: 'fa-desktop' },
-                { id: 'ps', labelAr: 'بلايستيشن', labelEn: 'PlayStation', availableCount: 5, totalCount: 8, open: true, icon: 'fa-gamepad' },
-                { id: 'rooms', labelAr: 'الغرف الخاصة', labelEn: 'Private Rooms', availableCount: 2, totalCount: 4, open: true, icon: 'fa-door-closed' },
-                { id: 'baloot', labelAr: 'طاولات بلوت', labelEn: 'Baloot Tables', availableCount: 4, totalCount: 6, open: true, icon: 'fa-spade' }
-            ];
+            loungeZones = defaultLoungeZones;
             localStorage.setItem('falcon_lounge_zones', JSON.stringify(loungeZones));
+        } else {
+            loungeZones = loungeZones.map(z => ({
+                ...z,
+                icon: z.id === 'baloot' ? 'fa-clone' : (z.icon || 'fa-gamepad')
+            }));
         }
 
         let redOffersConfig = JSON.parse(localStorage.getItem('falcon_red_offers_cfg') || 'null');
@@ -555,22 +603,13 @@
 
         let championsList = JSON.parse(localStorage.getItem('falcon_champions') || 'null');
         if (!Array.isArray(championsList) || championsList.length === 0) {
-            championsList = [
-                { id: 'c1', tournament: 'بطولة بلوت — ركن الصقر', winner: 'فريق الصقور (بدر وخويه)', note: 'بطل الجولة السابقة' },
-                { id: 'c2', tournament: 'بطولة بلايستيشن فيفا', winner: 'بطل النسخة السابقة', note: 'أعلى معدل تهديف' }
-            ];
+            championsList = defaultChampions;
             localStorage.setItem('falcon_champions', JSON.stringify(championsList));
         }
 
         let storeLinks = JSON.parse(localStorage.getItem('falcon_store_links') || 'null');
         if (!storeLinks || typeof storeLinks !== 'object') {
-            storeLinks = {
-                whatsapp: '',
-                phone: '',
-                snapchat: '',
-                tiktok: '',
-                maps: ''
-            };
+            storeLinks = { whatsapp: '', phone: '', snapchat: '', tiktok: '', maps: '' };
             localStorage.setItem('falcon_store_links', JSON.stringify(storeLinks));
         }
 
@@ -583,6 +622,85 @@
         let staffDeleteCounts = JSON.parse(localStorage.getItem('falcon_staff_delete_counts') || '{}');
         let authMode = 'login';
         let activeDashTab = 'registrations';
+
+        function persistLocalState() {
+            localStorage.setItem('falcon_tournaments', JSON.stringify(tournaments));
+            localStorage.setItem('falcon_lounge_zones', JSON.stringify(loungeZones));
+            localStorage.setItem('falcon_red_offers_cfg', JSON.stringify(redOffersConfig));
+            localStorage.setItem('falcon_champions', JSON.stringify(championsList));
+            localStorage.setItem('falcon_store_links', JSON.stringify(storeLinks));
+            localStorage.setItem('falcon_registrations_log', JSON.stringify(registrationsLog));
+            localStorage.setItem('falcon_bookings_log', JSON.stringify(bookingsLog));
+            localStorage.setItem('falcon_users', JSON.stringify(users));
+            localStorage.setItem('falcon_visitors', String(visitorsCount));
+        }
+
+        async function syncStateToCloud() {
+            persistLocalState();
+            if (!supabaseClient) return;
+            try {
+                const payload = {
+                    id: STATE_ROW_ID,
+                    updated_at: new Date().toISOString(),
+                    data: {
+                        tournaments,
+                        loungeZones,
+                        redOffersConfig,
+                        championsList,
+                        storeLinks,
+                        registrationsLog,
+                        bookingsLog,
+                        users,
+                        visitorsCount
+                    }
+                };
+                await supabaseClient.from(STATE_TABLE).upsert(payload, { onConflict: 'id' });
+            } catch (_) {}
+        }
+
+        async function loadStateFromCloud() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from(STATE_TABLE)
+                    .select('data')
+                    .eq('id', STATE_ROW_ID)
+                    .maybeSingle();
+                if (error || !data?.data) return;
+                const d = data.data;
+                if (Array.isArray(d.tournaments) && d.tournaments.length) {
+                    tournaments = d.tournaments.map(tr => ({
+                        ...tr,
+                        icon: tr.type === 'baloot' ? 'fa-clone' : (tr.icon || 'fa-gamepad')
+                    }));
+                }
+                if (Array.isArray(d.loungeZones) && d.loungeZones.length) {
+                    loungeZones = d.loungeZones.map(z => ({
+                        ...z,
+                        icon: z.id === 'baloot' ? 'fa-clone' : (z.icon || 'fa-gamepad')
+                    }));
+                }
+                if (d.redOffersConfig && typeof d.redOffersConfig === 'object') redOffersConfig = d.redOffersConfig;
+                if (Array.isArray(d.championsList) && d.championsList.length) championsList = d.championsList;
+                if (d.storeLinks && typeof d.storeLinks === 'object') storeLinks = d.storeLinks;
+                if (Array.isArray(d.registrationsLog)) registrationsLog = d.registrationsLog;
+                if (Array.isArray(d.bookingsLog)) bookingsLog = d.bookingsLog;
+                if (Array.isArray(d.users) && d.users.length) users = d.users;
+                if (typeof d.visitorsCount === 'number' && d.visitorsCount > visitorsCount) {
+                    visitorsCount = d.visitorsCount;
+                }
+                persistLocalState();
+                renderRedOffersBanner();
+                renderLoungeStatus();
+                renderChampions();
+                renderFooterLinks();
+                renderTournaments();
+                updateDashboardStats();
+                if (document.getElementById('dashboard-modal').classList.contains('flex') && isStaff()) {
+                    renderDashboardTab(activeDashTab);
+                }
+            } catch (_) {}
+        }
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('falcon-toast-container');
@@ -610,17 +728,16 @@
         function renderRandomStickerBackground() {
             const layer = document.getElementById('stickers-bg-layer');
             if (!layer) return;
-            const stickerImg = getFalconLogoImg('w-11 h-11 falcon-flicker');
             const anims = ['stickerDriftA', 'stickerDriftB', 'stickerDriftC'];
             let html = '';
-            for (let i = 0; i < 18; i++) {
+            for (let i = 0; i < 20; i++) {
                 const top = ((i * 19 + 7) % 88) + 3;
                 const left = ((i * 29 + 11) % 90) + 2;
                 const size = 56 + ((i * 7) % 24);
                 const duration = 12 + ((i * 3) % 10);
                 const delay = -((i * 2.3) % 9);
                 const animName = anims[i % anims.length];
-                html += `<div class="floating-sticker" style="top:${top}%;left:${left}%;width:${size}px;height:${size}px;animation-name:${animName};animation-duration:${duration}s;animation-delay:${delay}s;">${stickerImg}</div>`;
+                html += `<div class="floating-sticker" style="top:${top}%;left:${left}%;width:${size}px;height:${size}px;animation-name:${animName};animation-duration:${duration}s;animation-delay:${delay}s;">${getStickerItemHtml(i)}</div>`;
             }
             layer.innerHTML = html;
         }
@@ -646,11 +763,12 @@
             grid.innerHTML = loungeZones.map(z => {
                 const label = currentLang === 'ar' ? z.labelAr : (z.labelEn || z.labelAr);
                 const isOpen = z.open && Number(z.availableCount) > 0;
+                const iconClass = z.id === 'baloot' ? 'fa-clone' : (z.icon || 'fa-gamepad');
                 return `
                 <div class="falcon-card rounded-2xl p-4 flex flex-col justify-between gap-3 text-start">
                     <div class="flex items-center justify-between">
                         <span class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300">
-                            <i class="fa-solid ${z.icon || 'fa-gamepad'}"></i>
+                            <i class="fa-solid ${iconClass}"></i>
                         </span>
                         <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isOpen ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-rose-500/15 text-rose-300 border border-rose-400/30'}">
                             ${isOpen ? (currentLang === 'ar' ? 'متاح الآن' : 'Available') : (currentLang === 'ar' ? 'مكتمل حالياً' : 'Full Now')}
@@ -714,7 +832,7 @@
                 phone: (document.getElementById('soc-phone')?.value || '').trim(),
                 maps: (document.getElementById('soc-maps')?.value || '').trim()
             };
-            localStorage.setItem('falcon_store_links', JSON.stringify(storeLinks));
+            syncStateToCloud();
             renderFooterLinks();
             showToast(currentLang === 'ar' ? 'تم حفظ منصات التواصل والرقم بنجاح' : 'Social links and phone number saved', 'success');
         }
@@ -764,7 +882,7 @@
                 id: Date.now() + Math.random(),
                 message,
                 alertOwner,
-                time: new Date().toLocaleString(currentLang === 'ar' ? 'ar-SA' : 'en-US')
+                time: formatSaudiTime()
             });
             securityLogs = securityLogs.slice(0, 100);
             localStorage.setItem('falcon_security_logs', JSON.stringify(securityLogs));
@@ -781,8 +899,8 @@
 
             users = users.map(u => u.id === userId ? { ...u, role: newRole, suspended: false } : u);
             delete staffDeleteCounts[userId];
-            localStorage.setItem('falcon_users', JSON.stringify(users));
             localStorage.setItem('falcon_staff_delete_counts', JSON.stringify(staffDeleteCounts));
+            syncStateToCloud();
 
             if (currentUser && currentUser.id === userId) {
                 currentUser = { ...currentUser, role: newRole, suspended: false };
@@ -799,8 +917,8 @@
             if (!target || isOwnerAccountObj(target)) return;
             users = users.map(u => u.id === userId ? { ...u, suspended: false } : u);
             delete staffDeleteCounts[userId];
-            localStorage.setItem('falcon_users', JSON.stringify(users));
             localStorage.setItem('falcon_staff_delete_counts', JSON.stringify(staffDeleteCounts));
+            syncStateToCloud();
             if (currentUser && currentUser.id === userId) {
                 currentUser = { ...currentUser, suspended: false };
                 localStorage.setItem('falcon_user', JSON.stringify(currentUser));
@@ -814,11 +932,40 @@
             return registrationsLog.filter(r => r.tournamentId === trId).length;
         }
 
+        function getExistingRegistrationForCurrentUser() {
+            if (currentUser?.email) {
+                const byEmail = registrationsLog.find(r => r.email && r.email.toLowerCase() === currentUser.email.toLowerCase());
+                if (byEmail) return byEmail;
+            }
+            const savedPhone = normalizePhone(localStorage.getItem('falcon_my_reg_phone') || '');
+            if (savedPhone) {
+                const byPhone = registrationsLog.find(r =>
+                    normalizePhone(r.phone) === savedPhone ||
+                    (r.partnerPhone && normalizePhone(r.partnerPhone) === savedPhone)
+                );
+                if (byPhone) return byPhone;
+            }
+            return null;
+        }
+
+        function isPhoneOrPartnerAlreadyRegistered(phone, partnerPhone = '') {
+            const cleanP = normalizePhone(phone);
+            const cleanPartner = normalizePhone(partnerPhone);
+            return registrationsLog.some(r => {
+                const existingPhones = [normalizePhone(r.phone), normalizePhone(r.partnerPhone)].filter(Boolean);
+                if (cleanP && existingPhones.includes(cleanP)) return true;
+                if (cleanPartner && existingPhones.includes(cleanPartner)) return true;
+                return false;
+            });
+        }
+
         function renderTournaments() {
             const grid = document.getElementById('tournaments-grid');
             const countEl = document.getElementById('tournaments-count');
             if (!grid) return;
             if (countEl) countEl.textContent = tournaments.length;
+
+            const existingUserReg = getExistingRegistrationForCurrentUser();
 
             grid.innerHTML = tournaments.map(tr => {
                 const title = currentLang === 'ar' ? tr.titleAr : (tr.titleEn || tr.titleAr);
@@ -828,10 +975,34 @@
                 const maxSlots = Number(tr.maxSlots) || 16;
                 const registered = getTournamentCount(tr.id);
                 const isFull = registered >= maxSlots;
+                const alreadyInAnyTournament = Boolean(existingUserReg);
+                const iconClass = isBaloot ? 'fa-clone' : (tr.icon || 'fa-gamepad');
 
                 const reqHint = isBaloot
                     ? (currentLang === 'ar' ? 'يتطلب: اسمك ورقم جوالك + اسم ورقم جوال خويك' : 'Requires: Your name & phone + partner name & phone')
                     : (currentLang === 'ar' ? 'يتطلب: اسمك ورقم جوالك فقط' : 'Requires: Your name & phone only');
+
+                const buttonDisabled = isFull || alreadyInAnyTournament;
+                let btnHtml = '';
+                if (alreadyInAnyTournament) {
+                    btnHtml = `
+                        <button type="button" disabled class="flex-1 py-3 px-5 rounded-xl text-sm font-black bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 cursor-not-allowed">
+                            <i class="fa-solid fa-circle-check me-1.5"></i>
+                            ${currentLang === 'ar' ? 'أنت مسجل في بطولة' : 'Already Registered'}
+                        </button>`;
+                } else if (isFull) {
+                    btnHtml = `
+                        <button type="button" disabled class="flex-1 py-3 px-5 rounded-xl text-sm font-black bg-white/10 text-slate-500 cursor-not-allowed">
+                            <i class="fa-solid fa-lock me-1.5"></i>
+                            ${currentLang === 'ar' ? 'اكتمل العدد' : 'Full'}
+                        </button>`;
+                } else {
+                    btnHtml = `
+                        <button type="button" onclick="openApplyModal('${tr.id}')" class="flex-1 py-3 px-5 rounded-xl text-sm font-black transition shadow-lg bg-amber-500 hover:bg-amber-400 text-black">
+                            <i class="fa-solid fa-paper-plane me-1.5"></i>
+                            ${currentLang === 'ar' ? 'قدّم الآن' : 'Apply Now'}
+                        </button>`;
+                }
 
                 return `
                 <div class="falcon-card rounded-3xl p-6 flex flex-col justify-between gap-5 text-start">
@@ -841,11 +1012,16 @@
                                 ${tag}
                             </span>
                             <div class="flex items-center gap-2">
+                                ${alreadyInAnyTournament ? `
+                                    <span class="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                                        ${currentLang === 'ar' ? 'أنت مسجل في بطولة' : 'Registered'}
+                                    </span>
+                                ` : ''}
                                 <span class="text-[11px] font-black px-2.5 py-1 rounded-full ${isFull ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30' : 'bg-amber-500/15 text-amber-300 border border-amber-400/30'}">
                                     ${currentLang === 'ar' ? `المسجلون: ${registered}/${maxSlots}` : `Slots: ${registered}/${maxSlots}`}
                                 </span>
                                 <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400 text-base">
-                                    <i class="fa-solid ${tr.icon || 'fa-trophy'}"></i>
+                                    <i class="fa-solid ${iconClass}"></i>
                                 </div>
                             </div>
                         </div>
@@ -859,10 +1035,7 @@
                     </div>
 
                     <div class="flex items-center gap-2 pt-2">
-                        <button type="button" onclick="openApplyModal('${tr.id}')" ${isFull ? 'disabled' : ''} class="flex-1 py-3 px-5 rounded-xl text-sm font-black transition shadow-lg ${isFull ? 'bg-white/10 text-slate-500 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-400 text-black'}">
-                            <i class="fa-solid ${isFull ? 'fa-lock' : 'fa-paper-plane'} me-1.5"></i>
-                            ${isFull ? (currentLang === 'ar' ? 'اكتمل العدد' : 'Full') : (currentLang === 'ar' ? 'قدّم الآن' : 'Apply Now')}
-                        </button>
+                        ${btnHtml}
                         ${isStaff() ? `
                             <button type="button" onclick="deleteTournament('${tr.id}')" class="px-3.5 py-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold" title="${currentLang === 'ar' ? 'حذف البطولة' : 'Delete Tournament'}">
                                 <i class="fa-solid fa-trash"></i>
@@ -874,6 +1047,18 @@
         }
 
         function openApplyModal(tournamentId) {
+            const existingUserReg = getExistingRegistrationForCurrentUser();
+            if (existingUserReg) {
+                showToast(
+                    currentLang === 'ar'
+                        ? `أنت مسجل في بطولة (${existingUserReg.tournamentTitle}) ولا يمكنك التسجيل في بطولة أخرى.`
+                        : `You are already registered in (${existingUserReg.tournamentTitle}).`,
+                    'warn'
+                );
+                renderTournaments();
+                return;
+            }
+
             const tr = tournaments.find(item => item.id === tournamentId);
             if (!tr) return;
             const maxSlots = Number(tr.maxSlots) || 16;
@@ -919,8 +1104,15 @@
             }
         }
 
-        function submitTournamentApplication(e) {
+        async function submitTournamentApplication(e) {
             e.preventDefault();
+            if (getExistingRegistrationForCurrentUser()) {
+                closeApplyModal();
+                renderTournaments();
+                showToast(currentLang === 'ar' ? 'أنت مسجل في بطولة بالفعل ولا يحق لك التسجيل في بطولة أخرى.' : 'You are already registered in a tournament.', 'warn');
+                return;
+            }
+
             const trId = document.getElementById('apply-tournament-id').value;
             const trType = document.getElementById('apply-tournament-type').value;
             const tr = tournaments.find(item => item.id === trId);
@@ -945,10 +1137,14 @@
                 showToast(currentLang === 'ar' ? 'بطولة البلوت تتطلب اسم ورقم جوال الخوي.' : 'Baloot requires your partner name and phone.', 'warn');
                 return;
             }
+            if (isPhoneOrPartnerAlreadyRegistered(phone, trType === 'baloot' ? partnerPhone : '')) {
+                showToast(currentLang === 'ar' ? 'هذا الرقم مسجل مسبقاً في بطولة ولا يمكن تسجيله في بطولة أخرى.' : 'This phone number is already registered in a tournament.', 'warn');
+                return;
+            }
 
             const applicantEmail = currentUser?.email || (currentLang === 'ar' ? 'زائر غير مسجل' : 'Guest (No Email)');
             const tournamentTitle = currentLang === 'ar' ? tr.titleAr : (tr.titleEn || tr.titleAr);
-            const nowStr = new Date().toLocaleString(currentLang === 'ar' ? 'ar-SA' : 'en-US');
+            const nowStr = formatSaudiTime();
 
             registrationsLog.unshift({
                 id: 'REG-' + Date.now().toString().slice(-6),
@@ -963,7 +1159,8 @@
                 confirmedBy: '',
                 submittedAt: nowStr
             });
-            localStorage.setItem('falcon_registrations_log', JSON.stringify(registrationsLog));
+            localStorage.setItem('falcon_my_reg_phone', normalizePhone(phone));
+            await syncStateToCloud();
             updateDashboardStats();
             renderTournaments();
 
@@ -980,10 +1177,10 @@
             }
         }
 
-        function confirmRegistrationContact(regId) {
+        async function confirmRegistrationContact(regId) {
             if (!isStaff() || !currentUser) return;
             registrationsLog = registrationsLog.map(r => r.id === regId ? { ...r, confirmedBy: currentUser.name } : r);
-            localStorage.setItem('falcon_registrations_log', JSON.stringify(registrationsLog));
+            await syncStateToCloud();
             renderDashboardTab('registrations');
             showToast(currentLang === 'ar' ? 'تم تسجيل تأكيد التواصل باسمك' : 'Confirmed contact under your name', 'success');
         }
@@ -1006,7 +1203,7 @@
             }
         }
 
-        function submitLoungeBooking(e) {
+        async function submitLoungeBooking(e) {
             e.preventDefault();
             const zone = document.getElementById('book-zone').value;
             const name = document.getElementById('book-name').value.trim();
@@ -1022,9 +1219,9 @@
                 phone,
                 time,
                 hours,
-                createdAt: new Date().toLocaleString(currentLang === 'ar' ? 'ar-SA' : 'en-US')
+                createdAt: formatSaudiTime()
             });
-            localStorage.setItem('falcon_bookings_log', JSON.stringify(bookingsLog));
+            await syncStateToCloud();
             updateDashboardStats();
             closeBookingModal();
             showToast(currentLang === 'ar' ? `تم تسجيل حجز (${zone}) باسم ${name}` : `Booking recorded for ${name} (${zone})`, 'success');
@@ -1033,7 +1230,7 @@
             }
         }
 
-        function deleteTournament(id) {
+        async function deleteTournament(id) {
             if (!isStaff()) return;
             const target = tournaments.find(item => item.id === id);
             if (!target) return;
@@ -1045,7 +1242,6 @@
                 if (count >= MAX_STAFF_DELETES) {
                     users = users.map(u => u.id === currentUser.id ? { ...u, suspended: true } : u);
                     currentUser = { ...currentUser, suspended: true };
-                    localStorage.setItem('falcon_users', JSON.stringify(users));
                     localStorage.setItem('falcon_user', JSON.stringify(currentUser));
                     addSecurityLog(`تنبيه: (${currentUser.name}) تجاوز حد الحذف وتم إيقاف صلاحياته`, true);
                     renderAuthUI();
@@ -1059,12 +1255,12 @@
             }
 
             tournaments = tournaments.filter(item => item.id !== id);
-            localStorage.setItem('falcon_tournaments', JSON.stringify(tournaments));
+            await syncStateToCloud();
             renderTournaments();
             updateDashboardStats();
         }
 
-        function addNewTournament(e) {
+        async function addNewTournament(e) {
             e.preventDefault();
             if (!isStaff()) return;
             const titleAr = document.getElementById('new-tr-title-ar').value.trim();
@@ -1084,9 +1280,9 @@
                 descEn: descAr || 'Falcon Corner Tournament',
                 tagAr: isBaloot ? 'بلوت (خويين)' : 'بطولة',
                 tagEn: isBaloot ? 'Baloot Duo' : 'Tournament',
-                icon: isBaloot ? 'fa-spade' : 'fa-trophy'
+                icon: isBaloot ? 'fa-clone' : 'fa-trophy'
             });
-            localStorage.setItem('falcon_tournaments', JSON.stringify(tournaments));
+            await syncStateToCloud();
             e.target.reset();
             renderTournaments();
             updateDashboardStats();
@@ -1094,33 +1290,62 @@
             showToast(currentLang === 'ar' ? 'تمت إضافة البطولة الجديدة' : 'Tournament added', 'success');
         }
 
-        function updateLoungeZone(zoneId, availableCount, open) {
+        async function addChampionWinner(e) {
+            e.preventDefault();
+            if (!isStaff()) return;
+            const tournament = document.getElementById('champ-tournament').value.trim();
+            const winner = document.getElementById('champ-winner').value.trim();
+            const note = document.getElementById('champ-note').value.trim();
+            if (!tournament || !winner) return;
+
+            championsList.unshift({
+                id: 'c-' + Date.now(),
+                tournament,
+                winner,
+                note
+            });
+            await syncStateToCloud();
+            e.target.reset();
+            renderChampions();
+            renderDashboardTab('champions');
+            showToast(currentLang === 'ar' ? 'تمت إضافة الفائز إلى قاعة الأبطال' : 'Champion added to Hall of Fame', 'success');
+        }
+
+        async function deleteChampionWinner(champId) {
+            if (!isStaff()) return;
+            championsList = championsList.filter(c => c.id !== champId);
+            await syncStateToCloud();
+            renderChampions();
+            renderDashboardTab('champions');
+        }
+
+        async function updateLoungeZone(zoneId, availableCount, open) {
             if (!isStaff()) return;
             loungeZones = loungeZones.map(z => z.id === zoneId ? {
                 ...z,
                 availableCount: Math.max(0, Math.min(z.totalCount, parseInt(availableCount || '0', 10) || 0)),
                 open: Boolean(open)
             } : z);
-            localStorage.setItem('falcon_lounge_zones', JSON.stringify(loungeZones));
+            await syncStateToCloud();
             renderLoungeStatus();
             showToast(currentLang === 'ar' ? 'تم تحديث حالة الصالة' : 'Lounge status updated', 'success');
         }
 
-        function saveRedOffersConfig(e) {
+        async function saveRedOffersConfig(e) {
             e.preventDefault();
             if (!isStaff()) return;
             const enabled = Boolean(document.getElementById('red-offer-enabled').checked);
             const rawLines = (document.getElementById('red-offer-messages').value || '').split('\n').map(s => s.trim()).filter(Boolean);
             redOffersConfig = { enabled, messages: rawLines };
-            localStorage.setItem('falcon_red_offers_cfg', JSON.stringify(redOffersConfig));
+            await syncStateToCloud();
             renderRedOffersBanner();
             showToast(currentLang === 'ar' ? 'تم حفظ إعدادات الشريط الأحمر' : 'Red offers updated', 'success');
         }
 
-        function deleteRegistrationEntry(regId) {
+        async function deleteRegistrationEntry(regId) {
             if (!isStaff()) return;
             registrationsLog = registrationsLog.filter(r => r.id !== regId);
-            localStorage.setItem('falcon_registrations_log', JSON.stringify(registrationsLog));
+            await syncStateToCloud();
             updateDashboardStats();
             renderTournaments();
             renderDashboardTab('registrations');
@@ -1137,9 +1362,10 @@
             if (uEl) uEl.textContent = users.length;
         }
 
-        function openDashboardModal(tab = 'registrations') {
+        async function openDashboardModal(tab = 'registrations') {
             if (!isStaff()) return;
             activeDashTab = tab;
+            await loadStateFromCloud();
             updateDashboardStats();
             renderDashboardSidebar();
             renderDashboardTab(tab);
@@ -1158,6 +1384,7 @@
             const navItems = [
                 { id: 'registrations', icon: 'fa-clipboard-list', label: currentLang === 'ar' ? 'سجل التقديمات (Log)' : 'Registrations Log' },
                 { id: 'bookings', icon: 'fa-calendar-check', label: currentLang === 'ar' ? 'سجل الحجوزات' : 'Bookings Log' },
+                { id: 'champions', icon: 'fa-award', label: currentLang === 'ar' ? 'الفائزون / الأبطال' : 'Champions / Winners' },
                 { id: 'lounge', icon: 'fa-signal', label: currentLang === 'ar' ? 'حالة الصالة والغرف' : 'Lounge Status' },
                 { id: 'tournaments', icon: 'fa-trophy', label: currentLang === 'ar' ? 'البطولات والعروض' : 'Tournaments & Offers' },
                 { id: 'socials', icon: 'fa-share-nodes', label: currentLang === 'ar' ? 'روابط التواصل والرقم' : 'Socials & Phone' },
@@ -1225,6 +1452,33 @@
                         <div class="text-slate-300">${currentLang === 'ar' ? 'الوقت المطلوب' : 'Requested Time'}: ${b.time}</div>
                     </div>
                 `).join('') : `<div class="text-center py-8 text-slate-400 text-sm">${currentLang === 'ar' ? 'لا توجد حجوزات مسجلة بعد.' : 'No bookings yet.'}</div>`;
+            } else if (tab === 'champions') {
+                content.innerHTML = `
+                    <form onsubmit="addChampionWinner(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start">
+                        <div class="text-xs font-extrabold text-amber-300">${currentLang === 'ar' ? 'إضافة فائز في قاعة الأبطال' : 'Add Winner to Hall of Fame'}</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="champ-tournament" required placeholder="${currentLang === 'ar' ? 'اسم البطولة' : 'Tournament name'}" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                            <input type="text" id="champ-winner" required placeholder="${currentLang === 'ar' ? 'اسم الفائز أو الفريق' : 'Winner name or team'}" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                            <input type="text" id="champ-note" placeholder="${currentLang === 'ar' ? 'ملاحظة (مثال: بطل النسخة)' : 'Note (e.g. Champion)'}" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                        </div>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-extrabold">
+                            ${currentLang === 'ar' ? 'إضافة الفائز' : 'Add Winner'}
+                        </button>
+                    </form>
+                    <div class="space-y-2.5">
+                        ${championsList.map(c => `
+                            <div class="flex items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-2xl p-3.5 text-xs text-start">
+                                <div>
+                                    <div class="font-black text-amber-300">${c.tournament}</div>
+                                    <div class="font-bold text-white mt-0.5">${c.winner} ${c.note ? `<span class="text-slate-400 font-normal">— ${c.note}</span>` : ''}</div>
+                                </div>
+                                <button type="button" onclick="deleteChampionWinner('${c.id}')" class="text-red-400 hover:text-red-300 font-bold">
+                                    ${currentLang === 'ar' ? 'حذف' : 'Delete'}
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
             } else if (tab === 'lounge') {
                 content.innerHTML = loungeZones.map(z => `
                     <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-start">
@@ -1429,11 +1683,11 @@
                 email: userObj.email || existing?.email || '',
                 role: resolvedRole,
                 suspended: resolvedSuspended,
-                lastLogin: new Date().toLocaleString(currentLang === 'ar' ? 'ar-SA' : 'en-US')
+                lastLogin: formatSaudiTime()
             };
             if (idx >= 0) users[idx] = { ...existing, ...record };
             else users.unshift(record);
-            localStorage.setItem('falcon_users', JSON.stringify(users));
+            syncStateToCloud();
             return record;
         }
 
@@ -1528,7 +1782,7 @@
                 document.getElementById('apply-modal-tag').textContent = 'قدّم الآن';
                 document.getElementById('apply-submit-btn').textContent = 'إرسال التقديم';
                 document.getElementById('dash-modal-title').textContent = 'لوحة تحكم ركن الصقر | Falcon Corner';
-                document.getElementById('dash-modal-subtitle').textContent = 'سجل التقديمات (Log)، الحجوزات، الصالة، البطولات، وروابط التواصل';
+                document.getElementById('dash-modal-subtitle').textContent = 'سجل التقديمات (Log)، الحجوزات، الصالة، البطولات، الفائزين، وروابط التواصل';
             } else {
                 document.getElementById('header-subtitle').textContent = 'PC Gaming • PlayStation • Private Rooms • Baloot Tables';
                 document.getElementById('header-book-btn').textContent = 'Book Session';
@@ -1544,7 +1798,7 @@
                 document.getElementById('apply-modal-tag').textContent = 'Apply Now';
                 document.getElementById('apply-submit-btn').textContent = 'Submit Application';
                 document.getElementById('dash-modal-title').textContent = 'Falcon Corner | ركن الصقر Dashboard';
-                document.getElementById('dash-modal-subtitle').textContent = 'Applications Log, Bookings, Lounge, Tournaments & Socials';
+                document.getElementById('dash-modal-subtitle').textContent = 'Applications Log, Bookings, Lounge, Tournaments, Champions & Socials';
             }
 
             renderBrandLogos();
@@ -1586,12 +1840,15 @@
         }
 
         visitorsCount += 1;
-        localStorage.setItem('falcon_visitors', String(visitorsCount));
+        persistLocalState();
         renderBrandLogos();
         renderRandomStickerBackground();
         applyLanguage();
         updateDashboardStats();
         restoreSupabaseSession();
+        loadStateFromCloud().then(() => {
+            syncStateToCloud();
+        });
     </script>
 </body>
 </html>
