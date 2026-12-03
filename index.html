@@ -499,21 +499,69 @@
             return String(val || '').replace(/\D/g, '');
         }
 
+        function toWhatsAppDigits(rawPhone) {
+            let d = String(rawPhone || '').replace(/\D/g, '');
+            if (!d) return '';
+            if (d.startsWith('05') && d.length === 10) return '966' + d.slice(1);
+            if (d.startsWith('5') && d.length === 9) return '966' + d;
+            return d;
+        }
+
+        function openDirectWhatsApp(phone, message) {
+            const digits = toWhatsAppDigits(phone);
+            if (!digits) {
+                showToast(currentLang === 'ar' ? 'رقم الجوال غير صالح لفتح واتساب.' : 'Invalid phone number for WhatsApp.', 'warn');
+                return false;
+            }
+            const url = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+            return true;
+        }
+
+        async function copyReadyMessage(message) {
+            const text = String(message || '');
+            if (!text) return;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                }
+                showToast(currentLang === 'ar' ? 'تم نسخ الرسالة الجاهزة بنجاح' : 'Ready message copied to clipboard', 'success');
+            } catch (_) {
+                showToast(currentLang === 'ar' ? 'تعذر النسخ التلقائي، يمكنك نسخها من واتساب.' : 'Could not copy automatically.', 'warn');
+            }
+        }
+
+        function buildTournamentReadyMessage(reg, schedule) {
+            const shopContact = storeLinks.shopPhone || storeLinks.phone || storeLinks.whatsapp || '';
+            return `حياك الله يا ${reg.name} في ركن الصقر | Falcon Corner\nتم تأكيد تسجيلك في (${reg.tournamentTitle})\nوتبدأ البطولة في الموعد التالي: ${schedule}${shopContact ? `\nرقم المحل للتواصل: ${shopContact}` : ''}`;
+        }
+
+        function buildBookingDepositMessage(bk) {
+            const shopContact = storeLinks.shopPhone || storeLinks.phone || storeLinks.whatsapp || '';
+            const depositText = storeLinks.depositNote || 'يرجى تحويل العربون لتثبيت حجزك وإرسال الإيصال.';
+            return `حياك الله يا ${bk.name} في ركن الصقر | Falcon Corner\nتم تأكيد حجزك المبدئي لـ (${bk.zone}) لمدة ${bk.hours} ساعة في وقت (${bk.time}).\n${depositText}${shopContact ? `\nرقم المحل للتحويل والتواصل: ${shopContact}` : ''}`;
+        }
+
+        function buildBookingConfirmedMessage(bk) {
+            return `تم تأكيد تحويل العربون وحجزك نهائياً في ركن الصقر | Falcon Corner\nالقسم: ${bk.zone}\nالوقت: ${bk.time} (${bk.hours} ساعة)\nننتظرك بالسلامة!`;
+        }
+
         function getFalconLogoImg(extraClass = 'w-28 h-28 sm:w-32 sm:h-32 falcon-flicker') {
             return `<img src="${FALCON_LOGO_SRC}" alt="شعار ركن الصقر" class="${extraClass} object-contain select-none" onerror="this.style.display='none'">`;
         }
 
         function getStickerItemHtml(index) {
             const mode = index % 4;
-            if (mode === 0) {
-                return getFalconLogoImg('w-11 h-11 falcon-flicker');
-            }
-            if (mode === 1) {
-                return `<i class="fa-solid fa-desktop text-xl text-sky-400"></i>`;
-            }
-            if (mode === 2) {
-                return `<i class="fa-brands fa-playstation text-2xl text-indigo-400"></i>`;
-            }
+            if (mode === 0) return getFalconLogoImg('w-11 h-11 falcon-flicker');
+            if (mode === 1) return `<i class="fa-solid fa-desktop text-xl text-sky-400"></i>`;
+            if (mode === 2) return `<i class="fa-brands fa-playstation text-2xl text-indigo-400"></i>`;
             return `<i class="fa-solid fa-clone text-xl text-emerald-400"></i>`;
         }
 
@@ -532,6 +580,7 @@
                 id: 'baloot-cup',
                 type: 'baloot',
                 maxSlots: 16,
+                startTime: 'اليوم 10:00 مساءً',
                 titleAr: 'بطولة بلوت — ركن الصقر',
                 titleEn: 'Baloot Championship — Falcon Corner',
                 descAr: 'منافسات بلوت ثنائية على طاولات مجهزة في ركن الصقر. يلزم إدخال اسمك ورقم جوالك واسم ورقم جوال خويك.',
@@ -544,6 +593,7 @@
                 id: 'ps-fifa-cup',
                 type: 'fifa',
                 maxSlots: 32,
+                startTime: 'غداً 9:00 مساءً',
                 titleAr: 'بطولة بلايستيشن فيفا — ركن الصقر',
                 titleEn: 'PlayStation FIFA Tournament — Falcon Corner',
                 descAr: 'بطولة بلايستيشن فيفا على شاشات وأجهزة عالية الأداء. يكفي إدخال اسمك ورقم جوالك فقط.',
@@ -573,6 +623,7 @@
         } else {
             tournaments = tournaments.map(tr => ({
                 ...tr,
+                startTime: tr.startTime || (tr.type === 'baloot' ? 'اليوم 10:00 مساءً' : 'غداً 9:00 مساءً'),
                 icon: tr.type === 'baloot' ? 'fa-clone' : (tr.icon || 'fa-gamepad'),
                 maxSlots: Number(tr.maxSlots) > 0 ? Number(tr.maxSlots) : (tr.type === 'baloot' ? 16 : 32)
             }));
@@ -609,12 +660,27 @@
 
         let storeLinks = JSON.parse(localStorage.getItem('falcon_store_links') || 'null');
         if (!storeLinks || typeof storeLinks !== 'object') {
-            storeLinks = { whatsapp: '', phone: '', snapchat: '', tiktok: '', maps: '' };
+            storeLinks = {
+                shopPhone: '',
+                whatsapp: '',
+                phone: '',
+                snapchat: '',
+                tiktok: '',
+                maps: '',
+                depositNote: 'يرجى تحويل العربون لتثبيت حجزك وإرسال الإيصال على رقم المحل.'
+            };
             localStorage.setItem('falcon_store_links', JSON.stringify(storeLinks));
+        } else {
+            storeLinks.shopPhone = storeLinks.shopPhone || storeLinks.whatsapp || storeLinks.phone || '';
+            storeLinks.depositNote = storeLinks.depositNote || 'يرجى تحويل العربون لتثبيت حجزك وإرسال الإيصال على رقم المحل.';
         }
 
         let registrationsLog = JSON.parse(localStorage.getItem('falcon_registrations_log') || '[]');
-        let bookingsLog = JSON.parse(localStorage.getItem('falcon_bookings_log') || '[]');
+        let bookingsLog = (JSON.parse(localStorage.getItem('falcon_bookings_log') || '[]')).map(b => ({
+            ...b,
+            status: b.status || 'pending',
+            slotDeducted: Boolean(b.slotDeducted)
+        }));
         let currentUser = JSON.parse(localStorage.getItem('falcon_user') || 'null');
         let users = JSON.parse(localStorage.getItem('falcon_users') || '[]');
         let visitorsCount = parseInt(localStorage.getItem('falcon_visitors') || '0', 10);
@@ -622,6 +688,7 @@
         let staffDeleteCounts = JSON.parse(localStorage.getItem('falcon_staff_delete_counts') || '{}');
         let authMode = 'login';
         let activeDashTab = 'registrations';
+        let isSyncingCloud = false;
 
         function persistLocalState() {
             localStorage.setItem('falcon_tournaments', JSON.stringify(tournaments));
@@ -638,6 +705,7 @@
         async function syncStateToCloud() {
             persistLocalState();
             if (!supabaseClient) return;
+            isSyncingCloud = true;
             try {
                 const payload = {
                     id: STATE_ROW_ID,
@@ -656,21 +724,25 @@
                 };
                 await supabaseClient.from(STATE_TABLE).upsert(payload, { onConflict: 'id' });
             } catch (_) {}
+            finally {
+                setTimeout(() => { isSyncingCloud = false; }, 350);
+            }
         }
 
         async function loadStateFromCloud() {
-            if (!supabaseClient) return;
+            if (!supabaseClient || isSyncingCloud) return;
             try {
                 const { data, error } = await supabaseClient
                     .from(STATE_TABLE)
                     .select('data')
                     .eq('id', STATE_ROW_ID)
                     .maybeSingle();
-                if (error || !data?.data) return;
+                if (error || !data?.data || isSyncingCloud) return;
                 const d = data.data;
                 if (Array.isArray(d.tournaments) && d.tournaments.length) {
                     tournaments = d.tournaments.map(tr => ({
                         ...tr,
+                        startTime: tr.startTime || 'اليوم 10:00 مساءً',
                         icon: tr.type === 'baloot' ? 'fa-clone' : (tr.icon || 'fa-gamepad')
                     }));
                 }
@@ -682,9 +754,17 @@
                 }
                 if (d.redOffersConfig && typeof d.redOffersConfig === 'object') redOffersConfig = d.redOffersConfig;
                 if (Array.isArray(d.championsList) && d.championsList.length) championsList = d.championsList;
-                if (d.storeLinks && typeof d.storeLinks === 'object') storeLinks = d.storeLinks;
+                if (d.storeLinks && typeof d.storeLinks === 'object') {
+                    storeLinks = { ...storeLinks, ...d.storeLinks };
+                }
                 if (Array.isArray(d.registrationsLog)) registrationsLog = d.registrationsLog;
-                if (Array.isArray(d.bookingsLog)) bookingsLog = d.bookingsLog;
+                if (Array.isArray(d.bookingsLog)) {
+                    bookingsLog = d.bookingsLog.map(b => ({
+                        ...b,
+                        status: b.status || 'pending',
+                        slotDeducted: Boolean(b.slotDeducted)
+                    }));
+                }
                 if (Array.isArray(d.users) && d.users.length) users = d.users;
                 if (typeof d.visitorsCount === 'number' && d.visitorsCount > visitorsCount) {
                     visitorsCount = d.visitorsCount;
@@ -771,7 +851,7 @@
                             <i class="fa-solid ${iconClass}"></i>
                         </span>
                         <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isOpen ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-rose-500/15 text-rose-300 border border-rose-400/30'}">
-                            ${isOpen ? (currentLang === 'ar' ? 'متاح الآن' : 'Available') : (currentLang === 'ar' ? 'مكتمل حالياً' : 'Full Now')}
+                            ${isOpen ? (currentLang === 'ar' ? 'متاح الآن' : 'Available') : (currentLang === 'ar' ? 'محجوز / مكتمل' : 'Booked / Full')}
                         </span>
                     </div>
                     <div>
@@ -800,21 +880,21 @@
             const waTrim = String(rawWa || '').trim();
             if (waTrim) {
                 if (waTrim.startsWith('http://') || waTrim.startsWith('https://')) return waTrim;
-                const digitsOnly = waTrim.replace(/\D/g, '');
+                const digitsOnly = toWhatsAppDigits(waTrim);
                 if (digitsOnly) return `https://wa.me/${digitsOnly}`;
             }
-            const phoneDigits = String(rawPhone || '').replace(/\D/g, '');
+            const phoneDigits = toWhatsAppDigits(rawPhone);
             return phoneDigits ? `https://wa.me/${phoneDigits}` : '';
         }
 
         function renderFooterLinks() {
             const el = document.getElementById('footer-links');
             if (!el) return;
-            const waUrl = normalizeWhatsAppLink(storeLinks.whatsapp, storeLinks.phone);
-            const cleanPhone = String(storeLinks.phone || '').trim();
+            const activeShopPhone = String(storeLinks.shopPhone || storeLinks.phone || storeLinks.whatsapp || '').trim();
+            const waUrl = normalizeWhatsAppLink(storeLinks.whatsapp || activeShopPhone, activeShopPhone);
             const items = [
                 waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300"><i class="fa-brands fa-whatsapp me-1"></i>${currentLang === 'ar' ? 'واتساب' : 'WhatsApp'}</a>` : '',
-                cleanPhone ? `<a href="tel:${cleanPhone.replace(/\s+/g, '')}" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-slate-200"><i class="fa-solid fa-phone me-1 text-amber-400"></i>${cleanPhone}</a>` : '',
+                activeShopPhone ? `<a href="tel:${activeShopPhone.replace(/\s+/g, '')}" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-slate-200"><i class="fa-solid fa-phone me-1 text-amber-400"></i>${activeShopPhone}</a>` : '',
                 storeLinks.snapchat ? `<a href="${storeLinks.snapchat.trim()}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300"><i class="fa-brands fa-snapchat me-1"></i>${currentLang === 'ar' ? 'سناب' : 'Snapchat'}</a>` : '',
                 storeLinks.tiktok ? `<a href="${storeLinks.tiktok.trim()}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-pink-500/15 border border-pink-400/30 text-pink-300"><i class="fa-brands fa-tiktok me-1"></i>${currentLang === 'ar' ? 'تيك توك' : 'TikTok'}</a>` : '',
                 storeLinks.maps ? `<a href="${storeLinks.maps.trim()}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-300"><i class="fa-solid fa-location-dot me-1"></i>${currentLang === 'ar' ? 'الموقع' : 'Location'}</a>` : ''
@@ -822,19 +902,23 @@
             el.innerHTML = items.join('');
         }
 
-        function saveSocialLinks(e) {
+        async function saveSocialLinks(e) {
             e.preventDefault();
             if (!isStaff()) return;
+            const shopNum = (document.getElementById('soc-shop-phone')?.value || '').trim();
             storeLinks = {
+                ...storeLinks,
+                shopPhone: shopNum,
+                phone: shopNum || (document.getElementById('soc-phone')?.value || '').trim(),
+                whatsapp: (document.getElementById('soc-whatsapp')?.value || '').trim() || shopNum,
                 snapchat: (document.getElementById('soc-snapchat')?.value || '').trim(),
                 tiktok: (document.getElementById('soc-tiktok')?.value || '').trim(),
-                whatsapp: (document.getElementById('soc-whatsapp')?.value || '').trim(),
-                phone: (document.getElementById('soc-phone')?.value || '').trim(),
-                maps: (document.getElementById('soc-maps')?.value || '').trim()
+                maps: (document.getElementById('soc-maps')?.value || '').trim(),
+                depositNote: (document.getElementById('soc-deposit-note')?.value || '').trim() || storeLinks.depositNote
             };
-            syncStateToCloud();
+            await syncStateToCloud();
             renderFooterLinks();
-            showToast(currentLang === 'ar' ? 'تم حفظ منصات التواصل والرقم بنجاح' : 'Social links and phone number saved', 'success');
+            showToast(currentLang === 'ar' ? 'تم حفظ رقم المحل ومنصات التواصل بنجاح' : 'Shop number and links saved', 'success');
         }
 
         function isOwnerAccountObj(u) {
@@ -982,7 +1066,6 @@
                     ? (currentLang === 'ar' ? 'يتطلب: اسمك ورقم جوالك + اسم ورقم جوال خويك' : 'Requires: Your name & phone + partner name & phone')
                     : (currentLang === 'ar' ? 'يتطلب: اسمك ورقم جوالك فقط' : 'Requires: Your name & phone only');
 
-                const buttonDisabled = isFull || alreadyInAnyTournament;
                 let btnHtml = '';
                 if (alreadyInAnyTournament) {
                     btnHtml = `
@@ -1027,7 +1110,12 @@
                         </div>
 
                         <h3 class="text-xl font-black text-white mb-2">${title}</h3>
-                        <p class="text-sm text-slate-300 leading-relaxed mb-4">${desc}</p>
+                        <p class="text-sm text-slate-300 leading-relaxed mb-3">${desc}</p>
+                        ${tr.startTime ? `
+                            <div class="text-xs font-extrabold text-sky-300 mb-3">
+                                <i class="fa-regular fa-clock me-1"></i> ${currentLang === 'ar' ? 'الموعد:' : 'Time:'} ${tr.startTime}
+                            </div>
+                        ` : ''}
 
                         <div class="text-xs font-bold text-amber-200/90 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5">
                             <i class="fa-solid fa-circle-info text-amber-400 me-1.5"></i> ${reqHint}
@@ -1151,6 +1239,7 @@
                 tournamentId: tr.id,
                 tournamentType: trType,
                 tournamentTitle,
+                startTime: tr.startTime || '',
                 name,
                 phone,
                 partnerName: trType === 'baloot' ? partnerName : '',
@@ -1179,10 +1268,31 @@
 
         async function confirmRegistrationContact(regId) {
             if (!isStaff() || !currentUser) return;
-            registrationsLog = registrationsLog.map(r => r.id === regId ? { ...r, confirmedBy: currentUser.name } : r);
+            const reg = registrationsLog.find(r => r.id === regId);
+            if (!reg) return;
+
+            const tr = tournaments.find(t => t.id === reg.tournamentId);
+            const defaultSchedule = reg.startTime || tr?.startTime || 'الموعد المعلن للبطولة';
+            const customSchedule = prompt(
+                currentLang === 'ar'
+                    ? 'اكتب أو أكد موعد بداية البطولة الذي سيُرسل للمتسابق:'
+                    : 'Enter or confirm the tournament start time to send:',
+                defaultSchedule
+            );
+            if (customSchedule === null) return;
+            const finalSchedule = (customSchedule || defaultSchedule).trim();
+
+            registrationsLog = registrationsLog.map(r => r.id === regId ? {
+                ...r,
+                confirmedBy: currentUser.name,
+                startTime: finalSchedule
+            } : r);
             await syncStateToCloud();
             renderDashboardTab('registrations');
-            showToast(currentLang === 'ar' ? 'تم تسجيل تأكيد التواصل باسمك' : 'Confirmed contact under your name', 'success');
+
+            const msg = buildTournamentReadyMessage({ ...reg, startTime: finalSchedule }, finalSchedule);
+            await copyReadyMessage(msg);
+            openDirectWhatsApp(reg.phone, msg);
         }
 
         function openBookingModal(defaultZone = 'غرفة خاصة') {
@@ -1219,15 +1329,84 @@
                 phone,
                 time,
                 hours,
+                status: 'pending',
+                slotDeducted: false,
                 createdAt: formatSaudiTime()
             });
             await syncStateToCloud();
             updateDashboardStats();
             closeBookingModal();
-            showToast(currentLang === 'ar' ? `تم تسجيل حجز (${zone}) باسم ${name}` : `Booking recorded for ${name} (${zone})`, 'success');
+            showToast(currentLang === 'ar' ? `تم تسجيل حجز (${zone}) بحالة معلق بانتظار التأكيد` : `Booking for (${zone}) added as Pending`, 'success');
             if (document.getElementById('dashboard-modal').classList.contains('flex') && isStaff()) {
-                renderDashboardTab(activeDashTab);
+                renderDashboardTab('bookings');
             }
+        }
+
+        function matchZoneForBooking(zoneName) {
+            const zLower = String(zoneName || '').toLowerCase();
+            if (zLower.includes('بلوت') || zLower.includes('baloot')) return loungeZones.find(z => z.id === 'baloot') || null;
+            if (zLower.includes('pc') || zLower.includes('كمبيوتر')) return loungeZones.find(z => z.id === 'pc') || null;
+            if (zLower.includes('بلايستيشن') || zLower.includes('playstation')) return loungeZones.find(z => z.id === 'ps') || null;
+            return loungeZones.find(z => z.id === 'rooms') || null;
+        }
+
+        async function sendDepositRequestForBooking(bookingId) {
+            if (!isStaff()) return;
+            const bk = bookingsLog.find(b => b.id === bookingId);
+            if (!bk) return;
+
+            bookingsLog = bookingsLog.map(b => b.id === bookingId ? {
+                ...b,
+                status: 'awaiting_deposit',
+                depositSentAt: formatSaudiTime()
+            } : b);
+            await syncStateToCloud();
+            renderDashboardTab('bookings');
+
+            const msg = buildBookingDepositMessage(bk);
+            await copyReadyMessage(msg);
+            openDirectWhatsApp(bk.phone, msg);
+        }
+
+        async function markBookingPaidAndBooked(bookingId) {
+            if (!isStaff()) return;
+            const bk = bookingsLog.find(b => b.id === bookingId);
+            if (!bk) return;
+
+            const matchedZone = matchZoneForBooking(bk.zone);
+            bookingsLog = bookingsLog.map(b => {
+                if (b.id !== bookingId) return b;
+                let deducted = Boolean(b.slotDeducted);
+                if (!deducted && matchedZone && Number(matchedZone.availableCount) > 0) {
+                    loungeZones = loungeZones.map(z => z.id === matchedZone.id
+                        ? { ...z, availableCount: Math.max(0, Number(z.availableCount) - 1) }
+                        : z
+                    );
+                    deducted = true;
+                }
+                return {
+                    ...b,
+                    status: 'confirmed',
+                    slotDeducted: deducted,
+                    confirmedAt: formatSaudiTime()
+                };
+            });
+
+            await syncStateToCloud();
+            renderLoungeStatus();
+            renderDashboardTab('bookings');
+
+            const msg = buildBookingConfirmedMessage(bk);
+            await copyReadyMessage(msg);
+            openDirectWhatsApp(bk.phone, msg);
+        }
+
+        async function deleteBookingEntry(bookingId) {
+            if (!isStaff()) return;
+            bookingsLog = bookingsLog.filter(b => b.id !== bookingId);
+            await syncStateToCloud();
+            updateDashboardStats();
+            renderDashboardTab('bookings');
         }
 
         async function deleteTournament(id) {
@@ -1266,6 +1445,7 @@
             const titleAr = document.getElementById('new-tr-title-ar').value.trim();
             const type = document.getElementById('new-tr-type').value;
             const maxSlots = Math.max(2, parseInt(document.getElementById('new-tr-slots').value || '16', 10));
+            const startTime = (document.getElementById('new-tr-time')?.value || '').trim();
             const descAr = document.getElementById('new-tr-desc-ar').value.trim();
             if (!titleAr) return;
 
@@ -1274,6 +1454,7 @@
                 id: 'tr-' + Date.now(),
                 type,
                 maxSlots,
+                startTime: startTime || 'يُحدد مع المتسابقين',
                 titleAr,
                 titleEn: titleAr,
                 descAr: descAr || (isBaloot ? 'بطولة بلوت في ركن الصقر — يتطلب بياناتك وبيانات خويك.' : 'بطولة في ركن الصقر — يتطلب اسمك ورقم جوالك.'),
@@ -1387,7 +1568,7 @@
                 { id: 'champions', icon: 'fa-award', label: currentLang === 'ar' ? 'الفائزون / الأبطال' : 'Champions / Winners' },
                 { id: 'lounge', icon: 'fa-signal', label: currentLang === 'ar' ? 'حالة الصالة والغرف' : 'Lounge Status' },
                 { id: 'tournaments', icon: 'fa-trophy', label: currentLang === 'ar' ? 'البطولات والعروض' : 'Tournaments & Offers' },
-                { id: 'socials', icon: 'fa-share-nodes', label: currentLang === 'ar' ? 'روابط التواصل والرقم' : 'Socials & Phone' },
+                { id: 'socials', icon: 'fa-share-nodes', label: currentLang === 'ar' ? 'رقم المحل والتواصل' : 'Shop Number & Socials' },
                 { id: 'users', icon: 'fa-users', label: currentLang === 'ar' ? 'المستخدمون والرتب' : 'Users & Roles' }
             ];
             const sidebar = document.getElementById('dash-sidebar');
@@ -1407,13 +1588,28 @@
             renderDashboardTab(tab);
         }
 
+        function getBookingStatusBadge(status) {
+            if (status === 'confirmed') {
+                return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">${currentLang === 'ar' ? 'محجوز ومؤكد' : 'Booked'}</span>`;
+            }
+            if (status === 'awaiting_deposit') {
+                return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/35">${currentLang === 'ar' ? 'معلق — بانتظار التحويل' : 'Pending — Awaiting Deposit'}</span>`;
+            }
+            return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-sky-500/20 text-sky-300 border border-sky-400/35">${currentLang === 'ar' ? 'معلق' : 'Pending'}</span>`;
+        }
+
         function renderDashboardTab(tab) {
             updateDashboardStats();
             const content = document.getElementById('dashboard-content');
             if (!content) return;
 
             if (tab === 'registrations') {
-                content.innerHTML = registrationsLog.length ? registrationsLog.map(r => `
+                content.innerHTML = registrationsLog.length ? registrationsLog.map(r => {
+                    const tr = tournaments.find(t => t.id === r.tournamentId);
+                    const sched = r.startTime || tr?.startTime || 'الموعد المعلن للبطولة';
+                    const readyMsg = buildTournamentReadyMessage(r, sched);
+                    const encodedMsg = encodeURIComponent(readyMsg);
+                    return `
                     <div class="bg-white/5 border border-amber-500/20 rounded-2xl p-4 text-xs space-y-2 text-start">
                         <div class="flex flex-wrap items-center justify-between gap-2 font-bold">
                             <span class="text-amber-300 font-black"><i class="fa-solid fa-bell me-1.5"></i>${r.tournamentTitle}</span>
@@ -1422,6 +1618,7 @@
                         <div class="text-white font-bold">
                             ${currentLang === 'ar' ? 'المتقدم' : 'Applicant'}: ${r.name} — <span class="text-sky-300">${r.phone}</span>
                         </div>
+                        ${r.startTime ? `<div class="text-xs text-amber-200 font-bold"><i class="fa-regular fa-clock me-1"></i>${currentLang === 'ar' ? 'موعد البطولة' : 'Schedule'}: ${r.startTime}</div>` : ''}
                         ${r.tournamentType === 'baloot' ? `
                             <div class="text-emerald-300 font-bold bg-black/40 border border-emerald-500/20 rounded-xl px-3 py-2">
                                 ${currentLang === 'ar' ? 'الخوي' : 'Partner'}: ${r.partnerName} — ${r.partnerPhone}
@@ -1429,29 +1626,58 @@
                         ` : ''}
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px] text-slate-300">
                             <span><i class="fa-solid fa-envelope text-amber-400 me-1"></i>${currentLang === 'ar' ? 'قدّم بالإيميل' : 'Email'}: <b>${r.email}</b></span>
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
                                 ${r.confirmedBy
-                                    ? `<span class="text-emerald-300 font-bold"><i class="fa-solid fa-check-circle me-1"></i>${currentLang === 'ar' ? 'تم التأكيد بواسطة' : 'Confirmed by'}: ${r.confirmedBy}</span>`
-                                    : `<button type="button" onclick="confirmRegistrationContact('${r.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold">${currentLang === 'ar' ? 'تأكيد التواصل' : 'Confirm Contact'}</button>`
+                                    ? `<span class="text-emerald-300 font-bold"><i class="fa-solid fa-check-circle me-1"></i>${currentLang === 'ar' ? 'تم التأكيد بواسطة' : 'Confirmed by'}: ${r.confirmedBy}</span>
+                                       <button type="button" onclick="copyReadyMessage(decodeURIComponent('${encodedMsg}'))" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 font-bold"><i class="fa-regular fa-copy me-1"></i>${currentLang === 'ar' ? 'نسخ الرسالة' : 'Copy Message'}</button>
+                                       <button type="button" onclick="openDirectWhatsApp('${r.phone}', decodeURIComponent('${encodedMsg}'))" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold"><i class="fa-brands fa-whatsapp me-1"></i>${currentLang === 'ar' ? 'واتساب الموعد' : 'WhatsApp Time'}</button>`
+                                    : `<button type="button" onclick="confirmRegistrationContact('${r.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold">${currentLang === 'ar' ? 'تأكيد التواصل وإرسال الموعد' : 'Confirm & Send Time'}</button>
+                                       <button type="button" onclick="copyReadyMessage(decodeURIComponent('${encodedMsg}'))" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 font-bold"><i class="fa-regular fa-copy me-1"></i>${currentLang === 'ar' ? 'نسخ الرسالة' : 'Copy Message'}</button>`
                                 }
                                 <button type="button" onclick="deleteRegistrationEntry('${r.id}')" class="text-red-400 hover:text-red-300 font-bold">
                                     ${currentLang === 'ar' ? 'حذف' : 'Delete'}
                                 </button>
                             </div>
                         </div>
-                    </div>
-                `).join('') : `<div class="text-center py-8 text-slate-400 text-sm">${currentLang === 'ar' ? 'لا توجد تقديمات في السجل حتى الآن.' : 'No tournament applications logged yet.'}</div>`;
+                    </div>`;
+                }).join('') : `<div class="text-center py-8 text-slate-400 text-sm">${currentLang === 'ar' ? 'لا توجد تقديمات في السجل حتى الآن.' : 'No tournament applications logged yet.'}</div>`;
             } else if (tab === 'bookings') {
-                content.innerHTML = bookingsLog.length ? bookingsLog.map(b => `
-                    <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-xs space-y-1.5 text-start">
-                        <div class="flex items-center justify-between font-bold">
-                            <span class="text-amber-300">${b.zone} (${b.hours} ${currentLang === 'ar' ? 'ساعة' : 'hrs'})</span>
+                content.innerHTML = bookingsLog.length ? bookingsLog.map(b => {
+                    const msgToUse = b.status === 'confirmed' ? buildBookingConfirmedMessage(b) : buildBookingDepositMessage(b);
+                    const encodedMsg = encodeURIComponent(msgToUse);
+                    return `
+                    <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-xs space-y-2.5 text-start">
+                        <div class="flex flex-wrap items-center justify-between gap-2 font-bold">
+                            <div class="flex items-center gap-2">
+                                <span class="text-amber-300 font-black">${b.zone} (${b.hours} ${currentLang === 'ar' ? 'ساعة' : 'hrs'})</span>
+                                ${getBookingStatusBadge(b.status)}
+                            </div>
                             <span class="text-slate-400">${b.createdAt}</span>
                         </div>
                         <div class="text-white font-bold">${b.name} — <span class="text-sky-300">${b.phone}</span></div>
                         <div class="text-slate-300">${currentLang === 'ar' ? 'الوقت المطلوب' : 'Requested Time'}: ${b.time}</div>
-                    </div>
-                `).join('') : `<div class="text-center py-8 text-slate-400 text-sm">${currentLang === 'ar' ? 'لا توجد حجوزات مسجلة بعد.' : 'No bookings yet.'}</div>`;
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${b.status !== 'confirmed' ? `
+                                    <button type="button" onclick="sendDepositRequestForBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold">
+                                        <i class="fa-brands fa-whatsapp me-1"></i>${currentLang === 'ar' ? 'تأكيد وإرسال طلب العربون' : 'Confirm & Send Deposit'}
+                                    </button>
+                                    <button type="button" onclick="markBookingPaidAndBooked('${b.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-emerald-300 font-extrabold">
+                                        <i class="fa-solid fa-check me-1"></i>${currentLang === 'ar' ? 'تم التحويل — تأكيد الحجز' : 'Paid — Confirm Booked'}
+                                    </button>
+                                ` : `
+                                    <span class="text-emerald-300 font-bold"><i class="fa-solid fa-circle-check me-1"></i>${currentLang === 'ar' ? 'الحجز مؤكد ومحجوز' : 'Confirmed & Booked'}</span>
+                                `}
+                                <button type="button" onclick="copyReadyMessage(decodeURIComponent('${encodedMsg}'))" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-bold">
+                                    <i class="fa-regular fa-copy me-1"></i>${currentLang === 'ar' ? 'نسخ الرسالة' : 'Copy Message'}
+                                </button>
+                            </div>
+                            <button type="button" onclick="deleteBookingEntry('${b.id}')" class="text-red-400 hover:text-red-300 font-bold">
+                                ${currentLang === 'ar' ? 'حذف' : 'Delete'}
+                            </button>
+                        </div>
+                    </div>`;
+                }).join('') : `<div class="text-center py-8 text-slate-400 text-sm">${currentLang === 'ar' ? 'لا توجد حجوزات مسجلة بعد.' : 'No bookings yet.'}</div>`;
             } else if (tab === 'champions') {
                 content.innerHTML = `
                     <form onsubmit="addChampionWinner(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start">
@@ -1503,13 +1729,14 @@
                 content.innerHTML = `
                     <form onsubmit="addNewTournament(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start">
                         <div class="text-xs font-extrabold text-amber-300">${currentLang === 'ar' ? 'إضافة بطولة جديدة' : 'Add New Tournament'}</div>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                             <input type="text" id="new-tr-title-ar" required placeholder="${currentLang === 'ar' ? 'اسم البطولة' : 'Tournament name'}" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
                             <select id="new-tr-type" class="bg-black border border-white/20 rounded-xl px-3 py-2 text-xs text-white outline-none">
                                 <option value="solo">${currentLang === 'ar' ? 'بطولة فردية (اسم + جوال فقط)' : 'Solo (Name + Phone only)'}</option>
                                 <option value="baloot">${currentLang === 'ar' ? 'بطولة بلوت (المتقدم + الخوي)' : 'Baloot (Player + Partner)'}</option>
                             </select>
                             <input type="number" id="new-tr-slots" min="2" max="128" value="16" placeholder="${currentLang === 'ar' ? 'الحد الأقصى للمقاعد' : 'Max slots'}" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                            <input type="text" id="new-tr-time" placeholder="${currentLang === 'ar' ? 'موعد البداية (مثال: 9:30 م)' : 'Start time'}" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
                         </div>
                         <input type="text" id="new-tr-desc-ar" placeholder="${currentLang === 'ar' ? 'وصف مختصر للبطولة (اختياري)' : 'Short description (optional)'}" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
                         <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-extrabold">
@@ -1534,20 +1761,21 @@
             } else if (tab === 'socials') {
                 content.innerHTML = `
                     <form onsubmit="saveSocialLinks(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start">
-                        <div class="text-xs font-extrabold text-amber-300">${currentLang === 'ar' ? 'إدارة منصات التواصل ورقم المقهى والموقع' : 'Manage Social Links, Phone & Location'}</div>
-                        <p class="text-[11px] text-slate-400">${currentLang === 'ar' ? 'اكتب الروابط أو الرقم ثم اضغط حفظ؛ أي خانة تتركها فارغة لا تظهر في الفوتر.' : 'Enter links or phone number and click Save; empty fields stay hidden.'}</p>
-
+                        <div class="text-xs font-extrabold text-amber-300">${currentLang === 'ar' ? 'إدارة رقم المحل الخاص ومنصات التواصل' : 'Manage Shop Number & Social Links'}</div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-bold text-slate-300 mb-1">${currentLang === 'ar' ? 'رقم الجوال' : 'Phone Number'}</label>
-                                <input type="text" id="soc-phone" value="${storeLinks.phone || ''}" placeholder="05xxxxxxxx أو 9665xxxxxxxx" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                                <label class="block text-xs font-bold text-slate-300 mb-1">${currentLang === 'ar' ? 'رقم المحل الخاص (واتساب / اتصال)' : 'Shop Dedicated Phone / WhatsApp'}</label>
+                                <input type="text" id="soc-shop-phone" value="${storeLinks.shopPhone || storeLinks.phone || ''}" placeholder="05xxxxxxxx أو 9665xxxxxxxx" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-300 mb-1">${currentLang === 'ar' ? 'رابط واتساب (أو رقم واتساب)' : 'WhatsApp Link or Number'}</label>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">${currentLang === 'ar' ? 'رابط واتساب إضافي (اختياري)' : 'Extra WhatsApp Link (Optional)'}</label>
                                 <input type="text" id="soc-whatsapp" value="${storeLinks.whatsapp || ''}" placeholder="https://wa.me/9665..." class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
                             </div>
                         </div>
-
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1">${currentLang === 'ar' ? 'نص رسالة العربون للحجوزات' : 'Booking Deposit Message Note'}</label>
+                            <input type="text" id="soc-deposit-note" value="${storeLinks.depositNote || ''}" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-300 mb-1">${currentLang === 'ar' ? 'رابط سناب شات' : 'Snapchat Link'}</label>
@@ -1558,14 +1786,12 @@
                                 <input type="text" id="soc-tiktok" value="${storeLinks.tiktok || ''}" placeholder="https://www.tiktok.com/@..." class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
                             </div>
                         </div>
-
                         <div>
                             <label class="block text-xs font-bold text-slate-300 mb-1">${currentLang === 'ar' ? 'رابط الموقع (Google Maps)' : 'Location Link (Google Maps)'}</label>
                             <input type="text" id="soc-maps" value="${storeLinks.maps || ''}" placeholder="https://maps.app.goo.gl/..." class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
                         </div>
-
                         <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-extrabold">
-                            <i class="fa-solid fa-floppy-disk me-1"></i> ${currentLang === 'ar' ? 'حفظ الروابط والرقم' : 'Save Links & Phone'}
+                            <i class="fa-solid fa-floppy-disk me-1"></i> ${currentLang === 'ar' ? 'حفظ رقم المحل والروابط' : 'Save Shop Number & Links'}
                         </button>
                     </form>
                 `;
