@@ -454,7 +454,7 @@
     </div>
 
     <!-- الفوتر -->
-    <footer class="relative z-20 falcon-panel border-t border-amber-500/20 mt-16">
+    <footer id="socials" class="relative z-20 falcon-panel border-t border-amber-500/20 mt-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3 text-start">
                 <span class="font-black text-white">ركن الصقر <span class="text-amber-400">| Falcon Corner</span></span>
@@ -690,7 +690,7 @@
             };
             localStorage.setItem('falcon_store_links', JSON.stringify(storeLinks));
         } else {
-            storeLinks.shopPhone = storeLinks.shopPhone || storeLinks.whatsapp || storeLinks.phone || '';
+            storeLinks.shopPhone = storeLinks.shopPhone || storeLinks.phone || storeLinks.whatsapp || '';
             storeLinks.depositNote = storeLinks.depositNote || 'يرجى تحويل العربون لتثبيت حجزك وإرسال الإيصال على رقم المحل.';
         }
 
@@ -1042,13 +1042,14 @@
             if (!el) return;
             const activeShopPhone = String(storeLinks.shopPhone || storeLinks.phone || storeLinks.whatsapp || '').trim();
             const waUrl = normalizeWhatsAppLink(storeLinks.whatsapp || activeShopPhone, activeShopPhone);
+
             const items = [
-                waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300"><i class="fa-brands fa-whatsapp me-1"></i>${currentLang === 'ar' ? 'واتساب' : 'WhatsApp'}</a>` : '',
-                activeShopPhone ? `<a href="tel:${activeShopPhone.replace(/\s+/g, '')}" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-slate-200"><i class="fa-solid fa-phone me-1 text-amber-400"></i>${activeShopPhone}</a>` : '',
-                storeLinks.snapchat ? `<a href="${storeLinks.snapchat.trim()}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300"><i class="fa-brands fa-snapchat me-1"></i>${currentLang === 'ar' ? 'سناب' : 'Snapchat'}</a>` : '',
-                storeLinks.tiktok ? `<a href="${storeLinks.tiktok.trim()}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-pink-500/15 border border-pink-400/30 text-pink-300"><i class="fa-brands fa-tiktok me-1"></i>${currentLang === 'ar' ? 'تيك توك' : 'TikTok'}</a>` : '',
-                storeLinks.maps ? `<a href="${storeLinks.maps.trim()}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-300"><i class="fa-solid fa-location-dot me-1"></i>${currentLang === 'ar' ? 'الموقع' : 'Location'}</a>` : ''
-            ].filter(Boolean);
+                `<a href="${waUrl || '#socials'}" ${waUrl ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300"><i class="fa-brands fa-whatsapp me-1"></i>${currentLang === 'ar' ? 'واتساب' : 'WhatsApp'}</a>`,
+                `<a href="${activeShopPhone ? `tel:${activeShopPhone.replace(/\s+/g, '')}` : '#socials'}" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-slate-200"><i class="fa-solid fa-phone me-1 text-amber-400"></i>${activeShopPhone || (currentLang === 'ar' ? 'رقم المحل' : 'Shop Phone')}</a>`,
+                `<a href="${storeLinks.snapchat?.trim() || '#socials'}" ${storeLinks.snapchat?.trim() ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300"><i class="fa-brands fa-snapchat me-1"></i>${currentLang === 'ar' ? 'سناب' : 'Snapchat'}</a>`,
+                `<a href="${storeLinks.tiktok?.trim() || '#socials'}" ${storeLinks.tiktok?.trim() ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-3 py-1.5 rounded-xl bg-pink-500/15 border border-pink-400/30 text-pink-300"><i class="fa-brands fa-tiktok me-1"></i>${currentLang === 'ar' ? 'تيك توك' : 'TikTok'}</a>`,
+                `<a href="${storeLinks.maps?.trim() || '#socials'}" ${storeLinks.maps?.trim() ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-300"><i class="fa-solid fa-location-dot me-1"></i>${currentLang === 'ar' ? 'الموقع' : 'Location'}</a>`
+            ];
             el.innerHTML = items.join('');
         }
 
@@ -1673,16 +1674,23 @@
             renderDashboardTab('champions');
         }
 
-        async function updateLoungeZone(zoneId, availableCount, open) {
+        async function updateLoungeZone(zoneId, availableCount, totalCount, open) {
             if (!isStaff()) return;
-            loungeZones = loungeZones.map(z => z.id === zoneId ? {
-                ...z,
-                availableCount: Math.max(0, Math.min(z.totalCount, parseInt(availableCount || '0', 10) || 0)),
-                open: Boolean(open)
-            } : z);
+            loungeZones = loungeZones.map(z => {
+                if (z.id !== zoneId) return z;
+                const safeTotal = Math.max(1, parseInt(totalCount || z.totalCount || '1', 10) || 1);
+                const safeAvail = Math.max(0, Math.min(safeTotal, parseInt(availableCount || '0', 10) || 0));
+                return {
+                    ...z,
+                    totalCount: safeTotal,
+                    availableCount: safeAvail,
+                    open: Boolean(open)
+                };
+            });
             await syncStateToCloud();
             renderLoungeStatus();
-            showToast(currentLang === 'ar' ? 'تم تحديث حالة الصالة' : 'Lounge status updated', 'success');
+            renderDashboardTab('lounge');
+            showToast(currentLang === 'ar' ? 'تم تحديث الإجمالي والمتاح وحالة الصالة' : 'Updated total, available & lounge status', 'success');
         }
 
         async function saveRedOffersConfig(e) {
@@ -1905,16 +1913,18 @@
                     <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-start">
                         <div>
                             <div class="font-black text-white">${currentLang === 'ar' ? z.labelAr : z.labelEn}</div>
-                            <div class="text-slate-400">${currentLang === 'ar' ? 'الإجمالي' : 'Total'}: ${z.totalCount}</div>
+                            <div class="text-slate-400">${currentLang === 'ar' ? 'الإجمالي الحالي' : 'Current Total'}: ${z.totalCount}</div>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <label class="text-slate-300 font-bold">${currentLang === 'ar' ? 'المتاح:' : 'Available:'}</label>
-                            <input type="number" min="0" max="${z.totalCount}" id="zone-avail-${z.id}" value="${z.availableCount}" class="w-16 bg-black border border-white/20 rounded-xl px-2 py-1.5 text-center text-white font-bold">
+                            <input type="number" min="0" max="200" id="zone-avail-${z.id}" value="${z.availableCount}" class="w-16 bg-black border border-white/20 rounded-xl px-2 py-1.5 text-center text-white font-bold">
+                            <label class="text-slate-300 font-bold">${currentLang === 'ar' ? 'الإجمالي:' : 'Total:'}</label>
+                            <input type="number" min="1" max="200" id="zone-total-${z.id}" value="${z.totalCount}" class="w-16 bg-black border border-white/20 rounded-xl px-2 py-1.5 text-center text-white font-bold">
                             <label class="inline-flex items-center gap-1.5 text-slate-200 font-bold">
                                 <input type="checkbox" id="zone-open-${z.id}" ${z.open ? 'checked' : ''} class="w-4 h-4 accent-amber-500">
                                 <span>${currentLang === 'ar' ? 'مفتوح' : 'Open'}</span>
                             </label>
-                            <button type="button" onclick="updateLoungeZone('${z.id}', document.getElementById('zone-avail-${z.id}').value, document.getElementById('zone-open-${z.id}').checked)" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold">
+                            <button type="button" onclick="updateLoungeZone('${z.id}', document.getElementById('zone-avail-${z.id}').value, document.getElementById('zone-total-${z.id}').value, document.getElementById('zone-open-${z.id}').checked)" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold">
                                 ${currentLang === 'ar' ? 'حفظ' : 'Save'}
                             </button>
                         </div>
