@@ -182,7 +182,7 @@
                         لوحة إدارة ركن الصقر (<span id="logged-admin-name">أبو ساره</span>) — الرتبة: <span id="logged-admin-role" class="text-amber-400">مالك</span>
                     </h3>
                     <p id="admin-bar-desc" class="text-xs text-slate-300">
-                        متابعة تسجيلات البطولات (Log)، الحجوزات، حالة الصالة، الفائزين، العروض، وروابط التواصل.
+                        متابعة تسجيلات البطولات (Log)، الحجوزات والتايمر، حالة الصالة، الفائزين، العروض، وروابط التواصل.
                     </p>
                 </div>
             </div>
@@ -377,7 +377,7 @@
                     </div>
                     <div class="text-start">
                         <h2 id="dash-modal-title" class="text-lg sm:text-xl font-black text-white">لوحة تحكم ركن الصقر | Falcon Corner</h2>
-                        <p id="dash-modal-subtitle" class="text-[11px] text-slate-400">سجل التقديمات (Log)، الحجوزات، الصالة، البطولات، الفائزين، وروابط التواصل</p>
+                        <p id="dash-modal-subtitle" class="text-[11px] text-slate-400">سجل التقديمات (Log)، الحجوزات والتايمر، الصالة، البطولات، الفائزين، وروابط التواصل</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -553,6 +553,18 @@
             return `تم تأكيد تحويل العربون وحجزك نهائياً في ركن الصقر | Falcon Corner\nالقسم: ${bk.zone}\nالوقت: ${bk.time} (${bk.hours} ساعة)\nننتظرك بالسلامة!`;
         }
 
+        function requireAuthenticatedAccount(actionLabelAr, actionLabelEn) {
+            if (currentUser && currentUser.email) return true;
+            showToast(
+                currentLang === 'ar'
+                    ? `يجب تسجيل الدخول أو إنشاء حساب أولاً لتتمكن من ${actionLabelAr}.`
+                    : `Please log in or create an account first to ${actionLabelEn}.`,
+                'warn'
+            );
+            openLoginModal('login');
+            return false;
+        }
+
         function getFalconLogoImg(extraClass = 'w-28 h-28 sm:w-32 sm:h-32 falcon-flicker') {
             return `<img src="${FALCON_LOGO_SRC}" alt="شعار ركن الصقر" class="${extraClass} object-contain select-none" onerror="this.style.display='none'">`;
         }
@@ -565,14 +577,21 @@
             return `<i class="fa-solid fa-clone text-xl text-emerald-400"></i>`;
         }
 
-        function renderBrandLogos() {
-            const headerLogo = document.getElementById('header-falcon-logo');
-            if (headerLogo) headerLogo.innerHTML = getFalconLogoImg('w-10 h-10 falcon-flicker');
-
-            const heroLogo = document.getElementById('hero-falcon-logo');
-            if (heroLogo) heroLogo.innerHTML = getFalconLogoImg('w-32 h-32 sm:w-36 sm:h-36 falcon-flicker');
-
-            renderRandomStickerBackground();
+        function renderRandomStickerBackground() {
+            const layer = document.getElementById('stickers-bg-layer');
+            if (!layer) return;
+            const anims = ['stickerDriftA', 'stickerDriftB', 'stickerDriftC'];
+            let html = '';
+            for (let i = 0; i < 20; i++) {
+                const top = ((i * 19 + 7) % 88) + 3;
+                const left = ((i * 29 + 11) % 90) + 2;
+                const size = 56 + ((i * 7) % 24);
+                const duration = 12 + ((i * 3) % 10);
+                const delay = -((i * 2.3) % 9);
+                const animName = anims[i % anims.length];
+                html += `<div class="floating-sticker" style="top:${top}%;left:${left}%;width:${size}px;height:${size}px;animation-name:${animName};animation-duration:${duration}s;animation-delay:${delay}s;">${getStickerItemHtml(i)}</div>`;
+            }
+            layer.innerHTML = html;
         }
 
         const defaultTournaments = [
@@ -675,12 +694,20 @@
             storeLinks.depositNote = storeLinks.depositNote || 'يرجى تحويل العربون لتثبيت حجزك وإرسال الإيصال على رقم المحل.';
         }
 
+        function normalizeBookingItem(b) {
+            return {
+                ...b,
+                status: b.status || 'pending',
+                slotDeducted: Boolean(b.slotDeducted),
+                timerRunning: Boolean(b.timerRunning),
+                timerStartedAt: Number(b.timerStartedAt || 0),
+                timerDurationSec: Number(b.timerDurationSec || (Number(b.hours || 1) * 3600)),
+                timerExpiredNotified: Boolean(b.timerExpiredNotified)
+            };
+        }
+
         let registrationsLog = JSON.parse(localStorage.getItem('falcon_registrations_log') || '[]');
-        let bookingsLog = (JSON.parse(localStorage.getItem('falcon_bookings_log') || '[]')).map(b => ({
-            ...b,
-            status: b.status || 'pending',
-            slotDeducted: Boolean(b.slotDeducted)
-        }));
+        let bookingsLog = (JSON.parse(localStorage.getItem('falcon_bookings_log') || '[]')).map(normalizeBookingItem);
         let currentUser = JSON.parse(localStorage.getItem('falcon_user') || 'null');
         let users = JSON.parse(localStorage.getItem('falcon_users') || '[]');
         let visitorsCount = parseInt(localStorage.getItem('falcon_visitors') || '0', 10);
@@ -689,6 +716,140 @@
         let authMode = 'login';
         let activeDashTab = 'registrations';
         let isSyncingCloud = false;
+        let bookingTimerInterval = null;
+
+        function getRemainingBookingSeconds(bk) {
+            const total = Number(bk.timerDurationSec || (Number(bk.hours || 1) * 3600));
+            if (!bk.timerRunning || !bk.timerStartedAt) return total;
+            const elapsed = Math.floor((Date.now() - Number(bk.timerStartedAt)) / 1000);
+            return Math.max(0, total - Math.max(0, elapsed));
+        }
+
+        function formatCountdownHMS(sec) {
+            const safe = Math.max(0, Math.floor(Number(sec || 0)));
+            const h = Math.floor(safe / 3600);
+            const m = Math.floor((safe % 3600) / 60);
+            const s = safe % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function playTimerFinishedAlertSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.14, ctx.currentTime);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.35);
+            } catch (_) {}
+        }
+
+        function updateBookingTimersUI() {
+            if (!Array.isArray(bookingsLog) || bookingsLog.length === 0) return;
+            let stateChanged = false;
+            const newlyExpired = [];
+
+            bookingsLog = bookingsLog.map(bk => {
+                if (!bk.timerRunning) return bk;
+                const rem = getRemainingBookingSeconds(bk);
+                if (rem <= 0 && !bk.timerExpiredNotified) {
+                    stateChanged = true;
+                    newlyExpired.push(bk);
+                    return { ...bk, timerExpiredNotified: true };
+                }
+                return bk;
+            });
+
+            if (newlyExpired.length > 0) {
+                playTimerFinishedAlertSound();
+                newlyExpired.forEach(bk => {
+                    showToast(
+                        currentLang === 'ar'
+                            ? `انتهى وقت الزبون (${bk.name}) في (${bk.zone})!`
+                            : `Time is up for (${bk.name}) in (${bk.zone})!`,
+                        'error'
+                    );
+                });
+                if (stateChanged) persistLocalState();
+            }
+
+            const dashOpen = document.getElementById('dashboard-modal')?.classList.contains('flex');
+            if (dashOpen && isStaff() && activeDashTab === 'bookings') {
+                if (newlyExpired.length > 0) {
+                    renderDashboardTab('bookings');
+                } else {
+                    bookingsLog.forEach(bk => {
+                        const cdEl = document.getElementById(`bk-countdown-${bk.id}`);
+                        if (!cdEl) return;
+                        const rem = getRemainingBookingSeconds(bk);
+                        cdEl.textContent = formatCountdownHMS(rem);
+                        if (bk.timerRunning && rem <= 0) {
+                            cdEl.className = 'font-mono text-sm font-black px-2.5 py-1 rounded-lg bg-rose-600/30 text-rose-200 border border-rose-400/50 animate-pulse';
+                        } else if (bk.timerRunning) {
+                            cdEl.className = 'font-mono text-sm font-black px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+                        }
+                    });
+                }
+            }
+        }
+
+        function startBookingTimerWatcher() {
+            if (bookingTimerInterval) clearInterval(bookingTimerInterval);
+            bookingTimerInterval = setInterval(updateBookingTimersUI, 1000);
+        }
+
+        async function startBookingCustomerTimer(bookingId) {
+            if (!isStaff()) return;
+            const bk = bookingsLog.find(b => b.id === bookingId);
+            if (!bk) return;
+
+            const durationSec = Math.max(60, Number(bk.timerDurationSec || (Number(bk.hours || 1) * 3600)));
+            bookingsLog = bookingsLog.map(b => b.id === bookingId ? {
+                ...b,
+                status: 'confirmed',
+                timerRunning: true,
+                timerStartedAt: Date.now(),
+                timerDurationSec: durationSec,
+                timerExpiredNotified: false
+            } : b);
+
+            await syncStateToCloud();
+            renderDashboardTab('bookings');
+            showToast(
+                currentLang === 'ar'
+                    ? `بدأ تايمر (${bk.name}) لمدة ${bk.hours} ساعة`
+                    : `Timer started for (${bk.name}) — ${bk.hours} hr(s)`,
+                'success'
+            );
+        }
+
+        async function stopBookingCustomerTimer(bookingId) {
+            if (!isStaff()) return;
+            const bk = bookingsLog.find(b => b.id === bookingId);
+            if (!bk) return;
+
+            bookingsLog = bookingsLog.map(b => b.id === bookingId ? {
+                ...b,
+                timerRunning: false,
+                timerStartedAt: 0,
+                timerExpiredNotified: false
+            } : b);
+
+            await syncStateToCloud();
+            renderDashboardTab('bookings');
+            showToast(
+                currentLang === 'ar'
+                    ? `تم إيقاف تايمر (${bk.name})`
+                    : `Timer stopped for (${bk.name})`,
+                'warn'
+            );
+        }
 
         function persistLocalState() {
             localStorage.setItem('falcon_tournaments', JSON.stringify(tournaments));
@@ -759,11 +920,7 @@
                 }
                 if (Array.isArray(d.registrationsLog)) registrationsLog = d.registrationsLog;
                 if (Array.isArray(d.bookingsLog)) {
-                    bookingsLog = d.bookingsLog.map(b => ({
-                        ...b,
-                        status: b.status || 'pending',
-                        slotDeducted: Boolean(b.slotDeducted)
-                    }));
+                    bookingsLog = d.bookingsLog.map(normalizeBookingItem);
                 }
                 if (Array.isArray(d.users) && d.users.length) users = d.users;
                 if (typeof d.visitorsCount === 'number' && d.visitorsCount > visitorsCount) {
@@ -802,24 +959,17 @@
             setTimeout(() => {
                 toast.style.opacity = '0';
                 setTimeout(() => toast.remove(), 250);
-            }, 3400);
+            }, 3800);
         }
 
-        function renderRandomStickerBackground() {
-            const layer = document.getElementById('stickers-bg-layer');
-            if (!layer) return;
-            const anims = ['stickerDriftA', 'stickerDriftB', 'stickerDriftC'];
-            let html = '';
-            for (let i = 0; i < 20; i++) {
-                const top = ((i * 19 + 7) % 88) + 3;
-                const left = ((i * 29 + 11) % 90) + 2;
-                const size = 56 + ((i * 7) % 24);
-                const duration = 12 + ((i * 3) % 10);
-                const delay = -((i * 2.3) % 9);
-                const animName = anims[i % anims.length];
-                html += `<div class="floating-sticker" style="top:${top}%;left:${left}%;width:${size}px;height:${size}px;animation-name:${animName};animation-duration:${duration}s;animation-delay:${delay}s;">${getStickerItemHtml(i)}</div>`;
-            }
-            layer.innerHTML = html;
+        function renderBrandLogos() {
+            const headerLogo = document.getElementById('header-falcon-logo');
+            if (headerLogo) headerLogo.innerHTML = getFalconLogoImg('w-10 h-10 falcon-flicker');
+
+            const heroLogo = document.getElementById('hero-falcon-logo');
+            if (heroLogo) heroLogo.innerHTML = getFalconLogoImg('w-32 h-32 sm:w-36 sm:h-36 falcon-flicker');
+
+            renderRandomStickerBackground();
         }
 
         function renderRedOffersBanner() {
@@ -1017,17 +1167,14 @@
         }
 
         function getExistingRegistrationForCurrentUser() {
-            if (currentUser?.email) {
+            if (!currentUser) return null;
+            if (currentUser.email) {
                 const byEmail = registrationsLog.find(r => r.email && r.email.toLowerCase() === currentUser.email.toLowerCase());
                 if (byEmail) return byEmail;
             }
-            const savedPhone = normalizePhone(localStorage.getItem('falcon_my_reg_phone') || '');
-            if (savedPhone) {
-                const byPhone = registrationsLog.find(r =>
-                    normalizePhone(r.phone) === savedPhone ||
-                    (r.partnerPhone && normalizePhone(r.partnerPhone) === savedPhone)
-                );
-                if (byPhone) return byPhone;
+            if (currentUser.userId) {
+                const byUid = registrationsLog.find(r => r.userId && r.userId === currentUser.userId);
+                if (byUid) return byUid;
             }
             return null;
         }
@@ -1049,6 +1196,7 @@
             if (!grid) return;
             if (countEl) countEl.textContent = tournaments.length;
 
+            const isLoggedIn = Boolean(currentUser && currentUser.email);
             const existingUserReg = getExistingRegistrationForCurrentUser();
 
             grid.innerHTML = tournaments.map(tr => {
@@ -1063,11 +1211,17 @@
                 const iconClass = isBaloot ? 'fa-clone' : (tr.icon || 'fa-gamepad');
 
                 const reqHint = isBaloot
-                    ? (currentLang === 'ar' ? 'يتطلب: اسمك ورقم جوالك + اسم ورقم جوال خويك' : 'Requires: Your name & phone + partner name & phone')
-                    : (currentLang === 'ar' ? 'يتطلب: اسمك ورقم جوالك فقط' : 'Requires: Your name & phone only');
+                    ? (currentLang === 'ar' ? 'يتطلب: تسجيل الدخول بحساب + اسمك ورقم جوالك + اسم ورقم جوال خويك' : 'Requires: Account login + your name & phone + partner name & phone')
+                    : (currentLang === 'ar' ? 'يتطلب: تسجيل الدخول بحساب + اسمك ورقم جوالك فقط' : 'Requires: Account login + your name & phone only');
 
                 let btnHtml = '';
-                if (alreadyInAnyTournament) {
+                if (!isLoggedIn) {
+                    btnHtml = `
+                        <button type="button" onclick="openApplyModal('${tr.id}')" class="flex-1 py-3 px-5 rounded-xl text-sm font-black transition shadow-lg bg-white/10 hover:bg-amber-500 hover:text-black border border-amber-400/40 text-amber-300">
+                            <i class="fa-solid fa-right-to-bracket me-1.5"></i>
+                            ${currentLang === 'ar' ? 'سجّل دخولك للتقديم' : 'Login to Apply'}
+                        </button>`;
+                } else if (alreadyInAnyTournament) {
                     btnHtml = `
                         <button type="button" disabled class="flex-1 py-3 px-5 rounded-xl text-sm font-black bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 cursor-not-allowed">
                             <i class="fa-solid fa-circle-check me-1.5"></i>
@@ -1135,6 +1289,8 @@
         }
 
         function openApplyModal(tournamentId) {
+            if (!requireAuthenticatedAccount('التسجيل في البطولة', 'join a tournament')) return;
+
             const existingUserReg = getExistingRegistrationForCurrentUser();
             if (existingUserReg) {
                 showToast(
@@ -1194,6 +1350,11 @@
 
         async function submitTournamentApplication(e) {
             e.preventDefault();
+            if (!requireAuthenticatedAccount('التسجيل في البطولة', 'join a tournament')) {
+                closeApplyModal();
+                return;
+            }
+
             if (getExistingRegistrationForCurrentUser()) {
                 closeApplyModal();
                 renderTournaments();
@@ -1230,12 +1391,12 @@
                 return;
             }
 
-            const applicantEmail = currentUser?.email || (currentLang === 'ar' ? 'زائر غير مسجل' : 'Guest (No Email)');
             const tournamentTitle = currentLang === 'ar' ? tr.titleAr : (tr.titleEn || tr.titleAr);
             const nowStr = formatSaudiTime();
 
             registrationsLog.unshift({
                 id: 'REG-' + Date.now().toString().slice(-6),
+                userId: currentUser.id,
                 tournamentId: tr.id,
                 tournamentType: trType,
                 tournamentTitle,
@@ -1244,11 +1405,10 @@
                 phone,
                 partnerName: trType === 'baloot' ? partnerName : '',
                 partnerPhone: trType === 'baloot' ? partnerPhone : '',
-                email: applicantEmail,
+                email: currentUser.email,
                 confirmedBy: '',
                 submittedAt: nowStr
             });
-            localStorage.setItem('falcon_my_reg_phone', normalizePhone(phone));
             await syncStateToCloud();
             updateDashboardStats();
             renderTournaments();
@@ -1296,6 +1456,8 @@
         }
 
         function openBookingModal(defaultZone = 'غرفة خاصة') {
+            if (!requireAuthenticatedAccount('حجز غرفة أو جلسة', 'book a room or session')) return;
+
             const sel = document.getElementById('book-zone');
             if (sel) sel.value = defaultZone;
             const nameInp = document.getElementById('book-name');
@@ -1315,15 +1477,22 @@
 
         async function submitLoungeBooking(e) {
             e.preventDefault();
+            if (!requireAuthenticatedAccount('حجز غرفة أو جلسة', 'book a room or session')) {
+                closeBookingModal();
+                return;
+            }
+
             const zone = document.getElementById('book-zone').value;
             const name = document.getElementById('book-name').value.trim();
             const phone = document.getElementById('book-phone').value.trim();
             const time = document.getElementById('book-time').value.trim();
-            const hours = Number(document.getElementById('book-hours').value || 1);
+            const hours = Math.max(1, Math.min(24, Number(document.getElementById('book-hours').value || 1)));
             if (!name || !phone || !time) return;
 
-            bookingsLog.unshift({
+            bookingsLog.unshift(normalizeBookingItem({
                 id: 'BK-' + Date.now().toString().slice(-5),
+                userId: currentUser.id,
+                email: currentUser.email,
                 zone,
                 name,
                 phone,
@@ -1331,8 +1500,12 @@
                 hours,
                 status: 'pending',
                 slotDeducted: false,
+                timerRunning: false,
+                timerStartedAt: 0,
+                timerDurationSec: hours * 3600,
+                timerExpiredNotified: false,
                 createdAt: formatSaudiTime()
-            });
+            }));
             await syncStateToCloud();
             updateDashboardStats();
             closeBookingModal();
@@ -1564,7 +1737,7 @@
         function renderDashboardSidebar() {
             const navItems = [
                 { id: 'registrations', icon: 'fa-clipboard-list', label: currentLang === 'ar' ? 'سجل التقديمات (Log)' : 'Registrations Log' },
-                { id: 'bookings', icon: 'fa-calendar-check', label: currentLang === 'ar' ? 'سجل الحجوزات' : 'Bookings Log' },
+                { id: 'bookings', icon: 'fa-calendar-check', label: currentLang === 'ar' ? 'سجل الحجوزات والتايمر' : 'Bookings & Timer Log' },
                 { id: 'champions', icon: 'fa-award', label: currentLang === 'ar' ? 'الفائزون / الأبطال' : 'Champions / Winners' },
                 { id: 'lounge', icon: 'fa-signal', label: currentLang === 'ar' ? 'حالة الصالة والغرف' : 'Lounge Status' },
                 { id: 'tournaments', icon: 'fa-trophy', label: currentLang === 'ar' ? 'البطولات والعروض' : 'Tournaments & Offers' },
@@ -1625,7 +1798,7 @@
                             </div>
                         ` : ''}
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px] text-slate-300">
-                            <span><i class="fa-solid fa-envelope text-amber-400 me-1"></i>${currentLang === 'ar' ? 'قدّم بالإيميل' : 'Email'}: <b>${r.email}</b></span>
+                            <span><i class="fa-solid fa-envelope text-amber-400 me-1"></i>${currentLang === 'ar' ? 'حساب المتسابق' : 'Account'}: <b>${r.email}</b></span>
                             <div class="flex flex-wrap items-center gap-2">
                                 ${r.confirmedBy
                                     ? `<span class="text-emerald-300 font-bold"><i class="fa-solid fa-check-circle me-1"></i>${currentLang === 'ar' ? 'تم التأكيد بواسطة' : 'Confirmed by'}: ${r.confirmedBy}</span>
@@ -1645,8 +1818,28 @@
                 content.innerHTML = bookingsLog.length ? bookingsLog.map(b => {
                     const msgToUse = b.status === 'confirmed' ? buildBookingConfirmedMessage(b) : buildBookingDepositMessage(b);
                     const encodedMsg = encodeURIComponent(msgToUse);
+                    const remSec = getRemainingBookingSeconds(b);
+                    const isExpired = b.timerRunning && remSec <= 0;
+
+                    const timerBoxHtml = b.timerRunning
+                        ? `<div class="flex flex-wrap items-center gap-2 bg-black/50 border ${isExpired ? 'border-rose-400/60 bg-rose-950/30' : 'border-emerald-400/35'} rounded-xl px-3 py-2">
+                                <span class="text-[11px] font-extrabold ${isExpired ? 'text-rose-300' : 'text-emerald-300'}">
+                                    <i class="fa-solid ${isExpired ? 'fa-bell' : 'fa-hourglass-half'} me-1"></i>
+                                    ${isExpired
+                                        ? (currentLang === 'ar' ? 'انتهى الوقت!' : 'Time Expired!')
+                                        : (currentLang === 'ar' ? 'الوقت المتبقي:' : 'Remaining:')}
+                                </span>
+                                <span id="bk-countdown-${b.id}" class="font-mono text-sm font-black px-2.5 py-0.5 rounded-lg ${isExpired ? 'bg-rose-600/30 text-rose-200 border border-rose-400/50 animate-pulse' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'}">${formatCountdownHMS(remSec)}</span>
+                                <button type="button" onclick="stopBookingCustomerTimer('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[11px] font-bold">
+                                    <i class="fa-solid fa-stop me-1"></i>${currentLang === 'ar' ? 'إنهاء المؤقت' : 'Stop Timer'}
+                                </button>
+                           </div>`
+                        : `<button type="button" onclick="startBookingCustomerTimer('${b.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-black font-black text-xs">
+                                <i class="fa-solid fa-play me-1"></i>${currentLang === 'ar' ? `بدأ الوقت (${b.hours} س)` : `Start Timer (${b.hours}h)`}
+                           </button>`;
+
                     return `
-                    <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-xs space-y-2.5 text-start">
+                    <div class="bg-white/5 border ${isExpired ? 'border-rose-500/50' : 'border-white/10'} rounded-2xl p-4 text-xs space-y-2.5 text-start">
                         <div class="flex flex-wrap items-center justify-between gap-2 font-bold">
                             <div class="flex items-center gap-2">
                                 <span class="text-amber-300 font-black">${b.zone} (${b.hours} ${currentLang === 'ar' ? 'ساعة' : 'hrs'})</span>
@@ -1655,7 +1848,9 @@
                             <span class="text-slate-400">${b.createdAt}</span>
                         </div>
                         <div class="text-white font-bold">${b.name} — <span class="text-sky-300">${b.phone}</span></div>
+                        ${b.email ? `<div class="text-[11px] text-slate-400"><i class="fa-solid fa-envelope text-amber-400 me-1"></i>${b.email}</div>` : ''}
                         <div class="text-slate-300">${currentLang === 'ar' ? 'الوقت المطلوب' : 'Requested Time'}: ${b.time}</div>
+                        <div class="pt-1">${timerBoxHtml}</div>
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
                             <div class="flex flex-wrap items-center gap-2">
                                 ${b.status !== 'confirmed' ? `
@@ -1983,6 +2178,8 @@
             currentUser = null;
             localStorage.removeItem('falcon_user');
             closeDashboardModal();
+            closeApplyModal();
+            closeBookingModal();
             renderAuthUI();
             renderTournaments();
         }
@@ -2008,7 +2205,7 @@
                 document.getElementById('apply-modal-tag').textContent = 'قدّم الآن';
                 document.getElementById('apply-submit-btn').textContent = 'إرسال التقديم';
                 document.getElementById('dash-modal-title').textContent = 'لوحة تحكم ركن الصقر | Falcon Corner';
-                document.getElementById('dash-modal-subtitle').textContent = 'سجل التقديمات (Log)، الحجوزات، الصالة، البطولات، الفائزين، وروابط التواصل';
+                document.getElementById('dash-modal-subtitle').textContent = 'سجل التقديمات (Log)، الحجوزات والتايمر، الصالة، البطولات، الفائزين، وروابط التواصل';
             } else {
                 document.getElementById('header-subtitle').textContent = 'PC Gaming • PlayStation • Private Rooms • Baloot Tables';
                 document.getElementById('header-book-btn').textContent = 'Book Session';
@@ -2024,7 +2221,7 @@
                 document.getElementById('apply-modal-tag').textContent = 'Apply Now';
                 document.getElementById('apply-submit-btn').textContent = 'Submit Application';
                 document.getElementById('dash-modal-title').textContent = 'Falcon Corner | ركن الصقر Dashboard';
-                document.getElementById('dash-modal-subtitle').textContent = 'Applications Log, Bookings, Lounge, Tournaments, Champions & Socials';
+                document.getElementById('dash-modal-subtitle').textContent = 'Applications Log, Bookings & Timer, Lounge, Tournaments, Champions & Socials';
             }
 
             renderBrandLogos();
@@ -2067,6 +2264,7 @@
 
         visitorsCount += 1;
         persistLocalState();
+        startBookingTimerWatcher();
         renderBrandLogos();
         renderRandomStickerBackground();
         applyLanguage();
