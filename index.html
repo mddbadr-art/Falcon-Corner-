@@ -106,6 +106,11 @@
             animation-play-state: paused;
         }
 
+        @keyframes fcAlertPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+            50% { box-shadow: 0 0 14px 2px rgba(239, 68, 68, 0.45); }
+        }
+
         .falcon-panel {
             background: rgba(10, 15, 26, 0.88);
             backdrop-filter: blur(14px);
@@ -272,123 +277,118 @@
             font-weight: 700;
             cursor: pointer;
         }
-        #fc-countdown-banner {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: linear-gradient(90deg, rgba(120, 53, 15, 0.45), rgba(17, 24, 39, 0.96), rgba(120, 53, 15, 0.45));
-  border: 1px solid rgba(251, 191, 36, 0.35);
-  border-radius: 14px;
-  color: #fef3c7;
-  padding: 12px 14px;
-  text-align: center;
-  position: relative;
-  z-index: 40;
-}
-.fc-timer-grid {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 6px;
-}
-.fc-timer-cell {
-  background: rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(251, 191, 36, 0.35);
-  border-radius: 10px;
-  padding: 5px 10px;
-  min-width: 60px;
-}
-.fc-timer-num {
-  display: block;
-  font-size: 15px;
-  font-weight: 900;
-  color: #fbbf24;
-}
-.fc-timer-lbl {
-  font-size: 10px;
-  color: #cbd5e1;
-}
-#fc-timer-alert-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  width: fit-content !important;
-  max-width: 92vw !important;
-  margin: 8px auto 0 !important;
-  padding: 6px 12px !important;
-  border-radius: 10px !important;
-  background: rgba(220, 38, 38, 0.22) !important;
-  border: 1px solid rgba(239, 68, 68, 0.75) !important;
-  color: #fca5a5 !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  white-space: nowrap !important;
-  cursor: pointer !important;
-  animation: fcAlertPulse 1.6s infinite !important;
-}
 
-#fc-countdown-banner,
-#fc-countdown-banner.is-open {
-  position: fixed !important;
-  top: 50% !important;
-  left: 50% !important;
-  right: auto !important;
-  bottom: auto !important;
-  margin: 0 !important;
-  transform: translate(-50%, -50%) !important;
-  width: min(86vw, 350px) !important;
-  max-height: 75vh !important;
-  overflow-y: auto !important;
-  z-index: 99999 !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  gap: 8px !important;
-  padding: 12px 14px !important;
-  border-radius: 14px !important;
-  background: rgba(18, 12, 14, 0.98) !important;
-  border: 1px solid rgba(239, 68, 68, 0.8) !important;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85) !important;
-}
-
-#fc-countdown-banner {
-  display: none !important;
-}
-
-#fc-countdown-banner.is-open {
-  display: flex !important;
-}
-
-#fc-countdown-banner .fc-timer-grid {
-  transform: scale(0.82) !important;
-  transform-origin: center !important;
-  margin: -4px 0 !important;
-}
-
-#fc-timer-close-btn {
-  align-self: flex-end !important;
-  position: relative !important;
-  z-index: 100001 !important;
-  background: rgba(239, 68, 68, 0.25) !important;
-  border: 1px solid rgba(239, 68, 68, 0.8) !important;
-  color: #fca5a5 !important;
-  border-radius: 8px !important;
-  width: 34px !important;
-  height: 34px !important;
-  font-size: 16px !important;
-  font-weight: 800 !important;
-  cursor: pointer !important;
-  touch-action: manipulation !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  flex-shrink: 0 !important;
-}
-}
+        .fc-timer-grid {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 4px;
         }
+        .fc-timer-cell {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 10px;
+            padding: 4px 8px;
+            min-width: 52px;
+        }
+        .fc-timer-num {
+            display: block;
+            font-size: 14px;
+            font-weight: 900;
+            color: #fbbf24;
+            line-height: 1.2;
+        }
+        .fc-timer-lbl {
+            font-size: 10px;
+            color: #cbd5e1;
+        }
+
+        #fc-timer-alert-btn {
+            display: none !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            width: 34px !important;
+            height: 34px !important;
+            padding: 0 !important;
+            margin: 8px auto 0 !important;
+            border-radius: 10px !important;
+            background: rgba(220, 38, 38, 0.22) !important;
+            border: 1px solid rgba(239, 68, 68, 0.75) !important;
+            color: #fca5a5 !important;
+            font-size: 14px !important;
+            font-weight: 800 !important;
+            line-height: 1 !important;
+            white-space: nowrap !important;
+            cursor: pointer !important;
+            z-index: 45 !important;
+            animation: fcAlertPulse 1.6s infinite !important;
+        }
+        #fc-timer-alert-btn.is-active {
+            display: inline-flex !important;
+        }
+
+        #fc-countdown-banner,
+        #fc-countdown-banner.is-open {
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            right: auto !important;
+            bottom: auto !important;
+            margin: 0 !important;
+            transform: translate(-50%, -50%) !important;
+            width: min(84vw, 310px) !important;
+            max-height: 70vh !important;
+            overflow-y: auto !important;
+            z-index: 99999 !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            padding: 12px 14px !important;
+            border-radius: 14px !important;
+            background: rgba(18, 12, 14, 0.98) !important;
+            border: 1px solid rgba(239, 68, 68, 0.8) !important;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85) !important;
+            color: #fef3c7 !important;
+            text-align: center !important;
+        }
+
+        #fc-countdown-banner {
+            display: none !important;
+        }
+
+        #fc-countdown-banner.is-open {
+            display: flex !important;
+        }
+
+        #fc-countdown-banner .fc-timer-grid {
+            transform: scale(0.9) !important;
+            transform-origin: center !important;
+            margin: 0 !important;
+        }
+
+        #fc-timer-close-btn {
+            align-self: flex-end !important;
+            position: relative !important;
+            z-index: 100001 !important;
+            background: rgba(239, 68, 68, 0.25) !important;
+            border: 1px solid rgba(239, 68, 68, 0.8) !important;
+            color: #fca5a5 !important;
+            border-radius: 8px !important;
+            width: 32px !important;
+            height: 32px !important;
+            font-size: 15px !important;
+            font-weight: 800 !important;
+            cursor: pointer !important;
+            touch-action: manipulation !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex-shrink: 0 !important;
+        }
+
         .fc-rule-edit-item {
             background: rgba(0, 0, 0, 0.35);
             border: 1px solid rgba(255, 255, 255, 0.1);
@@ -405,68 +405,60 @@
             margin-bottom: 8px;
         }
         html, body {
-  max-width: 100vw;
-  overflow-x: hidden;
-  -webkit-text-size-adjust: 100%;
-}
+            max-width: 100vw;
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+        }
 
-img, svg, video, canvas {
-  max-width: 100%;
-  height: auto;
-}
+        img, svg, video, canvas {
+            max-width: 100%;
+            height: auto;
+        }
 
-@media (max-width: 639px) {
-  main, section, .max-w-7xl {
-    max-width: 100%;
-    overflow-x: clip;
-  }
+        @media (max-width: 639px) {
+            main, section, .max-w-7xl {
+                max-width: 100%;
+                overflow-x: clip;
+            }
 
-  #auth-actions-container button {
-    padding: 8px 10px !important;
-    font-size: 11px !important;
-    border-radius: 12px !important;
-  }
+            #auth-actions-container button {
+                padding: 8px 10px !important;
+                font-size: 11px !important;
+                border-radius: 12px !important;
+            }
 
-  #admin-panel-bar .falcon-panel {
-    padding: 12px !important;
-  }
+            #admin-panel-bar .falcon-panel {
+                padding: 12px !important;
+            }
 
-  #admin-panel-bar button {
-    font-size: 11px !important;
-    padding: 7px 10px !important;
-  }
+            #admin-panel-bar button {
+                font-size: 11px !important;
+                padding: 7px 10px !important;
+            }
 
-  .fc-modal-box {
-    width: 94% !important;
-    max-width: 94vw !important;
-    max-height: 86vh !important;
-    padding: 16px !important;
-    border-radius: 18px !important;
-  }
+            .fc-modal-box {
+                width: 94% !important;
+                max-width: 94vw !important;
+                max-height: 86vh !important;
+                padding: 16px !important;
+                border-radius: 18px !important;
+            }
 
-  .fc-feedback-card,
-  .fc-rule-edit-item {
-    padding: 10px !important;
-  }
+            .fc-feedback-card,
+            .fc-rule-edit-item {
+                padding: 10px !important;
+            }
 
-  .fc-grid-2 {
-    grid-template-columns: 1fr !important;
-  }
-#fc-countdown-banner {
-    display: flex !important;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    padding: 8px 10px;
-  }
-}
+            .fc-grid-2 {
+                grid-template-columns: 1fr !important;
+            }
+        }
 
-@media (min-width: 640px) {
-  .fc-modal-box {
-    max-height: 88vh;
-  }
-}
+        @media (min-width: 640px) {
+            .fc-modal-box {
+                max-height: 88vh;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-400 selection:text-black">
@@ -478,7 +470,7 @@ img, svg, video, canvas {
         <div id="red-offers-track" class="red-offer-track items-center gap-8 text-xs sm:text-sm font-extrabold whitespace-nowrap px-4"></div>
     </div>
 
-    <!-- شريط العدّاد التنازلي للبطولات أو الافتتاح -->
+    <!-- نافذة العدّاد التنازلي للبطولات أو الافتتاح -->
     <div id="fc-countdown-banner">
         <div id="fc-countdown-title" style="font-size:13px;font-weight:900;color:#fbbf24;"></div>
         <div id="fc-countdown-clock" class="fc-timer-grid"></div>
@@ -486,50 +478,48 @@ img, svg, video, canvas {
 
     <!-- الهيدر -->
     <header class="sticky top-0 z-50 falcon-panel border-b border-amber-500/20 shadow-2xl">
-  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-    
-    <!-- الشعار واسم المكان -->
-    <div class="flex items-center justify-between gap-2 w-full sm:w-auto">
-      <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="flex items-center gap-2.5 min-w-0">
-        <div id="header-falcon-logo" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-black/90 border border-amber-400/50 flex items-center justify-center p-1 overflow-hidden shrink-0"></div>
-        <div class="flex flex-col text-start min-w-0">
-          <span class="text-sm sm:text-xl font-black text-white leading-tight truncate">
-            ركن الصقر <span class="text-amber-400">| Falcon Corner</span>
-          </span>
-          <span id="header-subtitle" class="text-[10px] sm:text-[11px] text-slate-300 font-semibold truncate">
-            بلايستيشن • غرف خاصة • طاولات بلوت • PC مقهى ألعاب
-          </span>
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <!-- الشعار واسم المكان -->
+            <div class="flex items-center justify-between gap-2 w-full sm:w-auto">
+                <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="flex items-center gap-2.5 min-w-0">
+                    <div id="header-falcon-logo" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-black/90 border border-amber-400/50 flex items-center justify-center p-1 overflow-hidden shrink-0"></div>
+                    <div class="flex flex-col text-start min-w-0">
+                        <span class="text-sm sm:text-xl font-black text-white leading-tight truncate">
+                            ركن الصقر <span class="text-amber-400">| Falcon Corner</span>
+                        </span>
+                        <span id="header-subtitle" class="text-[10px] sm:text-[11px] text-slate-300 font-semibold truncate">
+                            بلايستيشن • غرف خاصة • طاولات بلوت • PC مقهى ألعاب
+                        </span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- أزرار التنقل والإجراءات -->
+            <div class="flex flex-wrap items-center justify-start sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto">
+                <button type="button" onclick="openBookingModal('غرفة خاصة')" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-black px-3 py-2 rounded-xl text-[11px] sm:text-xs font-black transition shadow-md">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span id="header-book-btn">احجز جلسة</span>
+                </button>
+
+                <button type="button" onclick="openRulesModal()" class="inline-flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition">
+                    <i class="fa-solid fa-scroll text-amber-400"></i>
+                    <span>القوانين</span>
+                </button>
+
+                <button type="button" onclick="openFeedbackModal()" class="inline-flex items-center gap-1.5 bg-white/5 hover:bg-white/15 border border-white/15 text-amber-300 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition">
+                    <i class="fa-solid fa-comment-dots text-amber-400"></i>
+                    <span>اقتراح وتقييم</span>
+                </button>
+
+                <button type="button" onclick="toggleLanguage()" class="inline-flex items-center gap-1 bg-white/5 hover:bg-white/15 border border-white/15 text-slate-200 px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition">
+                    <i class="fa-solid fa-globe text-amber-400"></i>
+                    <span id="lang-toggle-label">EN</span>
+                </button>
+
+                <div id="auth-actions-container" class="inline-flex items-center"></div>
+            </div>
         </div>
-      </a>
-    </div>
-
-    <!-- أزرار التنقل والإجراءات -->
-    <div class="flex flex-wrap items-center justify-start sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto">
-      <button type="button" onclick="openBookingModal('غرفة خاصة')" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-black px-3 py-2 rounded-xl text-[11px] sm:text-xs font-black transition shadow-md">
-        <i class="fa-solid fa-calendar-check"></i>
-        <span id="header-book-btn">احجز جلسة</span>
-      </button>
-
-      <button type="button" onclick="openRulesModal()" class="inline-flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition">
-        <i class="fa-solid fa-scroll text-amber-400"></i>
-        <span>القوانين</span>
-      </button>
-
-      <button type="button" onclick="openFeedbackModal()" class="inline-flex items-center gap-1.5 bg-white/5 hover:bg-white/15 border border-white/15 text-amber-300 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition">
-        <i class="fa-solid fa-comment-dots text-amber-400"></i>
-        <span>اقتراح وتقييم</span>
-      </button>
-
-      <button type="button" onclick="toggleLanguage()" class="inline-flex items-center gap-1 bg-white/5 hover:bg-white/15 border border-white/15 text-slate-200 px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition">
-        <i class="fa-solid fa-globe text-amber-400"></i>
-        <span id="lang-toggle-label">EN</span>
-      </button>
-
-      <div id="auth-actions-container" class="inline-flex items-center"></div>
-    </div>
-
-  </div>
-</header>
+    </header>
 
     <!-- شريط الإدارة للمالك والطاقم -->
     <div id="admin-panel-bar" class="hidden relative z-40 max-w-7xl w-full mx-auto px-4 mt-6">
@@ -893,6 +883,47 @@ img, svg, video, canvas {
             { title: '5. الممتلكات الشخصية', text: 'المكان غير مسؤول عن فقدان أو نسيان الأغراض الشخصية، وننصح بالتأكد من أخذ أغراضك قبل المغادرة.' }
         ];
 
+        const defaultTournaments = [
+            {
+                id: 'tr-baloot-1',
+                type: 'baloot',
+                maxSlots: 16,
+                startTime: 'اليوم 10:00 مساءً',
+                titleAr: 'بطولة بلوت — ركن الصقر',
+                titleEn: 'Baloot Tournament — Falcon Corner',
+                descAr: 'منافسات ثنائية قوية على طاولات البلوت في ركن الصقر — سجل بياناتك وبيانات خويك لتأكيد المقعد.',
+                descEn: 'Competitive duo Baloot tournament at Falcon Corner.',
+                tagAr: 'بلوت (خويين)',
+                tagEn: 'Baloot Duo',
+                icon: 'fa-clone'
+            },
+            {
+                id: 'tr-ps-1',
+                type: 'solo',
+                maxSlots: 32,
+                startTime: 'غداً 9:00 مساءً',
+                titleAr: 'بطولة بلايستيشن — ركن الصقر',
+                titleEn: 'PlayStation Tournament — Falcon Corner',
+                descAr: 'بطولة فردية حماسية على أجهزة البلايستيشن في ركن الصقر — سجل اسمك ورقم جوالك للمشاركة.',
+                descEn: 'Solo PlayStation tournament at Falcon Corner.',
+                tagAr: 'بطولة فردية',
+                tagEn: 'Solo Tournament',
+                icon: 'fa-gamepad'
+            }
+        ];
+
+        const defaultLoungeZones = [
+            { id: 'pc', labelAr: 'أجهزة PC', labelEn: 'PC Gaming', availableCount: 8, totalCount: 12, open: true, icon: 'fa-desktop' },
+            { id: 'ps', labelAr: 'بلايستيشن', labelEn: 'PlayStation', availableCount: 5, totalCount: 8, open: true, icon: 'fa-gamepad' },
+            { id: 'rooms', labelAr: 'الغرف الخاصة', labelEn: 'Private Rooms', availableCount: 2, totalCount: 4, open: true, icon: 'fa-door-closed' },
+            { id: 'baloot', labelAr: 'طاولات بلوت', labelEn: 'Baloot Tables', availableCount: 4, totalCount: 6, open: true, icon: 'fa-clone' }
+        ];
+
+        const defaultChampions = [
+            { id: 'c1', tournament: 'بطولة بلوت — ركن الصقر', winner: 'فريق الصقور (بدر وخويه)', note: 'بطل الجولة السابقة' },
+            { id: 'c2', tournament: 'بطولة بلايستيشن فيفا', winner: 'بطل النسخة السابقة', note: 'أعلى معدل تهديف' }
+        ];
+
         const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
             : null;
@@ -1021,47 +1052,6 @@ img, svg, video, canvas {
             layer.innerHTML = html;
         }
 
-        const defaultTournaments = [
-            {
-                id: 'baloot-cup',
-                type: 'baloot',
-                maxSlots: 16,
-                startTime: 'اليوم 10:00 مساءً',
-                titleAr: 'بطولة بلوت — ركن الصقر',
-                titleEn: 'Baloot Championship — Falcon Corner',
-                descAr: 'منافسات بلوت ثنائية على طاولات مجهزة في ركن الصقر. يلزم إدخال اسمك ورقم جوالك واسم ورقم جوال خويك.',
-                descEn: '2v2 Baloot tournament on dedicated tables at Falcon Corner. Requires your name/phone and your partner’s name/phone.',
-                tagAr: 'ثنائي بلوت (2v2)',
-                tagEn: 'Baloot Duo (2v2)',
-                icon: 'fa-clone'
-            },
-            {
-                id: 'ps-fifa-cup',
-                type: 'fifa',
-                maxSlots: 32,
-                startTime: 'غداً 9:00 مساءً',
-                titleAr: 'بطولة بلايستيشن فيفا — ركن الصقر',
-                titleEn: 'PlayStation FIFA Tournament — Falcon Corner',
-                descAr: 'بطولة بلايستيشن فيفا على شاشات وأجهزة عالية الأداء. يكفي إدخال اسمك ورقم جوالك فقط.',
-                descEn: 'PlayStation FIFA tournament on high-performance setups. Only your name and phone number are required.',
-                tagAr: 'بلايستيشن فيفا',
-                tagEn: 'PlayStation FIFA',
-                icon: 'fa-gamepad'
-            }
-        ];
-
-        const defaultLoungeZones = [
-            { id: 'pc', labelAr: 'أجهزة PC', labelEn: 'PC Gaming', availableCount: 8, totalCount: 12, open: true, icon: 'fa-desktop' },
-            { id: 'ps', labelAr: 'بلايستيشن', labelEn: 'PlayStation', availableCount: 5, totalCount: 8, open: true, icon: 'fa-gamepad' },
-            { id: 'rooms', labelAr: 'الغرف الخاصة', labelEn: 'Private Rooms', availableCount: 2, totalCount: 4, open: true, icon: 'fa-door-closed' },
-            { id: 'baloot', labelAr: 'طاولات بلوت', labelEn: 'Baloot Tables', availableCount: 4, totalCount: 6, open: true, icon: 'fa-clone' }
-        ];
-
-        const defaultChampions = [
-            { id: 'c1', tournament: 'بطولة بلوت — ركن الصقر', winner: 'فريق الصقور (بدر وخويه)', note: 'بطل الجولة السابقة' },
-            { id: 'c2', tournament: 'بطولة بلايستيشن فيفا', winner: 'بطل النسخة السابقة', note: 'أعلى معدل تهديف' }
-        ];
-
         let tournaments = JSON.parse(localStorage.getItem('falcon_tournaments') || 'null');
         if (!Array.isArray(tournaments) || tournaments.length === 0) {
             tournaments = defaultTournaments;
@@ -1160,6 +1150,43 @@ img, svg, video, canvas {
         let isSyncingCloud = false;
         let bookingTimerInterval = null;
 
+        function isCountdownOrTournamentAlertActive() {
+            const cfg = countdownConfig || { enabled: false, title: '', target: '' };
+            const hasActiveCountdown = Boolean(cfg.enabled && cfg.target && new Date(cfg.target).getTime() > Date.now());
+            const hasOpenTournament = Array.isArray(tournaments) && tournaments.length > 0;
+            return hasActiveCountdown && hasOpenTournament;
+        }
+
+        function syncAlertVisibility() {
+            const banner = document.getElementById('fc-countdown-banner');
+            const btn = document.getElementById('fc-timer-alert-btn');
+            const active = isCountdownOrTournamentAlertActive();
+
+            if (!active) {
+                if (banner) {
+                    banner.classList.remove('is-open');
+                    banner.style.setProperty('display', 'none', 'important');
+                }
+                if (btn) {
+                    btn.classList.remove('is-active');
+                    btn.style.setProperty('display', 'none', 'important');
+                }
+                return;
+            }
+
+            if (btn) {
+                btn.classList.add('is-active');
+                btn.style.setProperty('display', 'inline-flex', 'important');
+            }
+            if (banner) {
+                if (banner.classList.contains('is-open')) {
+                    banner.style.setProperty('display', 'flex', 'important');
+                } else {
+                    banner.style.setProperty('display', 'none', 'important');
+                }
+            }
+        }
+
         function openRulesModal() {
             renderRulesModalList();
             const el = document.getElementById('fcRulesModal');
@@ -1189,18 +1216,18 @@ img, svg, video, canvas {
             const clockEl = document.getElementById('fc-countdown-clock');
             if (!banner || !titleEl || !clockEl) return;
 
-            const cfg = countdownConfig || { enabled: false, title: '', target: '' };
-            if (!cfg.enabled || !cfg.target) {
-                banner.style.display = 'none';
+            if (!isCountdownOrTournamentAlertActive()) {
+                syncAlertVisibility();
                 return;
             }
 
+            const cfg = countdownConfig || { enabled: false, title: '', target: '' };
             const diff = new Date(cfg.target).getTime() - Date.now();
-            banner.style.display = 'block';
             titleEl.textContent = cfg.title || 'عدّاد ركن الصقر';
 
             if (isNaN(diff) || diff <= 0) {
                 clockEl.innerHTML = `<span style="font-size:12px;font-weight:800;color:#fbbf24;">${currentLang === 'ar' ? 'بدأ الوقت الآن!' : 'Time is up / Started!'}</span>`;
+                syncAlertVisibility();
                 return;
             }
 
@@ -1215,6 +1242,7 @@ img, svg, video, canvas {
                 <div class="fc-timer-cell"><span class="fc-timer-num">${mins}</span><span class="fc-timer-lbl">${currentLang === 'ar' ? 'دقيقة' : 'Mins'}</span></div>
                 <div class="fc-timer-cell"><span class="fc-timer-num">${secs}</span><span class="fc-timer-lbl">${currentLang === 'ar' ? 'ثانية' : 'Secs'}</span></div>
             `;
+            syncAlertVisibility();
         }
 
         function openFeedbackModal() {
@@ -1321,15 +1349,16 @@ img, svg, video, canvas {
         }
 
         async function deleteFeedbackFromPanel(id) {
-  if (typeof isOwner === 'function' && !isOwner()) {
-    showToast(currentLang === 'ar' ? 'حذف التقييمات متاح للمالك فقط' : 'Only owner can delete feedback', 'error');
-    return;
-  }
-  feedbacksLog = feedbacksLog.filter(item => item.id !== id);
-  await syncStateToCloud();
-  renderDashboardTab('feedbacks');
-  showToast(currentLang === 'ar' ? 'تم حذف الرسالة' : 'Feedback deleted', 'success');
-}
+            if (typeof isOwner === 'function' && !isOwner()) {
+                showToast(currentLang === 'ar' ? 'حذف التقييمات متاح للمالك فقط' : 'Only owner can delete feedback', 'error');
+                return;
+            }
+            feedbacksLog = feedbacksLog.filter(item => item.id !== id);
+            await syncStateToCloud();
+            renderDashboardTab('feedbacks');
+            showToast(currentLang === 'ar' ? 'تم حذف الرسالة' : 'Feedback deleted', 'success');
+        }
+
         function getRemainingBookingSeconds(bk) {
             const total = Number(bk.timerDurationSec || (Number(bk.hours || 1) * 3600));
             if (!bk.timerRunning || !bk.timerStartedAt) return total;
@@ -1521,7 +1550,7 @@ img, svg, video, canvas {
                     .maybeSingle();
                 if (error || !data?.data || isSyncingCloud) return;
                 const d = data.data;
-                if (Array.isArray(d.tournaments) && d.tournaments.length) {
+                if (Array.isArray(d.tournaments)) {
                     tournaments = d.tournaments.map(tr => ({
                         ...tr,
                         startTime: tr.startTime || 'اليوم 10:00 مساءً',
@@ -1738,6 +1767,45 @@ img, svg, video, canvas {
             return (currentLang === 'ar' ? ar[role] : en[role]) || (currentLang === 'ar' ? 'عضو' : 'Member');
         }
 
+        function renderAuthUI() {
+            const authBox = document.getElementById('auth-actions-container');
+            const adminBar = document.getElementById('admin-panel-bar');
+            const adminNameEl = document.getElementById('logged-admin-name');
+            const adminRoleEl = document.getElementById('logged-admin-role');
+
+            if (currentUser && currentUser.email) {
+                const role = getUserRole();
+                if (authBox) {
+                    authBox.innerHTML = `
+                        <div class="inline-flex items-center gap-1.5">
+                            <span class="hidden md:inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-amber-300">
+                                <i class="fa-solid fa-user"></i> ${escapeHtml(currentUser.name || currentUser.email)}
+                            </span>
+                            <button type="button" onclick="logoutUser()" class="inline-flex items-center gap-1 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                <span>${currentLang === 'ar' ? 'خروج' : 'Logout'}</span>
+                            </button>
+                        </div>`;
+                }
+                if (adminBar && isStaff()) {
+                    adminBar.classList.remove('hidden');
+                    if (adminNameEl) adminNameEl.textContent = currentUser.name || 'أبو ساره';
+                    if (adminRoleEl) adminRoleEl.textContent = getRoleBadgeText(role);
+                } else if (adminBar) {
+                    adminBar.classList.add('hidden');
+                }
+            } else {
+                if (authBox) {
+                    authBox.innerHTML = `
+                        <button type="button" onclick="openLoginModal('login')" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/15 border border-amber-400/35 text-amber-300 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition">
+                            <i class="fa-solid fa-right-to-bracket"></i>
+                            <span>${currentLang === 'ar' ? 'دخول' : 'Login'}</span>
+                        </button>`;
+                }
+                if (adminBar) adminBar.classList.add('hidden');
+            }
+        }
+
         function addSecurityLog(message, alertOwner = false) {
             securityLogs.unshift({
                 id: Date.now() + Math.random(),
@@ -1822,6 +1890,7 @@ img, svg, video, canvas {
             const countEl = document.getElementById('tournaments-count');
             if (!grid) return;
             if (countEl) countEl.textContent = tournaments.length;
+            syncAlertVisibility();
 
             const isLoggedIn = Boolean(currentUser && currentUser.email);
             const existingUserReg = getExistingRegistrationForCurrentUser();
@@ -2236,6 +2305,7 @@ img, svg, video, canvas {
             tournaments = tournaments.filter(item => item.id !== id);
             await syncStateToCloud();
             renderTournaments();
+            renderEventCountdownBanner();
             updateDashboardStats();
         }
 
@@ -2266,6 +2336,7 @@ img, svg, video, canvas {
             await syncStateToCloud();
             e.target.reset();
             renderTournaments();
+            renderEventCountdownBanner();
             updateDashboardStats();
             renderDashboardTab('tournaments');
             showToast(currentLang === 'ar' ? 'تمت إضافة البطولة الجديدة' : 'Tournament added', 'success');
@@ -2716,38 +2787,7 @@ img, svg, video, canvas {
                             ` : `<span class="text-slate-400 text-[11px]">${u.lastLogin || '-'}</span>`}
                         </div>
                     </div>`;
-                }).join('') : `<div class="text-center py-6 text-slate-400 text-sm">${currentLang === 'ar' ? 'لا يوجد مستخدمون مسجلون بعد.' : 'No users yet.'}</div>`;
-            }
-        }
-
-        function renderAuthUI() {
-            const container = document.getElementById('auth-actions-container');
-            const adminBar = document.getElementById('admin-panel-bar');
-            if (!container || !adminBar) return;
-
-            if (currentUser) {
-                const suspended = isUserSuspended(currentUser);
-                const roleLabel = suspended ? (currentLang === 'ar' ? 'موقوف' : 'Suspended') : getRoleBadgeText(getUserRole());
-                container.innerHTML = `
-                    <div class="flex items-center gap-2">
-                        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-slate-200 bg-white/5 border border-white/10 px-3 py-2 rounded-xl">
-                            <i class="fa-solid fa-user-check text-amber-400"></i> ${currentUser.name}
-                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">${roleLabel}</span>
-                        </span>
-                        <button type="button" onclick="logoutUser()" class="bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 px-3 py-2.5 rounded-xl text-xs font-bold transition">${currentLang === 'ar' ? 'خروج' : 'Logout'}</button>
-                    </div>`;
-                if (isStaff()) {
-                    adminBar.classList.remove('hidden');
-                    const nameEl = document.getElementById('logged-admin-name');
-                    const roleEl = document.getElementById('logged-admin-role');
-                    if (nameEl) nameEl.textContent = currentUser.name;
-                    if (roleEl) roleEl.textContent = roleLabel;
-                } else {
-                    adminBar.classList.add('hidden');
-                }
-            } else {
-                container.innerHTML = `<button type="button" onclick="openLoginModal('login')" class="bg-amber-500 hover:bg-amber-400 text-black px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition">${currentLang === 'ar' ? 'دخول / تسجيل' : 'Login / Sign Up'}</button>`;
-                adminBar.classList.add('hidden');
+                }).join('') : `<div class="text-center py-6 text-slate-400 text-sm">${currentLang === 'ar' ? 'لا يوجد مستخدمون مسجلون بعد.' : 'No registered users yet.'}</div>`;
             }
         }
 
@@ -2973,89 +3013,82 @@ img, svg, video, canvas {
         loadStateFromCloud().then(() => {
             syncStateToCloud();
         });
+
         (function () {
-  const banner = document.getElementById("fc-countdown-banner");
-  if (!banner) return;
+            const banner = document.getElementById('fc-countdown-banner');
+            if (!banner) return;
 
-  // نثبت مكان الزر تحت أزرار الأقسام أو تحت الهيدر مباشرة
-  const categoryBar = document.querySelector('[class*="category"], .pc-gaming, .playstation')?.closest("div") || document.querySelector("header, nav");
-  const targetParent = categoryBar?.parentElement || banner.parentElement;
+            const categoryBar = document.querySelector('[class*="category"], .pc-gaming, .playstation')?.closest('div') || document.querySelector('header, nav');
+            const targetParent = categoryBar?.parentElement || banner.parentElement;
 
-  let btn = document.getElementById("fc-timer-alert-btn");
-  if (!btn) {
-    btn = document.createElement("button");
-    btn.id = "fc-timer-alert-btn";
-    btn.type = "button";
-    btn.textContent = "🚨 تنبيه العد التنازلي";
-  }
+            let btn = document.getElementById('fc-timer-alert-btn');
+            if (!btn) {
+                btn = document.createElement('button');
+                btn.id = 'fc-timer-alert-btn';
+                btn.type = 'button';
+                btn.setAttribute('aria-label', 'تنبيه العد التنازلي');
+                btn.innerHTML = '<i class="fa-solid fa-stopwatch"></i>';
+            }
 
-  if (categoryBar && categoryBar.nextSibling) {
-    categoryBar.parentNode.insertBefore(btn, categoryBar.nextSibling);
-  } else if (targetParent) {
-    targetParent.appendChild(btn);
-  }
+            if (categoryBar && categoryBar.nextSibling) {
+                categoryBar.parentNode.insertBefore(btn, categoryBar.nextSibling);
+            } else if (targetParent) {
+                targetParent.appendChild(btn);
+            }
 
-  // ننقل البانر ليكون مباشر داخل body عشان يطلع وسط الشاشة في الجوال والبي سي
-  if (banner.parentElement !== document.body) {
-    document.body.appendChild(banner);
-  }
+            if (banner.parentElement !== document.body) {
+                document.body.appendChild(banner);
+            }
 
-  let closeBtn = document.getElementById("fc-timer-close-btn");
-  if (!closeBtn) {
-    closeBtn = document.createElement("button");
-    closeBtn.id = "fc-timer-close-btn";
-    closeBtn.type = "button";
-    closeBtn.textContent = "✕";
-    banner.prepend(closeBtn);
-  }
+            let closeBtn = document.getElementById('fc-timer-close-btn');
+            if (!closeBtn) {
+                closeBtn = document.createElement('button');
+                closeBtn.id = 'fc-timer-close-btn';
+                closeBtn.type = 'button';
+                closeBtn.textContent = '✕';
+                banner.prepend(closeBtn);
+            }
 
-  btn.onclick = function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    banner.classList.toggle("is-open");
-  };
+            btn.onclick = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!isCountdownOrTournamentAlertActive()) {
+                    syncAlertVisibility();
+                    return;
+                }
+                banner.classList.toggle('is-open');
+                syncAlertVisibility();
+            };
 
-  const closeBanner = function (e) {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    banner.classList.remove("is-open");
-  };
+            const closeBanner = function (e) {
+                if (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                banner.classList.remove('is-open');
+                syncAlertVisibility();
+            };
 
-  closeBtn.onclick = closeBanner;
-  closeBtn.addEventListener("touchend", closeBanner, { passive: false });
+            closeBtn.onclick = closeBanner;
+            closeBtn.addEventListener('touchend', closeBanner, { passive: false });
 
-  document.addEventListener("click", function (e) {
-    if (banner.classList.contains("is-open") && !banner.contains(e.target) && e.target !== btn) {
-      banner.classList.remove("is-open");
-    }
-  });
-            const syncAlertVisibility = function () {
-    const isOff =
-      banner.classList.contains("hidden") ||
-      banner.classList.contains("is-hidden") ||
-      banner.classList.contains("disabled") ||
-      banner.dataset.enabled === "false" ||
-      banner.hasAttribute("hidden") ||
-      (getComputedStyle(banner).visibility === "hidden" && !banner.classList.contains("is-open"));
+            document.addEventListener('click', function (e) {
+                if (banner.classList.contains('is-open') && !banner.contains(e.target) && !btn.contains(e.target)) {
+                    banner.classList.remove('is-open');
+                    syncAlertVisibility();
+                }
+            });
 
-    if (isOff) {
-      banner.classList.remove("is-open");
-      btn.style.setProperty("display", "none", "important");
-    } else {
-      btn.style.removeProperty("display");
-    }
-  };
+            syncAlertVisibility();
 
-  syncAlertVisibility();
-
-  const observer = new MutationObserver(syncAlertVisibility);
-  observer.observe(banner, {
-    attributes: true,
-    attributeFilter: ["class", "style", "data-enabled", "hidden"]
-  });
-})();
+            const observer = new MutationObserver(() => {
+                syncAlertVisibility();
+            });
+            observer.observe(banner, {
+                attributes: true,
+                attributeFilter: ['class', 'style', 'data-enabled', 'hidden']
+            });
+        })();
     </script>
 </body>
 </html>
