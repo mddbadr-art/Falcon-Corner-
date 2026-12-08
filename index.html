@@ -306,18 +306,32 @@
   font-size: 10px;
   color: #cbd5e1;
 }
+#fc-timer-alert-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(220, 38, 38, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.65);
+  color: #fca5a5;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 #fc-countdown-banner {
-  order: 2 !important;
-  position: relative !important;
-  z-index: 1 !important;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+  width: 100%;
+}
+
+#fc-countdown-banner.is-open {
   display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  max-height: none !important;
-  overflow: visible !important;
 }
         }
         .fc-rule-edit-item {
@@ -2904,6 +2918,23 @@ img, svg, video, canvas {
         loadStateFromCloud().then(() => {
             syncStateToCloud();
         });
+        (function () {
+  const banner = document.getElementById("fc-countdown-banner");
+  const anchor = document.querySelector(".fc-timer-grid")?.parentElement || banner?.parentElement;
+  if (!banner || !anchor || document.getElementById("fc-timer-alert-btn")) return;
+
+  const btn = document.createElement("button");
+  btn.id = "fc-timer-alert-btn";
+  btn.type = "button";
+ btn.textContent = "🚨 تنبيه العد التنازلي";
+
+  anchor.appendChild(btn);
+  anchor.appendChild(banner);
+
+  btn.addEventListener("click", () => {
+    banner.classList.toggle("is-open");
+  });
+})();
     </script>
 </body>
 </html>
