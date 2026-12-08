@@ -165,6 +165,10 @@
                     <i class="fa-solid fa-globe text-amber-400"></i>
                     <span id="lang-toggle-label">EN</span>
                 </button>
+                <button type="button" onclick="openRulesModal()" class="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 px-3 py-2.5 rounded-xl text-xs font-extrabold transition">
+  <i class="fa-solid fa-scroll text-amber-400"></i>
+  <span>القوانين</span>
+</button>
                 <div id="auth-actions-container"></div>
             </div>
         </div>
@@ -2284,5 +2288,156 @@
             syncStateToCloud();
         });
     </script>
+    <style>
+  .fc-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    direction: rtl;
+  }
+
+  .fc-modal-overlay.active {
+    display: flex;
+  }
+
+  .fc-modal-box {
+    background-color: #0f111a;
+    border: 1px solid #262938;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 550px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    color: #f3f4f6;
+    animation: fcFadeIn 0.2s ease-out;
+  }
+
+  @keyframes fcFadeIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .fc-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #1f2230;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+
+  .fc-modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #facc15;
+    margin: 0;
+  }
+
+  .fc-close-btn {
+    background: #1a1d2b;
+    border: 1px solid #2e3244;
+    color: #9ca3af;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.2s;
+  }
+
+  .fc-close-btn:hover {
+    background: #dc2626;
+    color: #fff;
+    border-color: #dc2626;
+  }
+
+  .fc-rules-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .fc-rule-card {
+    background-color: #151824;
+    border: 1px solid #232738;
+    border-right: 3px solid #d4af37;
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  .fc-rule-card h4 {
+    margin: 0 0 4px 0;
+    font-size: 15px;
+    color: #ffffff;
+  }
+
+  .fc-rule-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #9ca3af;
+  }
+</style>
+
+<div id="fcRulesModal" class="fc-modal-overlay" onclick="closeRulesOnOutside(event)">
+  <div class="fc-modal-box">
+    <div class="fc-modal-header">
+      <h3 class="fc-modal-title">قوانين ركن الصقر | Falcon Corner</h3>
+      <button type="button" class="fc-close-btn" onclick="closeRulesModal()">✕</button>
+    </div>
+
+    <div class="fc-rules-list">
+      <div class="fc-rule-card">
+        <h4>1. الاحترام والروح الرياضية</h4>
+        <p>نرجو الالتزام بالذوق العام وحسن التعامل مع الجميع، وتجنب أي ألفاظ أو تصرفات تسيء للآخرين.</p>
+      </div>
+
+      <div class="fc-rule-card">
+        <h4>2. المحافظة على الأجهزة والمعدات</h4>
+        <p>يُرجى التعامل بلطف مع أجهزة الـ PC، اليدات، الشاشات، وطاولات البلوت، وعدم العبث بالإعدادات أو الأسلاك.</p>
+      </div>
+
+      <div class="fc-rule-card">
+        <h4>3. الأكل والمشروبات</h4>
+        <p>يُسمح بالطلب من المنيو داخل الجلسات المخصصة مع الحفاظ على نظافة الطاولة وإبعاد السوائل عن الأجهزة.</p>
+      </div>
+
+      <div class="fc-rule-card">
+        <h4>4. الالتزام بوقت الحجز</h4>
+        <p>يُرجى الحضور في الوقت المحدد للحجز، وفي حال الرغبة بالتمديد يتم التنسيق مع الكاونتر حسب التوفر.</p>
+      </div>
+
+      <div class="fc-rule-card">
+        <h4>5. الممتلكات الشخصية</h4>
+        <p>المكان غير مسؤول عن فقدان أو نسيان الأغراض الشخصية، وننصح بالتأكد من أخذ أغراضك قبل المغادرة.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openRulesModal() {
+    document.getElementById('fcRulesModal').classList.add('active');
+  }
+
+  function closeRulesModal() {
+    document.getElementById('fcRulesModal').classList.remove('active');
+  }
+
+  function closeRulesOnOutside(event) {
+    if (event.target.id === 'fcRulesModal') {
+      closeRulesModal();
+    }
+  }
+</script>
 </body>
 </html>
+
