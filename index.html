@@ -130,6 +130,197 @@
             z-index: 30;
             cursor: pointer;
         }
+
+        .fc-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            direction: rtl;
+        }
+        .fc-modal-overlay.active {
+            display: flex;
+        }
+        .fc-modal-box {
+            background: #0d1322;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: 22px;
+            max-width: 540px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 20px;
+            color: #fff;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+        }
+        .fc-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .fc-modal-title {
+            font-size: 17px;
+            font-weight: 900;
+            color: #fbbf24;
+            margin: 0;
+        }
+        .fc-close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            border: none;
+            font-weight: 800;
+        }
+        .fc-rule-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 10px;
+            text-align: start;
+        }
+        .fc-rule-card h4 {
+            margin: 0 0 4px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #fbbf24;
+        }
+        .fc-rule-card p {
+            margin: 0;
+            font-size: 12px;
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+
+        .fc-extra-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 14px;
+            color: #f8fafc;
+            text-align: start;
+        }
+        .fc-extra-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #fbbf24;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .fc-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+        }
+        .fc-input, .fc-textarea, .fc-select {
+            width: 100%;
+            background: #07090f;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #fff;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            outline: none;
+        }
+        .fc-input:focus, .fc-textarea:focus, .fc-select:focus {
+            border-color: #f59e0b;
+        }
+        .fc-btn-gold {
+            background: #d97706;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .fc-btn-gold:hover {
+            background: #f59e0b;
+        }
+        .fc-btn-dark {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .fc-btn-danger {
+            background: rgba(220, 38, 38, 0.18);
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        #fc-countdown-banner {
+            display: none;
+            background: linear-gradient(90deg, rgba(120, 53, 15, 0.45), rgba(17, 24, 39, 0.92), rgba(120, 53, 15, 0.45));
+            border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+            color: #fef3c7;
+            padding: 10px 16px;
+            text-align: center;
+            position: relative;
+            z-index: 40;
+        }
+        .fc-timer-grid {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .fc-timer-cell {
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 10px;
+            padding: 5px 10px;
+            min-width: 60px;
+        }
+        .fc-timer-num {
+            display: block;
+            font-size: 15px;
+            font-weight: 900;
+            color: #fbbf24;
+        }
+        .fc-timer-lbl {
+            font-size: 10px;
+            color: #cbd5e1;
+        }
+        .fc-rule-edit-item {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 8px;
+        }
+        .fc-feedback-card {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-right: 3px solid #f59e0b;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-400 selection:text-black">
@@ -139,6 +330,12 @@
     <!-- الشريط الأحمر للعروض -->
     <div id="red-offers-banner" class="hidden relative z-40 w-full bg-gradient-to-r from-red-800 via-red-600 to-rose-700 border-b border-red-400/50 text-white overflow-hidden py-2.5 shadow-lg">
         <div id="red-offers-track" class="red-offer-track items-center gap-8 text-xs sm:text-sm font-extrabold whitespace-nowrap px-4"></div>
+    </div>
+
+    <!-- شريط العدّاد التنازلي للبطولات أو الافتتاح -->
+    <div id="fc-countdown-banner">
+        <div id="fc-countdown-title" style="font-size:13px;font-weight:900;color:#fbbf24;"></div>
+        <div id="fc-countdown-clock" class="fc-timer-grid"></div>
     </div>
 
     <!-- الهيدر -->
@@ -166,9 +363,13 @@
                     <span id="lang-toggle-label">EN</span>
                 </button>
                 <button type="button" onclick="openRulesModal()" class="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 px-3 py-2.5 rounded-xl text-xs font-extrabold transition">
-  <i class="fa-solid fa-scroll text-amber-400"></i>
-  <span>القوانين</span>
-</button>
+                    <i class="fa-solid fa-scroll text-amber-400"></i>
+                    <span>القوانين</span>
+                </button>
+                <button type="button" onclick="openFeedbackModal()" class="flex items-center gap-1.5 bg-white/5 hover:bg-white/15 border border-white/15 text-amber-300 px-3 py-2.5 rounded-xl text-xs font-extrabold transition">
+                    <i class="fa-solid fa-comment-dots text-amber-400"></i>
+                    <span>اقتراح وتقييم</span>
+                </button>
                 <div id="auth-actions-container"></div>
             </div>
         </div>
@@ -274,6 +475,56 @@
             <div id="champions-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-start"></div>
         </section>
     </main>
+
+    <!-- نافذة القوانين -->
+    <div id="fcRulesModal" class="fc-modal-overlay" onclick="if(event.target.id==='fcRulesModal') closeRulesModal()">
+        <div class="fc-modal-box">
+            <div class="fc-modal-header">
+                <h3 class="fc-modal-title">قوانين ركن الصقر | Falcon Corner</h3>
+                <button type="button" class="fc-close-btn" onclick="closeRulesModal()">✕</button>
+            </div>
+            <div class="fc-rules-list"></div>
+        </div>
+    </div>
+
+    <!-- نافذة اقتراح أو تقييم -->
+    <div id="fcFeedbackModal" class="fc-modal-overlay" onclick="if(event.target.id==='fcFeedbackModal') closeFeedbackModal()">
+        <div class="fc-modal-box">
+            <div class="fc-modal-header">
+                <h3 class="fc-modal-title">اقتراح أو تقييم لركن الصقر</h3>
+                <button type="button" class="fc-close-btn" onclick="closeFeedbackModal()">✕</button>
+            </div>
+            <form onsubmit="submitCustomerFeedback(event)" style="display:flex;flex-direction:column;gap:12px;text-align:start;">
+                <div>
+                    <label style="display:block;font-size:12px;margin-bottom:4px;color:#cbd5e1;">الاسم (اختياري)</label>
+                    <input type="text" id="fc-fb-name" class="fc-input" placeholder="مثال: أبو ساره">
+                </div>
+                <div>
+                    <label style="display:block;font-size:12px;margin-bottom:4px;color:#cbd5e1;">النوع</label>
+                    <select id="fc-fb-type" class="fc-select">
+                        <option value="اقتراح">اقتراح للفرع أو لعبة جديدة</option>
+                        <option value="تقييم">تقييم للجلسة والخدمة</option>
+                        <option value="ملاحظة">ملاحظة للإدارة</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block;font-size:12px;margin-bottom:4px;color:#cbd5e1;">التقييم (من 5)</label>
+                    <select id="fc-fb-rating" class="fc-select">
+                        <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                        <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                        <option value="3">⭐⭐⭐ (3/5)</option>
+                        <option value="2">⭐⭐ (2/5)</option>
+                        <option value="1">⭐ (1/5)</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block;font-size:12px;margin-bottom:4px;color:#cbd5e1;">رسالتك أو اقتراحك</label>
+                    <textarea id="fc-fb-message" rows="3" class="fc-textarea" required placeholder="اكتب اقتراحك أو ملاحظتك هنا..."></textarea>
+                </div>
+                <button type="submit" class="fc-btn-gold">إرسال للوحة الإدارة وواتساب الفرع</button>
+            </form>
+        </div>
+    </div>
 
     <!-- نافذة قدّم الآن للبطولات -->
     <div id="apply-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
@@ -478,11 +729,27 @@
         const STATE_TABLE = 'falcon_portal_state';
         const STATE_ROW_ID = 'main_portal';
 
+        const DEFAULT_RULES = [
+            { title: '1. الاحترام والروح الرياضية', text: 'نرجو الالتزام بالذوق العام وحسن التعامل مع الجميع، وتجنب أي ألفاظ أو تصرفات تسيء للآخرين.' },
+            { title: '2. المحافظة على الأجهزة والمعدات', text: 'يُرجى التعامل بلطف مع أجهزة الـ PC، اليدات، الشاشات، وطاولات البلوت، وعدم العبث بالإعدادات أو الأسلاك.' },
+            { title: '3. الأكل والمشروبات', text: 'يُسمح بالطلب من المنيو داخل الجلسات المخصصة مع الحفاظ على نظافة الطاولة وإبعاد السوائل عن الأجهزة.' },
+            { title: '4. الالتزام بوقت الحجز', text: 'يُرجى الحضور في الوقت المحدد للحجز، وفي حال الرغبة بالتمديد يتم التنسيق مع الكاونتر حسب التوفر.' },
+            { title: '5. الممتلكات الشخصية', text: 'المكان غير مسؤول عن فقدان أو نسيان الأغراض الشخصية، وننصح بالتأكد من أخذ أغراضك قبل المغادرة.' }
+        ];
+
         const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
             : null;
 
         let currentLang = localStorage.getItem('falcon_lang') === 'en' ? 'en' : 'ar';
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&')
+                .replace(/</g, '<')
+                .replace(/>/g, '>')
+                .replace(/"/g, '"');
+        }
 
         function formatSaudiTime() {
             try {
@@ -698,6 +965,21 @@
             storeLinks.depositNote = storeLinks.depositNote || 'يرجى تحويل العربون لتثبيت حجزك وإرسال الإيصال على رقم المحل.';
         }
 
+        let customRules = JSON.parse(localStorage.getItem('fc_custom_rules_v1') || 'null');
+        if (!Array.isArray(customRules) || customRules.length === 0) {
+            customRules = DEFAULT_RULES.slice();
+            localStorage.setItem('fc_custom_rules_v1', JSON.stringify(customRules));
+        }
+
+        let countdownConfig = JSON.parse(localStorage.getItem('fc_countdown_cfg_v1') || 'null');
+        if (!countdownConfig || typeof countdownConfig !== 'object') {
+            countdownConfig = { enabled: false, title: 'بطولة ركن الصقر القادمة', target: '' };
+            localStorage.setItem('fc_countdown_cfg_v1', JSON.stringify(countdownConfig));
+        }
+
+        let feedbacksLog = JSON.parse(localStorage.getItem('fc_feedbacks_log_v1') || '[]');
+        if (!Array.isArray(feedbacksLog)) feedbacksLog = [];
+
         function normalizeBookingItem(b) {
             return {
                 ...b,
@@ -721,6 +1003,174 @@
         let activeDashTab = 'registrations';
         let isSyncingCloud = false;
         let bookingTimerInterval = null;
+
+        function openRulesModal() {
+            renderRulesModalList();
+            const el = document.getElementById('fcRulesModal');
+            if (el) el.classList.add('active');
+        }
+
+        function closeRulesModal() {
+            const el = document.getElementById('fcRulesModal');
+            if (el) el.classList.remove('active');
+        }
+
+        function renderRulesModalList() {
+            const container = document.querySelector('#fcRulesModal .fc-rules-list');
+            if (!container) return;
+            const rules = Array.isArray(customRules) && customRules.length ? customRules : DEFAULT_RULES;
+            container.innerHTML = rules.map(r => `
+                <div class="fc-rule-card">
+                    <h4>${escapeHtml(r.title)}</h4>
+                    <p>${escapeHtml(r.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderEventCountdownBanner() {
+            const banner = document.getElementById('fc-countdown-banner');
+            const titleEl = document.getElementById('fc-countdown-title');
+            const clockEl = document.getElementById('fc-countdown-clock');
+            if (!banner || !titleEl || !clockEl) return;
+
+            const cfg = countdownConfig || { enabled: false, title: '', target: '' };
+            if (!cfg.enabled || !cfg.target) {
+                banner.style.display = 'none';
+                return;
+            }
+
+            const diff = new Date(cfg.target).getTime() - Date.now();
+            banner.style.display = 'block';
+            titleEl.textContent = cfg.title || 'عدّاد ركن الصقر';
+
+            if (isNaN(diff) || diff <= 0) {
+                clockEl.innerHTML = `<span style="font-size:12px;font-weight:800;color:#fbbf24;">${currentLang === 'ar' ? 'بدأ الوقت الآن!' : 'Time is up / Started!'}</span>`;
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / (1000 * 60)) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            clockEl.innerHTML = `
+                <div class="fc-timer-cell"><span class="fc-timer-num">${days}</span><span class="fc-timer-lbl">${currentLang === 'ar' ? 'يوم' : 'Days'}</span></div>
+                <div class="fc-timer-cell"><span class="fc-timer-num">${hours}</span><span class="fc-timer-lbl">${currentLang === 'ar' ? 'ساعة' : 'Hours'}</span></div>
+                <div class="fc-timer-cell"><span class="fc-timer-num">${mins}</span><span class="fc-timer-lbl">${currentLang === 'ar' ? 'دقيقة' : 'Mins'}</span></div>
+                <div class="fc-timer-cell"><span class="fc-timer-num">${secs}</span><span class="fc-timer-lbl">${currentLang === 'ar' ? 'ثانية' : 'Secs'}</span></div>
+            `;
+        }
+
+        function openFeedbackModal() {
+            const el = document.getElementById('fcFeedbackModal');
+            if (el) el.classList.add('active');
+        }
+
+        function closeFeedbackModal() {
+            const el = document.getElementById('fcFeedbackModal');
+            if (el) el.classList.remove('active');
+        }
+
+        async function submitCustomerFeedback(e) {
+            e.preventDefault();
+            const name = (document.getElementById('fc-fb-name')?.value || '').trim() || (currentLang === 'ar' ? 'زائر' : 'Visitor');
+            const type = document.getElementById('fc-fb-type')?.value || 'اقتراح';
+            const rating = document.getElementById('fc-fb-rating')?.value || '5';
+            const message = (document.getElementById('fc-fb-message')?.value || '').trim();
+            if (!message) return;
+
+            feedbacksLog.unshift({
+                id: Date.now(),
+                name,
+                type,
+                rating,
+                message,
+                createdAt: formatSaudiTime()
+            });
+            await syncStateToCloud();
+
+            const activeShopPhone = storeLinks.shopPhone || storeLinks.phone || storeLinks.whatsapp || '';
+            const waText = `ركن الصقر | Falcon Corner (${type})\nالاسم: ${name}\nالتقييم: ${rating}/5\nالرسالة: ${message}`;
+            if (activeShopPhone) {
+                openDirectWhatsApp(activeShopPhone, waText);
+            }
+
+            e.target.reset();
+            closeFeedbackModal();
+            showToast(
+                currentLang === 'ar'
+                    ? 'تم حفظ رسالتك في لوحة التحكم' + (activeShopPhone ? ' وفتح واتساب الفرع' : '')
+                    : 'Saved in dashboard' + (activeShopPhone ? ' and opened WhatsApp' : ''),
+                'success'
+            );
+            if (document.getElementById('dashboard-modal')?.classList.contains('flex') && isStaff() && activeDashTab === 'feedbacks') {
+                renderDashboardTab('feedbacks');
+            }
+        }
+
+        async function saveCountdownFromPanel(e) {
+            e.preventDefault();
+            if (!isStaff()) return;
+            const enabled = Boolean(document.getElementById('fc-cd-enabled')?.checked);
+            const title = (document.getElementById('fc-cd-title')?.value || '').trim() || 'عدّاد ركن الصقر';
+            const target = document.getElementById('fc-cd-target')?.value || '';
+            countdownConfig = { enabled, title, target };
+            await syncStateToCloud();
+            renderEventCountdownBanner();
+            showToast(currentLang === 'ar' ? 'تم حفظ إعدادات العدّاد التنازلي' : 'Countdown settings saved', 'success');
+        }
+
+        async function addRuleFromPanel() {
+            if (!isStaff()) return;
+            const title = (document.getElementById('fc-new-rule-title')?.value || '').trim();
+            const text = (document.getElementById('fc-new-rule-text')?.value || '').trim();
+            if (!title || !text) {
+                showToast(currentLang === 'ar' ? 'اكتب عنوان القانون ونصه أولاً' : 'Enter rule title and text first', 'warn');
+                return;
+            }
+            customRules.push({ title, text });
+            await syncStateToCloud();
+            renderRulesModalList();
+            renderDashboardTab('rules');
+            showToast(currentLang === 'ar' ? 'تم إضافة القانون الجديد' : 'Rule added', 'success');
+        }
+
+        async function saveEditedRuleFromPanel(index) {
+            if (!isStaff()) return;
+            const title = (document.getElementById(`fc-rule-title-${index}`)?.value || '').trim();
+            const text = (document.getElementById(`fc-rule-text-${index}`)?.value || '').trim();
+            if (!customRules[index] || !title || !text) return;
+            customRules[index] = { title, text };
+            await syncStateToCloud();
+            renderRulesModalList();
+            showToast(currentLang === 'ar' ? 'تم تحديث القانون' : 'Rule updated', 'success');
+        }
+
+        async function deleteRuleFromPanel(index) {
+            if (!isStaff()) return;
+            customRules.splice(index, 1);
+            await syncStateToCloud();
+            renderRulesModalList();
+            renderDashboardTab('rules');
+            showToast(currentLang === 'ar' ? 'تم حذف القانون' : 'Rule deleted', 'success');
+        }
+
+        async function resetDefaultRulesFromPanel() {
+            if (!isStaff()) return;
+            customRules = DEFAULT_RULES.slice();
+            await syncStateToCloud();
+            renderRulesModalList();
+            renderDashboardTab('rules');
+            showToast(currentLang === 'ar' ? 'تمت استعادة القوانين الافتراضية' : 'Default rules restored', 'success');
+        }
+
+        async function deleteFeedbackFromPanel(id) {
+            if (!isStaff()) return;
+            feedbacksLog = feedbacksLog.filter(item => item.id !== id);
+            await syncStateToCloud();
+            renderDashboardTab('feedbacks');
+            showToast(currentLang === 'ar' ? 'تم حذف الرسالة' : 'Feedback deleted', 'success');
+        }
 
         function getRemainingBookingSeconds(bk) {
             const total = Number(bk.timerDurationSec || (Number(bk.hours || 1) * 3600));
@@ -805,7 +1255,10 @@
 
         function startBookingTimerWatcher() {
             if (bookingTimerInterval) clearInterval(bookingTimerInterval);
-            bookingTimerInterval = setInterval(updateBookingTimersUI, 1000);
+            bookingTimerInterval = setInterval(() => {
+                updateBookingTimersUI();
+                renderEventCountdownBanner();
+            }, 1000);
         }
 
         async function startBookingCustomerTimer(bookingId) {
@@ -865,6 +1318,9 @@
             localStorage.setItem('falcon_bookings_log', JSON.stringify(bookingsLog));
             localStorage.setItem('falcon_users', JSON.stringify(users));
             localStorage.setItem('falcon_visitors', String(visitorsCount));
+            localStorage.setItem('fc_custom_rules_v1', JSON.stringify(customRules));
+            localStorage.setItem('fc_countdown_cfg_v1', JSON.stringify(countdownConfig));
+            localStorage.setItem('fc_feedbacks_log_v1', JSON.stringify(feedbacksLog));
         }
 
         async function syncStateToCloud() {
@@ -884,7 +1340,10 @@
                         registrationsLog,
                         bookingsLog,
                         users,
-                        visitorsCount
+                        visitorsCount,
+                        customRules,
+                        countdownConfig,
+                        feedbacksLog
                     }
                 };
                 await supabaseClient.from(STATE_TABLE).upsert(payload, { onConflict: 'id' });
@@ -922,6 +1381,9 @@
                 if (d.storeLinks && typeof d.storeLinks === 'object') {
                     storeLinks = { ...storeLinks, ...d.storeLinks };
                 }
+                if (Array.isArray(d.customRules) && d.customRules.length) customRules = d.customRules;
+                if (d.countdownConfig && typeof d.countdownConfig === 'object') countdownConfig = d.countdownConfig;
+                if (Array.isArray(d.feedbacksLog)) feedbacksLog = d.feedbacksLog;
                 if (Array.isArray(d.registrationsLog)) registrationsLog = d.registrationsLog;
                 if (Array.isArray(d.bookingsLog)) {
                     bookingsLog = d.bookingsLog.map(normalizeBookingItem);
@@ -932,6 +1394,8 @@
                 }
                 persistLocalState();
                 renderRedOffersBanner();
+                renderEventCountdownBanner();
+                renderRulesModalList();
                 renderLoungeStatus();
                 renderChampions();
                 renderFooterLinks();
@@ -1750,9 +2214,11 @@
             const navItems = [
                 { id: 'registrations', icon: 'fa-clipboard-list', label: currentLang === 'ar' ? 'سجل التقديمات (Log)' : 'Registrations Log' },
                 { id: 'bookings', icon: 'fa-calendar-check', label: currentLang === 'ar' ? 'سجل الحجوزات والتايمر' : 'Bookings & Timer Log' },
+                { id: 'rules', icon: 'fa-scroll', label: currentLang === 'ar' ? 'إدارة القوانين' : 'Rules Manager' },
+                { id: 'feedbacks', icon: 'fa-comment-dots', label: currentLang === 'ar' ? `التقييمات والاقتراحات (${feedbacksLog.length})` : `Feedback & Suggestions (${feedbacksLog.length})` },
                 { id: 'champions', icon: 'fa-award', label: currentLang === 'ar' ? 'الفائزون / الأبطال' : 'Champions / Winners' },
                 { id: 'lounge', icon: 'fa-signal', label: currentLang === 'ar' ? 'حالة الصالة والغرف' : 'Lounge Status' },
-                { id: 'tournaments', icon: 'fa-trophy', label: currentLang === 'ar' ? 'البطولات والعروض' : 'Tournaments & Offers' },
+                { id: 'tournaments', icon: 'fa-trophy', label: currentLang === 'ar' ? 'البطولات والعدّاد والعروض' : 'Tournaments, Timer & Offers' },
                 { id: 'socials', icon: 'fa-share-nodes', label: currentLang === 'ar' ? 'رقم المحل والتواصل' : 'Shop Number & Socials' },
                 { id: 'users', icon: 'fa-users', label: currentLang === 'ar' ? 'المستخدمون والرتب' : 'Users & Roles' }
             ];
@@ -1885,6 +2351,46 @@
                         </div>
                     </div>`;
                 }).join('') : `<div class="text-center py-8 text-slate-400 text-sm">${currentLang === 'ar' ? 'لا توجد حجوزات مسجلة بعد.' : 'No bookings yet.'}</div>`;
+            } else if (tab === 'rules') {
+                const rules = Array.isArray(customRules) && customRules.length ? customRules : DEFAULT_RULES;
+                content.innerHTML = `
+                    <div class="fc-extra-box" style="margin-top:0;">
+                        <div class="fc-extra-title">
+                            <span>${currentLang === 'ar' ? `إدارة قوانين ركن الصقر (${rules.length})` : `Manage Falcon Corner Rules (${rules.length})`}</span>
+                            <button type="button" class="fc-btn-dark" onclick="resetDefaultRulesFromPanel()">${currentLang === 'ar' ? 'استعادة الافتراضي' : 'Reset Default'}</button>
+                        </div>
+                        <div class="fc-grid-2" style="margin-bottom:10px;">
+                            <input type="text" id="fc-new-rule-title" class="fc-input" placeholder="${currentLang === 'ar' ? 'عنوان القانون الجديد' : 'New rule title'}">
+                            <input type="text" id="fc-new-rule-text" class="fc-input" placeholder="${currentLang === 'ar' ? 'نص القانون الجديد' : 'New rule text'}">
+                        </div>
+                        <button type="button" class="fc-btn-gold" style="margin-bottom:14px;" onclick="addRuleFromPanel()">+ ${currentLang === 'ar' ? 'إضافة قانون' : 'Add Rule'}</button>
+                        <div>
+                            ${rules.map((r, idx) => `
+                                <div class="fc-rule-edit-item">
+                                    <div class="fc-grid-2" style="margin-bottom:8px;">
+                                        <input type="text" id="fc-rule-title-${idx}" class="fc-input" value="${escapeHtml(r.title)}">
+                                        <input type="text" id="fc-rule-text-${idx}" class="fc-input" value="${escapeHtml(r.text)}">
+                                    </div>
+                                    <div style="display:flex;gap:8px;">
+                                        <button type="button" class="fc-btn-dark" onclick="saveEditedRuleFromPanel(${idx})">${currentLang === 'ar' ? 'حفظ التعديل' : 'Save Edit'}</button>
+                                        <button type="button" class="fc-btn-danger" onclick="deleteRuleFromPanel(${idx})">${currentLang === 'ar' ? 'حذف' : 'Delete'}</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'feedbacks') {
+                content.innerHTML = feedbacksLog.length ? feedbacksLog.map(f => `
+                    <div class="fc-feedback-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+                            <strong style="font-size:12px;color:#fbbf24;">${escapeHtml(f.type)} — ${escapeHtml(f.name)} (${escapeHtml(f.rating)}/5)</strong>
+                            <button type="button" class="fc-btn-danger" onclick="deleteFeedbackFromPanel(${f.id})">${currentLang === 'ar' ? 'حذف' : 'Delete'}</button>
+                        </div>
+                        <div style="font-size:12px;color:#e2e8f0;margin-bottom:4px;">${escapeHtml(f.message)}</div>
+                        <div style="font-size:10px;color:#94a3b8;">${escapeHtml(f.createdAt)}</div>
+                    </div>
+                `).join('') : `<div class="text-center py-8 text-slate-400 text-sm">${currentLang === 'ar' ? 'لا توجد تقييمات أو اقتراحات حتى الآن.' : 'No feedback or suggestions yet.'}</div>`;
             } else if (tab === 'champions') {
                 content.innerHTML = `
                     <form onsubmit="addChampionWinner(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start">
@@ -1935,6 +2441,7 @@
                     </div>
                 `).join('');
             } else if (tab === 'tournaments') {
+                const cd = countdownConfig || { enabled: false, title: 'بطولة ركن الصقر القادمة', target: '' };
                 content.innerHTML = `
                     <form onsubmit="addNewTournament(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start">
                         <div class="text-xs font-extrabold text-amber-300">${currentLang === 'ar' ? 'إضافة بطولة جديدة' : 'Add New Tournament'}</div>
@@ -1950,6 +2457,23 @@
                         <input type="text" id="new-tr-desc-ar" placeholder="${currentLang === 'ar' ? 'وصف مختصر للبطولة (اختياري)' : 'Short description (optional)'}" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
                         <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-extrabold">
                             ${currentLang === 'ar' ? 'إضافة البطولة' : 'Add Tournament'}
+                        </button>
+                    </form>
+
+                    <form onsubmit="saveCountdownFromPanel(event)" class="bg-white/5 border border-amber-500/25 rounded-2xl p-4 space-y-3 text-start">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-amber-300">${currentLang === 'ar' ? 'إدارة العدّاد التنازلي (بطولة أو افتتاح)' : 'Event Countdown Timer'}</span>
+                            <label class="inline-flex items-center gap-2 text-xs font-bold text-white">
+                                <input type="checkbox" id="fc-cd-enabled" ${cd.enabled ? 'checked' : ''} class="w-4 h-4 accent-amber-500">
+                                <span>${currentLang === 'ar' ? 'تفعيل العدّاد للزوار' : 'Enable Countdown'}</span>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="text" id="fc-cd-title" value="${escapeHtml(cd.title)}" placeholder="${currentLang === 'ar' ? 'عنوان البطولة أو الافتتاح' : 'Event title'}" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                            <input type="datetime-local" id="fc-cd-target" value="${escapeHtml(cd.target)}" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                        </div>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-extrabold">
+                            ${currentLang === 'ar' ? 'حفظ العدّاد التنازلي' : 'Save Countdown'}
                         </button>
                     </form>
 
@@ -2240,6 +2764,8 @@
 
             renderBrandLogos();
             renderRedOffersBanner();
+            renderEventCountdownBanner();
+            renderRulesModalList();
             renderLoungeStatus();
             renderChampions();
             renderFooterLinks();
@@ -2281,6 +2807,8 @@
         startBookingTimerWatcher();
         renderBrandLogos();
         renderRandomStickerBackground();
+        renderRulesModalList();
+        renderEventCountdownBanner();
         applyLanguage();
         updateDashboardStats();
         restoreSupabaseSession();
@@ -2288,156 +2816,5 @@
             syncStateToCloud();
         });
     </script>
-    <style>
-  .fc-modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.78);
-    backdrop-filter: blur(4px);
-    z-index: 9999;
-    justify-content: center;
-    align-items: center;
-    padding: 16px;
-    direction: rtl;
-  }
-
-  .fc-modal-overlay.active {
-    display: flex;
-  }
-
-  .fc-modal-box {
-    background-color: #0f111a;
-    border: 1px solid #262938;
-    border-radius: 16px;
-    width: 100%;
-    max-width: 550px;
-    max-height: 85vh;
-    overflow-y: auto;
-    padding: 24px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-    color: #f3f4f6;
-    animation: fcFadeIn 0.2s ease-out;
-  }
-
-  @keyframes fcFadeIn {
-    from { opacity: 0; transform: scale(0.96); }
-    to { opacity: 1; transform: scale(1); }
-  }
-
-  .fc-modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #1f2230;
-    padding-bottom: 14px;
-    margin-bottom: 18px;
-  }
-
-  .fc-modal-title {
-    font-size: 18px;
-    font-weight: 700;
-    color: #facc15;
-    margin: 0;
-  }
-
-  .fc-close-btn {
-    background: #1a1d2b;
-    border: 1px solid #2e3244;
-    color: #9ca3af;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 16px;
-    transition: 0.2s;
-  }
-
-  .fc-close-btn:hover {
-    background: #dc2626;
-    color: #fff;
-    border-color: #dc2626;
-  }
-
-  .fc-rules-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .fc-rule-card {
-    background-color: #151824;
-    border: 1px solid #232738;
-    border-right: 3px solid #d4af37;
-    border-radius: 10px;
-    padding: 12px 16px;
-  }
-
-  .fc-rule-card h4 {
-    margin: 0 0 4px 0;
-    font-size: 15px;
-    color: #ffffff;
-  }
-
-  .fc-rule-card p {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.6;
-    color: #9ca3af;
-  }
-</style>
-
-<div id="fcRulesModal" class="fc-modal-overlay" onclick="closeRulesOnOutside(event)">
-  <div class="fc-modal-box">
-    <div class="fc-modal-header">
-      <h3 class="fc-modal-title">قوانين ركن الصقر | Falcon Corner</h3>
-      <button type="button" class="fc-close-btn" onclick="closeRulesModal()">✕</button>
-    </div>
-
-    <div class="fc-rules-list">
-      <div class="fc-rule-card">
-        <h4>1. الاحترام والروح الرياضية</h4>
-        <p>نرجو الالتزام بالذوق العام وحسن التعامل مع الجميع، وتجنب أي ألفاظ أو تصرفات تسيء للآخرين.</p>
-      </div>
-
-      <div class="fc-rule-card">
-        <h4>2. المحافظة على الأجهزة والمعدات</h4>
-        <p>يُرجى التعامل بلطف مع أجهزة الـ PC، اليدات، الشاشات، وطاولات البلوت، وعدم العبث بالإعدادات أو الأسلاك.</p>
-      </div>
-
-      <div class="fc-rule-card">
-        <h4>3. الأكل والمشروبات</h4>
-        <p>يُسمح بالطلب من المنيو داخل الجلسات المخصصة مع الحفاظ على نظافة الطاولة وإبعاد السوائل عن الأجهزة.</p>
-      </div>
-
-      <div class="fc-rule-card">
-        <h4>4. الالتزام بوقت الحجز</h4>
-        <p>يُرجى الحضور في الوقت المحدد للحجز، وفي حال الرغبة بالتمديد يتم التنسيق مع الكاونتر حسب التوفر.</p>
-      </div>
-
-      <div class="fc-rule-card">
-        <h4>5. الممتلكات الشخصية</h4>
-        <p>المكان غير مسؤول عن فقدان أو نسيان الأغراض الشخصية، وننصح بالتأكد من أخذ أغراضك قبل المغادرة.</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-  function openRulesModal() {
-    document.getElementById('fcRulesModal').classList.add('active');
-  }
-
-  function closeRulesModal() {
-    document.getElementById('fcRulesModal').classList.remove('active');
-  }
-
-  function closeRulesOnOutside(event) {
-    if (event.target.id === 'fcRulesModal') {
-      closeRulesModal();
-    }
-  }
-</script>
 </body>
 </html>
-
