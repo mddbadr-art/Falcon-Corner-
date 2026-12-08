@@ -273,11 +273,16 @@
             cursor: pointer;
         }
         #fc-countdown-banner {
-            display: flex;
-  background: linear-gradient(90deg, rgba(120, 53, 15, 0.45), rgba(17, 24, 39, 0.92), rgba(120, 53, 15, 0.45));
-  border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(90deg, rgba(120, 53, 15, 0.45), rgba(17, 24, 39, 0.96), rgba(120, 53, 15, 0.45));
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 14px;
   color: #fef3c7;
-  padding: 10px 16px;
+  padding: 12px 14px;
   text-align: center;
   position: relative;
   z-index: 40;
@@ -365,17 +370,23 @@
 
 #fc-timer-close-btn {
   align-self: flex-end !important;
-  background: rgba(239, 68, 68, 0.22) !important;
-  border: 1px solid rgba(239, 68, 68, 0.7) !important;
+  position: relative !important;
+  z-index: 100001 !important;
+  background: rgba(239, 68, 68, 0.25) !important;
+  border: 1px solid rgba(239, 68, 68, 0.8) !important;
   color: #fca5a5 !important;
   border-radius: 8px !important;
-  width: 26px !important;
-  height: 26px !important;
-  font-size: 13px !important;
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 16px !important;
   font-weight: 800 !important;
   cursor: pointer !important;
-  line-height: 1 !important;
+  touch-action: manipulation !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   flex-shrink: 0 !important;
+}
 }
         }
         .fc-rule-edit-item {
@@ -3004,11 +3015,22 @@ img, svg, video, canvas {
     banner.classList.toggle("is-open");
   };
 
-  closeBtn.onclick = function (e) {
-    e.preventDefault();
-    e.stopPropagation();
+  const closeBanner = function (e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     banner.classList.remove("is-open");
   };
+
+  closeBtn.onclick = closeBanner;
+  closeBtn.addEventListener("touchend", closeBanner, { passive: false });
+
+  document.addEventListener("click", function (e) {
+    if (banner.classList.contains("is-open") && !banner.contains(e.target) && e.target !== btn) {
+      banner.classList.remove("is-open");
+    }
+  });
 })();
     </script>
 </body>
