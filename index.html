@@ -3031,6 +3031,30 @@ img, svg, video, canvas {
       banner.classList.remove("is-open");
     }
   });
+            const syncAlertVisibility = function () {
+    const isOff =
+      banner.classList.contains("hidden") ||
+      banner.classList.contains("is-hidden") ||
+      banner.classList.contains("disabled") ||
+      banner.dataset.enabled === "false" ||
+      banner.hasAttribute("hidden") ||
+      (getComputedStyle(banner).visibility === "hidden" && !banner.classList.contains("is-open"));
+
+    if (isOff) {
+      banner.classList.remove("is-open");
+      btn.style.setProperty("display", "none", "important");
+    } else {
+      btn.style.removeProperty("display");
+    }
+  };
+
+  syncAlertVisibility();
+
+  const observer = new MutationObserver(syncAlertVisibility);
+  observer.observe(banner, {
+    attributes: true,
+    attributeFilter: ["class", "style", "data-enabled", "hidden"]
+  });
 })();
     </script>
 </body>
