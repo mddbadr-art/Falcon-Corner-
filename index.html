@@ -1165,13 +1165,15 @@
         }
 
         async function deleteFeedbackFromPanel(id) {
-            if (!isStaff()) return;
-            feedbacksLog = feedbacksLog.filter(item => item.id !== id);
-            await syncStateToCloud();
-            renderDashboardTab('feedbacks');
-            showToast(currentLang === 'ar' ? 'تم حذف الرسالة' : 'Feedback deleted', 'success');
-        }
-
+  if (typeof isOwner === 'function' && !isOwner()) {
+    showToast(currentLang === 'ar' ? 'حذف التقييمات متاح للمالك فقط' : 'Only owner can delete feedback', 'error');
+    return;
+  }
+  feedbacksLog = feedbacksLog.filter(item => item.id !== id);
+  await syncStateToCloud();
+  renderDashboardTab('feedbacks');
+  showToast(currentLang === 'ar' ? 'تم حذف الرسالة' : 'Feedback deleted', 'success');
+}
         function getRemainingBookingSeconds(bk) {
             const total = Number(bk.timerDurationSec || (Number(bk.hours || 1) * 3600));
             if (!bk.timerRunning || !bk.timerStartedAt) return total;
@@ -2385,7 +2387,7 @@
                     <div class="fc-feedback-card">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
                             <strong style="font-size:12px;color:#fbbf24;">${escapeHtml(f.type)} — ${escapeHtml(f.name)} (${escapeHtml(f.rating)}/5)</strong>
-                            <button type="button" class="fc-btn-danger" onclick="deleteFeedbackFromPanel(${f.id})">${currentLang === 'ar' ? 'حذف' : 'Delete'}</button>
+                            ${typeof isOwner === 'function' && isOwner() ? `<button type="button" class="fc-btn-danger" onclick="deleteFeedbackFromPanel(${f.id})">${currentLang === 'ar' ? 'حذف' : 'Delete'}</button>` : ''}
                         </div>
                         <div style="font-size:12px;color:#e2e8f0;margin-bottom:4px;">${escapeHtml(f.message)}</div>
                         <div style="font-size:10px;color:#94a3b8;">${escapeHtml(f.createdAt)}</div>
