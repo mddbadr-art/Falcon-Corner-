@@ -334,16 +334,39 @@
 }
 
 #fc-countdown-banner {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin-top: 8px;
-  width: 100%;
+  display: none !important;
 }
 
 #fc-countdown-banner.is-open {
   display: flex !important;
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 440px);
+  z-index: 9999;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(20, 12, 14, 0.96);
+  border: 1px solid rgba(239, 68, 68, 0.75);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+}
+
+#fc-timer-close-btn {
+  align-self: flex-end;
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.6);
+  color: #fca5a5;
+  border-radius: 8px;
+  width: 26px;
+  height: 26px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1;
 }
         }
         .fc-rule-edit-item {
@@ -2933,19 +2956,30 @@ img, svg, video, canvas {
         (function () {
   const banner = document.getElementById("fc-countdown-banner");
   const anchor = document.querySelector(".fc-timer-grid")?.parentElement || banner?.parentElement;
-  if (!banner || !anchor || document.getElementById("fc-timer-alert-btn")) return;
+  if (!banner || !anchor) return;
 
-  const btn = document.createElement("button");
-  btn.id = "fc-timer-alert-btn";
-  btn.type = "button";
- btn.textContent = "🚨 تنبيه العد التنازلي";
+  if (!document.getElementById("fc-timer-alert-btn")) {
+    const btn = document.createElement("button");
+    btn.id = "fc-timer-alert-btn";
+    btn.type = "button";
+    btn.textContent = "🚨 تنبيه العد التنازلي";
+    anchor.appendChild(btn);
+    btn.addEventListener("click", () => {
+      banner.classList.toggle("is-open");
+    });
+  }
 
-  anchor.appendChild(btn);
-  anchor.appendChild(banner);
-
-  btn.addEventListener("click", () => {
-    banner.classList.toggle("is-open");
-  });
+  if (!document.getElementById("fc-timer-close-btn")) {
+    const closeBtn = document.createElement("button");
+    closeBtn.id = "fc-timer-close-btn";
+    closeBtn.type = "button";
+    closeBtn.textContent = "✕";
+    banner.prepend(closeBtn);
+    closeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      banner.classList.remove("is-open");
+    });
+  }
 })();
     </script>
 </body>
