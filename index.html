@@ -851,7 +851,7 @@
                 if (document.getElementById('dashboard-modal').classList.contains('flex') && isStaff()) renderDashboardTab(activeDashTab);
             } catch (_) {}
         }
-        function showToast(message, type = 'success') {
+                function showToast(message, type = 'success') {
             const container = document.getElementById('falcon-toast-container'); if (!container) return;
             const toast = document.createElement('div');
             const palette = type === 'warn' ? 'bg-amber-950/95 border-amber-400/50 text-amber-100' : type === 'error' ? 'bg-red-950/95 border-red-400/50 text-red-100' : 'bg-[#1a140e]/95 border-[#d9a760]/60 text-white';
@@ -862,10 +862,11 @@
             setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 250); }, 3800);
         }
         function renderBrandLogos() {
+            const logoHtml = `<img src="./dalla-logo.png" alt="شعار ديوانية مرقاب" class="w-full h-full object-contain falcon-flicker">`;
             const headerLogo = document.getElementById('header-falcon-logo');
-            if (headerLogo) headerLogo.innerHTML = getDallaSvg('w-9 h-9 falcon-flicker');
+            if (headerLogo) headerLogo.innerHTML = logoHtml;
             const heroLogo = document.getElementById('hero-falcon-logo');
-            if (heroLogo) heroLogo.innerHTML = getDallaSvg('w-32 h-32 sm:w-36 sm:h-36 falcon-flicker');
+            if (heroLogo) heroLogo.innerHTML = logoHtml;
             renderRandomStickerBackground();
         }
         function renderRedOffersBanner() {
@@ -1079,6 +1080,8 @@
             if (!isStaff()) return;
             loungeZones = loungeZones.map(z => z.id !== zoneId ? z : { ...z, totalCount: Math.max(1, parseInt(totalCount || z.totalCount || '1', 10) || 1), availableCount: Math.max(0, Math.min(Math.max(1, parseInt(totalCount || z.totalCount || '1', 10) || 1), parseInt(availableCount || '0', 10) || 0)), open: Boolean(open) });
             await syncStateToCloud(); renderLoungeStatus(); renderDashboardTab('lounge');
+        }
+
         }
         async function saveRedOffersConfig(e) { e.preventDefault(); if (!isStaff()) return; redOffersConfig = { enabled: Boolean(document.getElementById('red-offer-enabled').checked), messages: (document.getElementById('red-offer-messages').value || '').split('\n').map(s => s.trim()).filter(Boolean) }; await syncStateToCloud(); renderRedOffersBanner(); }
         async function deleteRegistrationEntry(regId) { if (!isStaff()) return; registrationsLog = registrationsLog.filter(r => r.id !== regId); await syncStateToCloud(); updateDashboardStats(); renderTournaments(); renderDashboardTab('registrations'); }
