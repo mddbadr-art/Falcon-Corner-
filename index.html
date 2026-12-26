@@ -496,7 +496,6 @@
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqd3FkeWR5cHNuamtuem15dGlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NjcyMDQsImV4cCI6MjA5NDI0MzIwNH0.ktngHEwxvEZK1Imy17yborSI0leslt-Y4-u-Ih9kMQs';
         const OWNER_ID = 'badr0500125387';
         const OWNER_EMAIL = 'mddbadr@gmail.com';
-        const MAX_STAFF_DELETES = 3;
         const STATE_TABLE = 'falcon_portal_state';
         const STATE_ROW_ID = 'main_portal';
 
@@ -609,7 +608,7 @@
             if (!layer) return;
             const anims = ['stickerDriftA', 'stickerDriftB', 'stickerDriftC'];
             let html = '';
-            for (let i = 0; i < 20; i++) {
+            for (let i = 0; i < 16; i++) {
                 const top = ((i * 19 + 7) % 88) + 3;
                 const left = ((i * 29 + 11) % 90) + 2;
                 const size = 56 + ((i * 7) % 24);
@@ -667,6 +666,7 @@
         let authMode = 'login';
         let activeDashTab = 'registrations';
         let isSyncingCloud = false;
+        let isLoadingCloud = false;
         let bookingTimerInterval = null;
 
         function isCountdownOrTournamentAlertActive() {
@@ -678,15 +678,16 @@
             const btn = document.getElementById('fc-timer-alert-btn');
             const active = isCountdownOrTournamentAlertActive();
             if (!banner) return;
-            if (!active) {
-                banner.classList.remove('is-open', 'is-active');
-                banner.style.setProperty('display', 'none', 'important');
-                if (btn) { btn.classList.remove('is-active'); btn.style.setProperty('display', 'none', 'important'); }
-                return;
+            const targetDisplay = active ? 'flex' : 'none';
+            if (banner.dataset.lastDisplay !== targetDisplay) {
+                banner.dataset.lastDisplay = targetDisplay;
+                banner.classList.toggle('is-active', active);
+                banner.style.setProperty('display', targetDisplay, 'important');
             }
-            banner.classList.add('is-active');
-            banner.style.setProperty('display', 'flex', 'important');
-            if (btn) { btn.classList.add('is-active'); btn.style.setProperty('display', 'inline-flex', 'important'); }
+            if (btn) {
+                btn.classList.toggle('is-active', active);
+                btn.style.setProperty('display', active ? 'inline-flex' : 'none', 'important');
+            }
         }
         function openRulesModal() { renderRulesModalList(); const el = document.getElementById('fcRulesModal'); if (el) el.classList.add('active'); }
         function closeRulesModal() { const el = document.getElementById('fcRulesModal'); if (el) el.classList.remove('active'); }
@@ -811,7 +812,13 @@
                 });
             }
         }
-        function startBookingTimerWatcher() { if (bookingTimerInterval) clearInterval(bookingTimerInterval); bookingTimerInterval = setInterval(() => { updateBookingTimersUI(); renderEventCountdownBanner(); }, 1000); }
+        function startBookingTimerWatcher() {
+            if (bookingTimerInterval) clearInterval(bookingTimerInterval);
+            bookingTimerInterval = setInterval(() => {
+                updateBookingTimersUI();
+                if (isCountdownOrTournamentAlertActive()) renderEventCountdownBanner();
+            }, 1000);
+        }
         async function startBookingCustomerTimer(bookingId) {
             if (!isStaff()) return;
             const bk = bookingsLog.find(b => b.id === bookingId); if (!bk) return;
@@ -840,7 +847,7 @@
             localStorage.setItem('fc_feedbacks_log_v1', JSON.stringify(feedbacksLog));
         }
         async function syncStateToCloud() {
-            persistLocalState(); if (!supabaseClient) return; isSyncingCloud = true;
+            persistLocalState(); if (!supabaseClient || isLoadingCloud) return; isSyncingCloud = true;
             try {
                 await supabaseClient.from(STATE_TABLE).upsert({
                     id: STATE_ROW_ID, updated_at: new Date().toISOString(),
@@ -849,7 +856,8 @@
             } catch (_) {} finally { setTimeout(() => { isSyncingCloud = false; }, 350); }
         }
         async function loadStateFromCloud() {
-            if (!supabaseClient || isSyncingCloud) return;
+            if (!supabaseClient || isSyncingCloud || isLoadingCloud) return;
+            isLoadingCloud = true;
             try {
                 const { data, error } = await supabaseClient.from(STATE_TABLE).select('data').eq('id', STATE_ROW_ID).maybeSingle();
                 if (error || !data?.data || isSyncingCloud) return;
@@ -868,7 +876,7 @@
                 if (typeof d.visitorsCount === 'number' && d.visitorsCount > visitorsCount) visitorsCount = d.visitorsCount;
                 persistLocalState(); renderRedOffersBanner(); renderEventCountdownBanner(); renderRulesModalList(); renderLoungeStatus(); renderChampions(); renderFooterLinks(); renderTournaments(); updateDashboardStats();
                 if (document.getElementById('dashboard-modal').classList.contains('flex') && isStaff()) renderDashboardTab(activeDashTab);
-            } catch (_) {}
+            } catch (_) {} finally { isLoadingCloud = false; }
         }
         function showToast(message, type = 'success') {
             const container = document.getElementById('falcon-toast-container'); if (!container) return;
@@ -956,7 +964,6 @@
                 if (adminBar) adminBar.classList.add('hidden');
             }
         }
-        function addSecurityLog(message, alertOwner = false) { securityLogs.unshift({ id: Date.now() + Math.random(), message, alertOwner, time: formatSaudiTime() }); securityLogs = securityLogs.slice(0, 100); localStorage.setItem('falcon_security_logs', JSON.stringify(securityLogs)); }
         function setUserRole(userId, newRole) {
             if (!canAssignRoles()) return; const actorIsOwner = isOwner(); const allowed = actorIsOwner ? ['manager', 'moderator', 'user'] : ['moderator', 'user'];
             if (!allowed.includes(newRole)) return; const target = users.find(u => u.id === userId); if (!target || isOwnerAccountObj(target)) return;
@@ -1257,7 +1264,7 @@
                 }
             } catch (_) {}
         }
-        visitorsCount += 1; persistLocalState(); startBookingTimerWatcher(); renderBrandLogos(); renderRandomStickerBackground(); renderRulesModalList(); renderEventCountdownBanner(); applyLanguage(); updateDashboardStats(); restoreSupabaseSession(); loadStateFromCloud().then(() => syncStateToCloud());
+        visitorsCount += 1; persistLocalState(); startBookingTimerWatcher(); renderBrandLogos(); renderRulesModalList(); renderEventCountdownBanner(); applyLanguage(); updateDashboardStats(); restoreSupabaseSession(); loadStateFromCloud();
 
         (function () {
             const banner = document.getElementById('fc-countdown-banner'); if (!banner) return;
@@ -1269,12 +1276,10 @@
             let closeBtn = document.getElementById('fc-timer-close-btn');
             if (!closeBtn) { closeBtn = document.createElement('button'); closeBtn.id = 'fc-timer-close-btn'; closeBtn.type = 'button'; closeBtn.textContent = '✕'; banner.appendChild(closeBtn); }
             btn.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (!isCountdownOrTournamentAlertActive()) { syncAlertVisibility(); return; } banner.classList.toggle('is-open'); syncAlertVisibility(); };
-            const closeBanner = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } banner.classList.remove('is-open', 'is-active'); banner.style.setProperty('display', 'none', 'important'); };
+            const closeBanner = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } banner.classList.remove('is-open', 'is-active'); banner.dataset.lastDisplay = 'none'; banner.style.setProperty('display', 'none', 'important'); };
             closeBtn.onclick = closeBanner; closeBtn.addEventListener('touchend', closeBanner, { passive: false });
             syncAlertVisibility();
-            new MutationObserver(() => syncAlertVisibility()).observe(banner, { attributes: true, attributeFilter: ['class', 'style', 'data-enabled', 'hidden'] });
         })();
     </script>
 </body>
 </html>
-```[cite: 3, 5]
