@@ -150,22 +150,52 @@
         }
         #fc-timer-alert-btn.is-active { display: inline-flex !important; }
         #fc-countdown-banner, #fc-countdown-banner.is-open {
-            position: fixed !important; top: 50% !important; left: 50% !important; right: auto !important; bottom: auto !important;
-            margin: 0 !important; transform: translate(-50%, -50%) !important; width: min(84vw, 310px) !important;
-            max-height: 70vh !important; overflow-y: auto !important; z-index: 99999 !important; flex-direction: column !important;
-            align-items: center !important; justify-content: center !important; gap: 8px !important; padding: 12px 14px !important;
-            border-radius: 14px !important; background: rgba(23, 17, 12, 0.98) !important; border: 1px solid rgba(217, 167, 96, 0.8) !important;
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85) !important; color: #f6e3c2 !important; text-align: center !important;
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+            right: auto !important;
+            bottom: auto !important;
+            transform: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            z-index: 45 !important;
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px 14px !important;
+            padding: 8px 12px !important;
+            border-radius: 0 !important;
+            background: linear-gradient(90deg, rgba(34, 24, 14, 0.98), rgba(62, 41, 18, 0.98), rgba(34, 24, 14, 0.98)) !important;
+            border-bottom: 1px solid rgba(217, 167, 96, 0.55) !important;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+            color: #f6e3c2 !important;
+            text-align: center !important;
         }
         #fc-countdown-banner { display: none !important; }
-        #fc-countdown-banner.is-open { display: flex !important; }
-        #fc-countdown-banner .fc-timer-grid { transform: scale(0.9) !important; transform-origin: center !important; margin: 0 !important; }
+        #fc-countdown-banner.is-open,
+        #fc-countdown-banner.is-active { display: flex !important; }
+        #fc-countdown-banner .fc-timer-grid { transform: none !important; margin: 0 !important; gap: 5px !important; }
+        #fc-countdown-banner .fc-timer-cell { min-width: 44px !important; padding: 3px 6px !important; }
+        #fc-countdown-banner .fc-timer-num { font-size: 12px !important; }
         #fc-timer-close-btn {
-            align-self: flex-end !important; position: relative !important; z-index: 100001 !important;
-            background: rgba(239, 68, 68, 0.25) !important; border: 1px solid rgba(239, 68, 68, 0.8) !important; color: #fca5a5 !important;
-            border-radius: 8px !important; width: 32px !important; height: 32px !important; font-size: 15px !important; font-weight: 800 !important;
-            cursor: pointer !important; touch-action: manipulation !important; display: inline-flex !important; align-items: center !important;
-            justify-content: center !important; flex-shrink: 0 !important;
+            background: rgba(239, 68, 68, 0.22) !important;
+            border: 1px solid rgba(239, 68, 68, 0.65) !important;
+            color: #fca5a5 !important;
+            border-radius: 8px !important;
+            width: 26px !important;
+            height: 26px !important;
+            font-size: 13px !important;
+            font-weight: 800 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex-shrink: 0 !important;
+        }
+        @media (max-width: 639px) {
+            #fc-countdown-banner { font-size: 11px !important; padding: 7px 8px !important; gap: 6px !important; }
+            #fc-countdown-banner .fc-timer-cell { min-width: 40px !important; padding: 2px 5px !important; }
         }
         .fc-rule-edit-item { background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(217, 167, 96, 0.14); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
         .fc-feedback-card { background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(217, 167, 96, 0.14); border-right: 3px solid #d9a760; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
@@ -641,24 +671,22 @@
 
         function isCountdownOrTournamentAlertActive() {
             const cfg = countdownConfig || { enabled: false, title: '', target: '' };
-            const hasActiveCountdown = Boolean(cfg.enabled && cfg.target && new Date(cfg.target).getTime() > Date.now());
-            const hasOpenTournament = Array.isArray(tournaments) && tournaments.length > 0;
-            return hasActiveCountdown && hasOpenTournament;
+            return Boolean(cfg.enabled);
         }
         function syncAlertVisibility() {
             const banner = document.getElementById('fc-countdown-banner');
             const btn = document.getElementById('fc-timer-alert-btn');
             const active = isCountdownOrTournamentAlertActive();
+            if (!banner) return;
             if (!active) {
-                if (banner) { banner.classList.remove('is-open'); banner.style.setProperty('display', 'none', 'important'); }
+                banner.classList.remove('is-open', 'is-active');
+                banner.style.setProperty('display', 'none', 'important');
                 if (btn) { btn.classList.remove('is-active'); btn.style.setProperty('display', 'none', 'important'); }
                 return;
             }
+            banner.classList.add('is-active');
+            banner.style.setProperty('display', 'flex', 'important');
             if (btn) { btn.classList.add('is-active'); btn.style.setProperty('display', 'inline-flex', 'important'); }
-            if (banner) {
-                if (banner.classList.contains('is-open')) banner.style.setProperty('display', 'flex', 'important');
-                else banner.style.setProperty('display', 'none', 'important');
-            }
         }
         function openRulesModal() { renderRulesModalList(); const el = document.getElementById('fcRulesModal'); if (el) el.classList.add('active'); }
         function closeRulesModal() { const el = document.getElementById('fcRulesModal'); if (el) el.classList.remove('active'); }
@@ -673,20 +701,30 @@
             const titleEl = document.getElementById('fc-countdown-title');
             const clockEl = document.getElementById('fc-countdown-clock');
             if (!banner || !titleEl || !clockEl) return;
-            if (!isCountdownOrTournamentAlertActive()) { syncAlertVisibility(); return; }
             const cfg = countdownConfig || { enabled: false, title: '', target: '' };
-            const diff = new Date(cfg.target).getTime() - Date.now();
+            if (!cfg.enabled) { syncAlertVisibility(); return; }
             titleEl.textContent = cfg.title || 'عدّاد ديوانية مرقاب';
-            if (isNaN(diff) || diff <= 0) { clockEl.innerHTML = `<span style="font-size:12px;font-weight:800;color:#e6be82;">${currentLang === 'ar' ? 'بدأ الوقت الآن!' : 'Time is up / Started!'}</span>`; syncAlertVisibility(); return; }
+            const targetMs = cfg.target ? new Date(cfg.target).getTime() : NaN;
+            const diff = targetMs - Date.now();
+            if (isNaN(targetMs)) {
+                clockEl.innerHTML = `<span style="font-size:12px;font-weight:800;color:#e6be82;">${currentLang === 'ar' ? 'العدّاد مفعّل' : 'Timer Active'}</span>`;
+                syncAlertVisibility();
+                return;
+            }
+            if (diff <= 0) {
+                clockEl.innerHTML = `<span style="font-size:12px;font-weight:800;color:#34d399;">${currentLang === 'ar' ? 'بدأ الوقت الآن!' : 'Started!'}</span>`;
+                syncAlertVisibility();
+                return;
+            }
             const days = Math.floor(diff / (1000 * 60 * 60 * 24));
             const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
             const mins = Math.floor((diff / (1000 * 60)) % 60);
             const secs = Math.floor((diff / 1000) % 60);
             clockEl.innerHTML = `
-                <div class="fc-timer-cell"><span class="fc-timer-num">${days}</span><span class="fc-timer-lbl">${currentLang === 'ar' ? 'يوم' : 'Days'}</span></div>
-                <div class="fc-timer-cell"><span class="fc-timer-num">${hours}</span><span class="fc-timer-lbl">${currentLang === 'ar' ? 'ساعة' : 'Hours'}</span></div>
-                <div class="fc-timer-cell"><span class="fc-timer-num">${mins}</span><span class="fc-timer-lbl">${currentLang === 'ar' ? 'دقيقة' : 'Mins'}</span></div>
-                <div class="fc-timer-cell"><span class="fc-timer-num">${secs}</span><span class="fc-timer-lbl">${currentLang === 'ar' ? 'ثانية' : 'Secs'}</span></div>`;
+                <div class="fc-timer-cell"><span class="fc-timer-num">${days}</span><span class="fc-timer-lbl">${currentLang === 'ar' ? 'يوم' : 'D'}</span></div>
+                <div class="fc-timer-cell"><span class="fc-timer-num">${hours}</span><span class="fc-timer-lbl">${currentLang === 'ar' ? 'ساعة' : 'H'}</span></div>
+                <div class="fc-timer-cell"><span class="fc-timer-num">${mins}</span><span class="fc-timer-lbl">${currentLang === 'ar' ? 'دقيقة' : 'M'}</span></div>
+                <div class="fc-timer-cell"><span class="fc-timer-num">${secs}</span><span class="fc-timer-lbl">${currentLang === 'ar' ? 'ثانية' : 'S'}</span></div>`;
             syncAlertVisibility();
         }
         function openFeedbackModal() { const el = document.getElementById('fcFeedbackModal'); if (el) el.classList.add('active'); }
@@ -1228,16 +1266,15 @@
             let btn = document.getElementById('fc-timer-alert-btn');
             if (!btn) { btn = document.createElement('button'); btn.id = 'fc-timer-alert-btn'; btn.type = 'button'; btn.innerHTML = '<i class="fa-solid fa-stopwatch"></i><span>تنبيه بطولة</span>'; }
             if (categoryBar && categoryBar.nextSibling) categoryBar.parentNode.insertBefore(btn, categoryBar.nextSibling); else if (targetParent) targetParent.appendChild(btn);
-            if (banner.parentElement !== document.body) document.body.appendChild(banner);
             let closeBtn = document.getElementById('fc-timer-close-btn');
-            if (!closeBtn) { closeBtn = document.createElement('button'); closeBtn.id = 'fc-timer-close-btn'; closeBtn.type = 'button'; closeBtn.textContent = '✕'; banner.prepend(closeBtn); }
+            if (!closeBtn) { closeBtn = document.createElement('button'); closeBtn.id = 'fc-timer-close-btn'; closeBtn.type = 'button'; closeBtn.textContent = '✕'; banner.appendChild(closeBtn); }
             btn.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (!isCountdownOrTournamentAlertActive()) { syncAlertVisibility(); return; } banner.classList.toggle('is-open'); syncAlertVisibility(); };
-            const closeBanner = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } banner.classList.remove('is-open'); syncAlertVisibility(); };
+            const closeBanner = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } banner.classList.remove('is-open', 'is-active'); banner.style.setProperty('display', 'none', 'important'); };
             closeBtn.onclick = closeBanner; closeBtn.addEventListener('touchend', closeBanner, { passive: false });
-            document.addEventListener('click', function (e) { if (banner.classList.contains('is-open') && !banner.contains(e.target) && !btn.contains(e.target)) { banner.classList.remove('is-open'); syncAlertVisibility(); } });
             syncAlertVisibility();
             new MutationObserver(() => syncAlertVisibility()).observe(banner, { attributes: true, attributeFilter: ['class', 'style', 'data-enabled', 'hidden'] });
         })();
     </script>
 </body>
 </html>
+```[cite: 3, 5]
