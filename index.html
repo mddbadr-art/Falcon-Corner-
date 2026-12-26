@@ -277,7 +277,7 @@
                     </div>
                 </div>
                 <div class="mx-auto lg:mx-0 w-44 h-44 sm:w-52 sm:h-52 rounded-3xl bg-[#120d08]/85 border border-amber-400/40 flex flex-col items-center justify-center p-3 shadow-2xl shrink-0">
-                    <div id="hero-falcon-logo"></div>
+                    <div id="hero-falcon-logo" class="w-full h-full flex items-center justify-center"></div>
                 </div>
             </div>
         </section>
@@ -562,28 +562,13 @@
             return false;
         }
 
-        function getDallaSvg(extraClass = 'w-12 h-12 falcon-flicker') {
-            return `
-                <svg viewBox="0 0 64 64" fill="none" class="${extraClass} select-none" aria-hidden="true">
-                    <path d="M24 12C24 9.5 27.5 8 32 8C36.5 8 40 9.5 40 12L38 16H26L24 12Z" fill="#e6be82"/>
-                    <path d="M23 18H41L46 28C49 34 50 42 48 50C47 54 44 56 39 56H25C20 56 17 54 16 50C14 42 15 34 18 28L23 18Z" fill="url(#dallaGrad)" stroke="#f3d6a2" stroke-width="1.8"/>
-                    <path d="M41 22C49 23 55 28 56 35C56.5 38 54 40 50 39L47 35C48 31 45 27 41 26V22Z" fill="#c58f45"/>
-                    <path d="M18 29L10 23L12 35L17 38Z" fill="#d9a760"/>
-                    <path d="M22 36C28 34 36 34 42 36" stroke="#18120c" stroke-width="2" stroke-linecap="round"/>
-                    <defs>
-                        <linearGradient id="dallaGrad" x1="16" y1="18" x2="48" y2="56" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#f3d6a2"/>
-                            <stop offset="55%" stop-color="#c58f45"/>
-                            <stop offset="100%" stop-color="#7c5222"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
-            `;
+        function getDallaLogoImg(extraClass = 'w-full h-full object-contain falcon-flicker') {
+            return `<img src="./dalla-logo.png" alt="شعار ديوانية مرقاب" class="${extraClass} select-none" aria-hidden="true">`;
         }
 
         function getStickerItemHtml(index) {
             const mode = index % 4;
-            if (mode === 0) return getDallaSvg('w-10 h-10 falcon-flicker');
+            if (mode === 0) return getDallaLogoImg('w-10 h-10 object-contain falcon-flicker');
             if (mode === 1) return `<i class="fa-solid fa-desktop text-xl text-[#e6be82]"></i>`;
             if (mode === 2) return `<i class="fa-brands fa-playstation text-2xl text-[#d9a760]"></i>`;
             return `<i class="fa-solid fa-clone text-xl text-emerald-300"></i>`;
@@ -859,9 +844,9 @@
         }
         function renderBrandLogos() {
             const headerLogo = document.getElementById('header-falcon-logo');
-            if (headerLogo) headerLogo.innerHTML = getDallaSvg('w-9 h-9 falcon-flicker');
+            if (headerLogo) headerLogo.innerHTML = getDallaLogoImg('w-full h-full object-contain falcon-flicker');
             const heroLogo = document.getElementById('hero-falcon-logo');
-            if (heroLogo) heroLogo.innerHTML = getDallaSvg('w-32 h-32 sm:w-36 sm:h-36 falcon-flicker');
+            if (heroLogo) heroLogo.innerHTML = getDallaLogoImg('w-36 h-36 sm:w-44 sm:h-44 object-contain falcon-flicker');
             renderRandomStickerBackground();
         }
         function renderRedOffersBanner() {
