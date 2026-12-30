@@ -1281,5 +1281,142 @@
             syncAlertVisibility();
         })();
     </script>
+ <!-- شاشة البداية والتحميل (قطرة واضحة من فتحة الدلة بدون شريط) -->
+<div id="mirqab-splash" class="splash" aria-hidden="true">
+  <div class="splash-content">
+    <div class="man-wrap">
+      <img src="welcome-man.png" alt="ديوانية مرقاب" class="man-img" />
+
+      <!-- قطرة قهوة واضحة بحدود (نفس أسلوب الصورة) -->
+      <svg class="coffee-drop-svg" viewBox="0 0 24 36" aria-hidden="true">
+        <path
+          d="M12 2 C12 2 3 15.5 3 23.5 C3 29.2 7.1 33.5 12 33.5 C16.9 33.5 21 29.2 21 23.5 C21 15.5 12 2 12 2 Z"
+          fill="#c48a28"
+          stroke="#2b1906"
+          stroke-width="2.4"
+          stroke-linejoin="round"
+        />
+        <ellipse cx="8.6" cy="22.5" rx="2.1" ry="4.6" transform="rotate(-14 8.6 22.5)" fill="#f6d57a" />
+      </svg>
+    </div>
+
+    <p id="mirqab-loader-text" class="loader-text">جاري التحميل...</p>
+  </div>
+</div>
+
+<style>
+  #mirqab-splash.splash {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: #0a0b0a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  #mirqab-splash.splash.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #mirqab-splash .splash-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 340px;
+    padding: 0 20px;
+  }
+  #mirqab-splash .man-wrap {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: 260px;
+    max-width: 80vw;
+  }
+  #mirqab-splash .man-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  }
+
+  /* مكان القطرة بالضبط من فتحة بوز الدلة */
+  #mirqab-splash .coffee-drop-svg {
+    position: absolute;
+    top: 53.5%;
+    left: 42.5%;
+    width: 14px;
+    height: 21px;
+    opacity: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.75));
+    animation: mirqabDropClear 1.25s cubic-bezier(0.45, 0, 0.85, 0.6) infinite;
+  }
+
+  #mirqab-splash .loader-text {
+    margin: 0;
+    color: #f3e5c2;
+    font-size: 1rem;
+    letter-spacing: 0.3px;
+    text-align: center;
+  }
+
+  @keyframes mirqabDropClear {
+    0% {
+      opacity: 1;
+      transform: translateY(0) scale(0.85);
+    }
+    72% {
+      opacity: 1;
+      transform: translateY(44px) scale(1);
+    }
+    88% {
+      opacity: 0;
+      transform: translateY(52px) scale(0.75);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(0) scale(0.85);
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const splash = document.getElementById("mirqab-splash");
+    const label = document.getElementById("mirqab-loader-text");
+    if (!splash) return;
+
+    const start = Date.now();
+    const minShowMs = 2400;
+
+    const slowTimer = setTimeout(() => {
+      if (label) label.textContent = "الشبكة بطيئة شوي... لحظة وتفتح";
+    }, 3500);
+
+    function closeSplash() {
+      const elapsed = Date.now() - start;
+      const wait = Math.max(0, minShowMs - elapsed);
+      setTimeout(() => {
+        clearTimeout(slowTimer);
+        splash.classList.add("hide");
+        setTimeout(() => splash.remove(), 500);
+      }, wait);
+    }
+
+    if (document.readyState === "complete") {
+      closeSplash();
+    } else {
+      window.addEventListener("load", closeSplash, { once: true });
+      setTimeout(closeSplash, 6000);
+    }
+  })();
+</script>
+
+
 </body>
 </html>
