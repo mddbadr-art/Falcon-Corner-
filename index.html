@@ -1220,122 +1220,6 @@
                 }).join('') : `<div class="text-center py-6 text-slate-400 text-sm">لا يوجد مستخدمون مسجلون بعد.</div>`;
             }
         }
-        function switchAuthMode(mode) {
-            authMode = mode; const loginBtn = document.getElementById('mode-login-btn'); const signupBtn = document.getElementById('mode-signup-btn');
-            const nameGroup = document.getElementById('signup-name-group'); const title = document.getElementById('auth-modal-title'); const submitBtn = document.getElementById('auth-submit-btn');
-            const forgotWrap = document.getElementById('forgot-wrap'); const forgotBox = document.getElementById('forgot-box'); const isLogin = mode === 'login';
-            if (isLogin) { loginBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]'; signupBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300'; nameGroup.classList.add('hidden'); title.textContent = currentLang === 'ar' ? 'تسجيل الدخول' : 'Login'; submitBtn.textContent = currentLang === 'ar' ? 'دخول' : 'Login'; }
-            else { signupBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]'; loginBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300'; nameGroup.classList.remove('hidden'); title.textContent = currentLang === 'ar' ? 'إنشاء حساب جديد' : 'Create Account'; submitBtn.textContent = currentLang === 'ar' ? 'إنشاء الحساب' : 'Sign Up'; }
-            forgotWrap?.classList.toggle('hidden', !isLogin); if (!isLogin) forgotBox?.classList.add('hidden');
-            document.getElementById('pw-rules')?.classList.toggle('hidden', isLogin);
-        }
-        function checkPasswordRules(pw) {
-            const rules = {
-                len: pw.length >= 8,
-                upper: /[A-Z]/.test(pw),
-                lower: /[a-z]/.test(pw),
-                sym: /[^A-Za-z0-9]/.test(pw)
-            };
-            const map = { len: 'rule-len', upper: 'rule-upper', lower: 'rule-lower', sym: 'rule-sym' };
-            for (const k in rules) {
-                const el = document.getElementById(map[k]);
-                if (!el) continue;
-                const icon = el.querySelector('span');
-                if (rules[k]) {
-                    el.className = 'flex items-center gap-1.5 text-emerald-400 font-bold';
-                    if (icon) icon.textContent = '✓';
-                } else {
-                    el.className = 'flex items-center gap-1.5 text-slate-400';
-                    if (icon) icon.textContent = '○';
-                }
-            }
-            return Object.values(rules).every(Boolean);
-        }
-
-        document.getElementById('auth-password')?.addEventListener('input', (e) => {
-            checkPasswordRules(e.target.value);
-        });
-
-        let forgotCooldownId = null;
-
-        function resetAuthViews(mode = 'login') {
-            const form = document.querySelector('#login-modal form');
-            const forgotWrap = document.getElementById('forgot-wrap');
-            const forgotBox = document.getElementById('forgot-box');
-            const otpStep = document.getElementById('otp-step');
-            const resetStep = document.getElementById('reset-step');
-            const otpInput = document.getElementById('otp-input');
-            const resetInput = document.getElementById('reset-new-password');
-            const forgotMsg = document.getElementById('forgot-msg');
-            const authStatus = document.getElementById('auth-status');
-
-            form?.classList.remove('hidden');
-            forgotBox?.classList.add('hidden');
-            otpStep?.classList.add('hidden');
-            resetStep?.classList.add('hidden');
-            if (otpInput) otpInput.value = '';
-            if (resetInput) resetInput.value = '';
-            if (forgotMsg) forgotMsg.textContent = '';
-            if (authStatus) authStatus.textContent = '';
-            forgotWrap?.classList.toggle('hidden', mode !== 'login');
-        }
-
-        function openForgotView() {
-            document.querySelector('#login-modal form')?.classList.add('hidden');
-            document.getElementById('forgot-wrap')?.classList.add('hidden');
-            document.getElementById('forgot-box')?.classList.remove('hidden');
-        }
-
-        function startForgotCooldown(seconds = 60) {
-            const btn = document.getElementById('forgot-send');
-            if (!btn) return;
-            clearInterval(forgotCooldownId);
-            let left = seconds;
-            const baseText = btn.dataset.baseText || btn.textContent.trim();
-            btn.dataset.baseText = baseText;
-
-            btn.disabled = true;
-            btn.classList.add('opacity-50', 'cursor-not-allowed');
-            btn.textContent = `إعادة الإرسال بعد ${left}ث`;
-
-            forgotCooldownId = setInterval(() => {
-                left -= 1;
-                if (left <= 0) {
-                    clearInterval(forgotCooldownId);
-                    btn.disabled = false;
-                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
-                    btn.textContent = baseText;
-                    return;
-                }
-                btn.textContent = `إعادة الإرسال بعد ${left}ث`;
-            }, 1000);
-        }
-
-        function openLoginModal(mode = 'login') {
-            switchAuthMode(mode);
-            resetAuthViews(mode);
-            const m = document.getElementById('login-modal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-
-        function closeLoginModal() {
-            const m = document.getElementById('login-modal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-            const pw = document.getElementById('auth-password');
-            if (pw) pw.value = '';
-            resetAuthViews('login');
-        }
-
-        function upsertLocalUser(userObj) {
-            const isOwnerAcc = isOwnerAccountObj(userObj);
-            const idx = users.findIndex(u => (userObj.email && u.email && u.email.toLowerCase() === userObj.email.toLowerCase()) || u.id === userObj.id);
-            const existing = idx >= 0 ? users[idx] : null;
-            const record = { id: existing?.id || userObj.id, name: userObj.name || existing?.name || '', email: userObj.email || existing?.email || '', role: isOwnerAcc ? 'owner' : (existing?.role && existing.role !== 'owner' ? existing.role : 'user'), suspended: isOwnerAcc ? false : Boolean(existing?.suspended), lastLogin: formatSaudiTime() };
-            if (idx >= 0) users[idx] = { ...existing, ...record }; else users.unshift(record);
-            syncStateToCloud(); return record;
-        }
 
         async function handleAuthSubmit(e) {
             e.preventDefault();
@@ -1357,37 +1241,37 @@
                     options: { data: { full_name: displayName }, emailRedirectTo: window.location.href }
                 });
                 if (error) {
-    console.error('SIGNUP ERROR:', error);
-    const msg = /already registered|exists|duplicate/i.test(error.message)
-        ? (currentLang === 'ar' ? 'الحساب مسجل بالفعل، سجل دخولك.' : 'Account already exists, please sign in.')
-        : error.message;
-    showToast(msg, 'warn');
-    return;
-}
-const alreadyInUsers = Array.isArray(users) && users.some(
-    u => (u.email || '').toLowerCase() === email.toLowerCase()
-);
-if (alreadyInUsers || (Array.isArray(data?.user?.identities) && data.user.identities.length === 0)) {
-    showToast(currentLang === 'ar' ? 'الحساب مسجل بالفعل، سجل دخولك.' : 'Account already exists, please sign in.', 'warn');
-    switchAuthMode('login');
-    return;
-}
-const isOwnerAcc = email.toLowerCase() === OWNER_EMAIL.toLowerCase();
-const localUser = { id: isOwnerAcc ? OWNER_ID : (data?.user?.id || ('u_' + Date.now())), name: isOwnerAcc ? (fullNameInput || 'أبو ساره') : displayName, email };
-if (data?.session) {
-    const savedRec = upsertLocalUser(localUser);
-    currentUser = { ...localUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended };
-    localStorage.setItem('falcon_user', JSON.stringify(currentUser));
-    closeLoginModal(); renderAuthUI(); renderTournaments();
-    showToast(currentLang === 'ar' ? 'تم إنشاء الحساب.' : 'Account created.', 'success');
-} else {
-    closeLoginModal();
-    showToast(currentLang === 'ar' ? 'تم إرسال رابط التحقق إلى إيميلك، فعّله ثم سجل دخول.' : 'Verification email sent. Confirm then sign in.', 'success');
-}
-return;
+                    console.error('SIGNUP ERROR:', error);
+                    const msg = /already registered|exists|duplicate/i.test(error.message)
+                        ? (currentLang === 'ar' ? 'الحساب مسجل بالفعل، سجل دخولك.' : 'Account already exists, please sign in.')
+                        : error.message;
+                    showToast(msg, 'warn');
+                    return;
+                }
+                const alreadyInUsers = Array.isArray(users) && users.some(
+                    u => (u.email || '').toLowerCase() === email.toLowerCase()
+                );
+                if (alreadyInUsers || (Array.isArray(data?.user?.identities) && data.user.identities.length === 0)) {
+                    showToast(currentLang === 'ar' ? 'الحساب مسجل بالفعل، سجل دخولك.' : 'Account already exists, please sign in.', 'warn');
+                    switchAuthMode('login');
+                    return;
+                }
+                const isOwnerAcc = email.toLowerCase() === OWNER_EMAIL.toLowerCase();
+                const localUser = { id: isOwnerAcc ? OWNER_ID : (data?.user?.id || ('u_' + Date.now())), name: isOwnerAcc ? (fullNameInput || 'أبو ساره') : displayName, email };
+                if (data?.session) {
+                    const savedRec = upsertLocalUser(localUser);
+                    currentUser = { ...localUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended };
+                    localStorage.setItem('falcon_user', JSON.stringify(currentUser));
+                    closeLoginModal(); renderAuthUI(); renderTournaments();
+                    showToast(currentLang === 'ar' ? 'تم إنشاء الحساب.' : 'Account created.', 'success');
+                } else {
+                    closeLoginModal();
+                    showToast(currentLang === 'ar' ? 'تم إرسال رابط التحقق إلى إيميلك، فعّله ثم سجل دخول.' : 'Verification email sent. Confirm then sign in.', 'success');
+                }
+                return;
+            }
 
-
-                                    const { data: loginData, error: loginError } = await supabaseClient.auth.signInWithPassword({ email, password });
+            const { data: loginData, error: loginError } = await supabaseClient.auth.signInWithPassword({ email, password });
             if (loginError || !loginData?.user) { showToast(currentLang === 'ar' ? 'بيانات الدخول غير صحيحة.' : 'Invalid credentials.', 'error'); return; }
             const supaUser = loginData.user; const resolvedEmail = supaUser.email || email; const isLoginOwnerAcc = resolvedEmail.toLowerCase() === OWNER_EMAIL.toLowerCase() || supaUser.id === OWNER_ID;
             const baseUser = { id: isLoginOwnerAcc ? OWNER_ID : supaUser.id, name: supaUser.user_metadata?.full_name || supaUser.user_metadata?.name || (isLoginOwnerAcc ? 'أبو ساره' : resolvedEmail.split('@')[0]), email: resolvedEmail };
@@ -1395,8 +1279,6 @@ return;
             localStorage.setItem('falcon_user', JSON.stringify(currentUser)); closeLoginModal(); renderAuthUI(); renderTournaments();
             showToast(currentLang === 'ar' ? `أهلاً بك ${currentUser.name} في ديوانية مرقاب` : `Welcome ${currentUser.name} to Mirqab Lounge`, 'success');
         }
-
-        async function logoutUser() { try { if (supabaseClient) await supabaseClient.auth.signOut(); } catch (_) {} currentUser = null; localStorage.removeItem('falcon_user'); closeDashboardModal(); closeApplyModal(); closeBookingModal(); renderAuthUI(); renderTournaments(); }
 
         function applyLanguage() {
             document.documentElement.lang = currentLang; document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
@@ -1419,6 +1301,7 @@ return;
                 document.getElementById('dash-modal-title').textContent = 'لوحة تحكم ديوانية مرقاب | Mirqab Lounge';
                 document.getElementById('dash-modal-subtitle').textContent = 'سجل التقديمات (Log)، الحجوزات والتايمر، الصالة، البطولات، الفائزين، وروابط التواصل';
             } else {
+
                 document.getElementById('header-subtitle').textContent = 'PC Gaming • PlayStation • Private Rooms • Baloot Tables';
                 document.getElementById('header-book-btn').textContent = 'Book Session';
                 document.getElementById('hero-badge').textContent = 'Mirqab Lounge | ديوانية مرقاب — Lounge & Arena';
