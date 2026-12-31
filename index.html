@@ -1387,10 +1387,10 @@ if (data?.session) {
 return;
 
 
-                        const { data: loginData, error: loginError } = await supabaseClient.auth.signInWithPassword({ email, password });
+                                    const { data: loginData, error: loginError } = await supabaseClient.auth.signInWithPassword({ email, password });
             if (loginError || !loginData?.user) { showToast(currentLang === 'ar' ? 'بيانات الدخول غير صحيحة.' : 'Invalid credentials.', 'error'); return; }
-            const supaUser = loginData.user; const resolvedEmail = supaUser.email || email; const isOwnerAcc = resolvedEmail.toLowerCase() === OWNER_EMAIL.toLowerCase() || supaUser.id === OWNER_ID;
-            const baseUser = { id: isOwnerAcc ? OWNER_ID : supaUser.id, name: supaUser.user_metadata?.full_name || supaUser.user_metadata?.name || (isOwnerAcc ? 'أبو ساره' : resolvedEmail.split('@')[0]), email: resolvedEmail };
+            const supaUser = loginData.user; const resolvedEmail = supaUser.email || email; const isLoginOwnerAcc = resolvedEmail.toLowerCase() === OWNER_EMAIL.toLowerCase() || supaUser.id === OWNER_ID;
+            const baseUser = { id: isLoginOwnerAcc ? OWNER_ID : supaUser.id, name: supaUser.user_metadata?.full_name || supaUser.user_metadata?.name || (isLoginOwnerAcc ? 'أبو ساره' : resolvedEmail.split('@')[0]), email: resolvedEmail };
             const savedRec = upsertLocalUser(baseUser); currentUser = { ...baseUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended };
             localStorage.setItem('falcon_user', JSON.stringify(currentUser)); closeLoginModal(); renderAuthUI(); renderTournaments();
             showToast(currentLang === 'ar' ? `أهلاً بك ${currentUser.name} في ديوانية مرقاب` : `Welcome ${currentUser.name} to Mirqab Lounge`, 'success');
