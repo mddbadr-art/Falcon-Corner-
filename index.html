@@ -1621,22 +1621,19 @@ visitorsCount += 1; persistLocalState(); startBookingTimerWatcher(); renderBrand
   redirectTo: "https://mddbadr-art.github.io/Falcon-Corner-/"
 });
 if (error) {
-  if (forgotMsg) forgotMsg.textContent = error.message;
+  if (forgotMsg) {
+    forgotMsg.textContent = /rate limit/i.test(error.message)
+      ? "تجاوزت حد إرسال الرسائل، انتظر قليلاً ثم أعد المحاولة."
+      : error.message;
+  }
   return;
 }
 if (forgotMsg) forgotMsg.textContent = "تم إرسال رمز الاستعادة إلى بريدك الإلكتروني.";
 startForgotCooldown(60);
+document.getElementById("otp-step")?.classList.remove("hidden");
 
 
-    if (forgotMsg) {
-      forgotMsg.textContent = error ? error.message : "تم إرسال الرمز والرابط لإيميلك.";
-    }
-    if (!error) {
-      document.getElementById("otp-step")?.classList.remove("hidden");
-    }
-  });
-
-  document.getElementById("otp-verify")?.addEventListener("click", async () => {
+      document.getElementById("otp-verify")?.addEventListener("click", async () => {
     const email = document.getElementById("forgot-input")?.value.trim() || "";
     const token = document.getElementById("otp-input")?.value.trim() || "";
     if (!email || !token) {
@@ -1650,12 +1647,19 @@ startForgotCooldown(60);
       type: "recovery"
     });
 
-    if (forgotMsg) {
-      forgotMsg.textContent = error ? error.message : "تم التحقق، أدخل كلمة المرور الجديدة.";
+    if (error) {
+      if (forgotMsg) {
+        forgotMsg.textContent = /rate limit/i.test(error.message)
+          ? "تجاوزت حد المحاولات، انتظر قليلاً ثم أعد المحاولة."
+          : /expired|invalid/i.test(error.message)
+            ? "رمز التحقق غير صحيح أو منتهي الصلاحية."
+            : error.message;
+      }
+      return;
     }
-    if (!error) {
-      document.getElementById("reset-step")?.classList.remove("hidden");
-    }
+
+    if (forgotMsg) forgotMsg.textContent = "تم التحقق، أدخل كلمة المرور الجديدة.";
+    document.getElementById("reset-step")?.classList.remove("hidden");
   });
 
   document.getElementById("reset-save-btn")?.addEventListener("click", async () => {
@@ -1665,9 +1669,15 @@ startForgotCooldown(60);
       return;
     }
 
-    const { error } = await sbReset.auth.updateUser({ password });
+        const { error } = await sbReset.auth.updateUser({ password });
     if (authStatus) {
-      authStatus.textContent = error ? error.message : "تم تحديث كلمة المرور بنجاح.";
+      authStatus.textContent = error
+        ? (/weak|password/i.test(error.message)
+            ? "كلمة المرور ضعيفة أو غير صالحة."
+            : /session|auth/i.test(error.message)
+              ? "انتهت جلسة التحقق، أعد إدخال رمز التحقق."
+              : "تعذر تحديث كلمة المرور، حاول مرة أخرى.")
+        : "تم تحديث كلمة المرور بنجاح.";
     }
   });
 </script>
