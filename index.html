@@ -526,17 +526,16 @@
     </div>
 
     <footer id="socials" class="relative z-20 falcon-panel border-t border-amber-500/20 mt-16">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="flex flex-col items-start gap-1 text-start">
-            <span class="font-black text-white">ديوانية مرقاب <span class="text-amber-300">| Mirqab Lounge</span></span>
-            <span class="text-xs text-stone-400">جميع الحقوق محفوظة © <span id="yr"></span></span>
-            <span class="text-[11px] text-amber-300/80">Developed by Badr</span>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex flex-col items-start gap-1 text-start">
+                <span class="font-black text-white">ديوانية مرقاب <span class="text-amber-300">| Mirqab Lounge</span></span>
+                <span class="text-xs text-stone-400">جميع الحقوق محفوظة © <span id="yr"></span></span>
+                <span class="text-[11px] text-amber-300/80">Developed by Badr</span>
+            </div>
+            <div id="footer-links" class="flex flex-wrap items-center justify-center sm:justify-end gap-2 text-xs font-bold"></div>
         </div>
-        <div id="footer-links" class="flex flex-wrap items-center justify-center sm:justify-end gap-2 text-xs font-bold"></div>
-    </div>
-</footer>
-<script>document.addEventListener('DOMContentLoaded',()=>document.getElementById('yr').textContent=new Date().getFullYear());</script>
-
+    </footer>
+    <script>document.addEventListener('DOMContentLoaded',()=>document.getElementById('yr').textContent=new Date().getFullYear());</script>
 
     <script>
         const SUPABASE_URL = 'https://sjwqdydypsnjknzmytik.supabase.co';
@@ -827,7 +826,7 @@
 
         async function saveMenuAndRatesFromPanel(e) {
             e.preventDefault();
-            if (!isStaff()) return;
+            if (!isOwnerOrManager()) return;
             const imageUrl = (document.getElementById('menu-img-url')?.value || '').trim();
             const rates = {};
             Object.keys(DEFAULT_RATES).forEach(zone => {
@@ -858,7 +857,7 @@
 
         async function addManualInventoryItem(e) {
             e.preventDefault();
-            if (!isStaff()) return;
+            if (!isOwnerOrManager()) return;
             const label = (document.getElementById('inv-item-label')?.value || '').trim();
             const amount = Number(document.getElementById('inv-item-amount')?.value || 0);
             if (!label || !Number.isFinite(amount) || amount <= 0) return;
@@ -870,7 +869,7 @@
         }
 
         async function updateBookingOverrideAmount(bookingId) {
-            if (!isStaff()) return;
+            if (!isOwnerOrManager()) return;
             const inp = document.getElementById(`inv-ov-${bookingId}`);
             if (!inp) return;
             const val = Number(inp.value);
@@ -882,14 +881,14 @@
         }
 
         async function deleteManualInventoryItem(itemId) {
-            if (!isStaff()) return;
+            if (!isOwnerOrManager()) return;
             inventoryState.currentShift.manualItems = (inventoryState.currentShift.manualItems || []).filter(i => i.id !== itemId);
             await syncStateToCloud();
             renderDashboardTab('inventory');
         }
 
         async function closeCurrentInventoryShift() {
-            if (!isStaff()) return;
+            if (!isOwnerOrManager()) return;
             if (!confirm('هل أنت متأكد من إغلاق الجرد الحالي وحفظه في السجل؟')) return;
             const totals = getInventoryTotals();
             inventoryState.history.unshift({
@@ -1252,6 +1251,7 @@
         function isUserSuspended(u = currentUser) { if (!u || isOwnerAccountObj(u)) return false; const rec = getStoredUserRecord(u); return Boolean(rec?.suspended || u.suspended); }
         function getUserRole() { if (!currentUser) return 'user'; if (isOwner()) return 'owner'; const r = getStoredUserRecord(currentUser)?.role || currentUser.role || 'user'; return r === 'owner' ? 'user' : r; }
         function canAssignRoles() { return Boolean(currentUser && !isUserSuspended(currentUser) && (isOwner() || getUserRole() === 'manager')); }
+        function isOwnerOrManager() { return Boolean(currentUser && !isUserSuspended(currentUser) && (isOwner() || getUserRole() === 'manager')); }
         function isStaff() { if (!currentUser) return false; if (isOwner()) return true; if (isUserSuspended(currentUser)) return false; const r = getUserRole(); return r === 'manager' || r === 'moderator'; }
         function getRoleBadgeText(role) {
             const ar = { owner: 'مالك', manager: 'مدير', moderator: 'مشرف', user: 'عضو' };
@@ -1461,7 +1461,7 @@
             const navItems = [
                 { id: 'registrations', icon: 'fa-clipboard-list', label: currentLang === 'ar' ? 'سجل التقديمات (Log)' : 'Registrations Log' },
                 { id: 'bookings', icon: 'fa-calendar-check', label: currentLang === 'ar' ? 'سجل الحجوزات والتايمر' : 'Bookings & Timer Log' },
-                ...(isStaff() ? [
+                ...(isOwnerOrManager() ? [
                     { id: 'menu_prices', icon: 'fa-tags', label: currentLang === 'ar' ? 'المنيو والأسعار' : 'Menu & Rates' },
                     { id: 'inventory', icon: 'fa-cash-register', label: currentLang === 'ar' ? 'الجرد والشيفت' : 'Inventory & Shift' }
                 ] : []),
@@ -1499,7 +1499,7 @@
                     return `<div class="bg-white/5 border ${isExpired ? 'border-rose-500/50' : 'border-white/10'} rounded-2xl p-4 text-xs space-y-2.5 text-start"><div class="flex flex-wrap items-center justify-between gap-2 font-bold"><div class="flex items-center gap-2"><span class="text-amber-300 font-black">${escapeHtml(b.zone)} (${b.hours} س — ${amount} ريال)</span>${getBookingStatusBadge(b.status)}</div><span class="text-slate-400">${escapeHtml(b.createdAt)}</span></div><div class="text-white font-bold">${escapeHtml(b.name)} — <span class="text-amber-200">${escapeHtml(b.phone)}</span></div><div>${b.timerRunning ? `<span id="bk-countdown-${b.id}" class="font-mono text-sm font-black px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300">${formatCountdownHMS(remSec)}</span> <button type="button" onclick="stopBookingCustomerTimer('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 text-[11px] font-bold">إيقاف</button>` : `<button type="button" onclick="startBookingCustomerTimer('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-black text-xs">بدأ الوقت</button>`}</div><div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10"><div class="flex flex-wrap items-center gap-2">${b.status !== 'confirmed' ? `<button type="button" onclick="sendDepositRequestForBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-extrabold">طلب العربون</button><button type="button" onclick="markBookingPaidAndBooked('${b.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold">تأكيد الحجز</button>` : `<span class="text-emerald-300 font-bold">مؤكد</span>`}</div><button type="button" onclick="deleteBookingEntry('${b.id}')" class="text-red-400 font-bold">حذف</button></div></div>`;
                 }).join('') : `<div class="text-center py-8 text-slate-400 text-sm">لا توجد حجوزات مسجلة بعد.</div>`;
             } else if (tab === 'menu_prices') {
-                if (!isStaff()) return;
+                if (!isOwnerOrManager()) { content.innerHTML = `<div class="text-center py-8 text-rose-300 text-sm font-bold">هذا القسم متاح للمالك والمدير فقط.</div>`; return; }
                 const zones = Object.keys(DEFAULT_RATES);
                 content.innerHTML = `
                     <form onsubmit="saveMenuAndRatesFromPanel(event)" class="bg-white/5 border border-amber-500/25 rounded-2xl p-4 space-y-4 text-start">
@@ -1527,7 +1527,7 @@
                     </form>
                 `;
             } else if (tab === 'inventory') {
-                if (!isStaff()) return;
+                if (!isOwnerOrManager()) { content.innerHTML = `<div class="text-center py-8 text-rose-300 text-sm font-bold">هذا القسم متاح للمالك والمدير فقط.</div>`; return; }
                 const totals = getInventoryTotals();
                 const shift = inventoryState.currentShift;
                 content.innerHTML = `
