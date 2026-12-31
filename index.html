@@ -1663,23 +1663,26 @@ document.getElementById("otp-step")?.classList.remove("hidden");
   });
 
   document.getElementById("reset-save-btn")?.addEventListener("click", async () => {
-    const password = document.getElementById("reset-new-password")?.value || "";
-    if (password.length < 6) {
-      if (authStatus) authStatus.textContent = "كلمة المرور لازم تكون 6 أحرف على الأقل.";
-      return;
-    }
+  const password = document.getElementById("reset-new-password")?.value || "";
+  if (password.length < 6) {
+    if (authStatus) authStatus.textContent = "كلمة المرور لازم تكون 6 أحرف على الأقل.";
+    return;
+  }
 
-        const { error } = await sbReset.auth.updateUser({ password });
-    if (authStatus) {
-      authStatus.textContent = error
-        ? (/weak|password/i.test(error.message)
-            ? "كلمة المرور ضعيفة أو غير صالحة."
-            : /session|auth/i.test(error.message)
-              ? "انتهت جلسة التحقق، أعد إدخال رمز التحقق."
-              : "تعذر تحديث كلمة المرور، حاول مرة أخرى.")
-        : "تم تحديث كلمة المرور بنجاح.";
+  const { error } = await sbReset.auth.updateUser({ password });
+  if (authStatus) {
+    if (!error) {
+      authStatus.textContent = "تم تحديث كلمة المرور بنجاح.";
+    } else if (/weak|password/i.test(error.message)) {
+      authStatus.textContent = "كلمة المرور ضعيفة أو غير صالحة.";
+    } else if (/session|auth/i.test(error.message)) {
+      authStatus.textContent = "انتهت جلسة التحقق، أعد إدخال رمز التحقق.";
+    } else {
+      authStatus.textContent = "تعذر تحديث كلمة المرور، حاول مرة أخرى.";
     }
-  });
+  }
+});
+
 </script>
 </body>
 </html>
