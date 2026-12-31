@@ -710,14 +710,12 @@
         let feedbacksLog = JSON.parse(localStorage.getItem('fc_feedbacks_log_v1') || '[]');
         if (!Array.isArray(feedbacksLog)) feedbacksLog = [];
 
-        // إعدادات المنيو والأسعار
         let menuConfig = JSON.parse(localStorage.getItem('mirqab_menu_cfg_v1') || 'null');
         if (!menuConfig || typeof menuConfig !== 'object') {
             menuConfig = { imageUrl: '', rates: { ...DEFAULT_RATES } };
         }
         menuConfig.rates = { ...DEFAULT_RATES, ...(menuConfig.rates || {}) };
 
-        // إعدادات الجرد والشيفت
         let inventoryState = JSON.parse(localStorage.getItem('mirqab_inventory_v1') || 'null');
         if (!inventoryState || typeof inventoryState !== 'object') {
             inventoryState = {
@@ -759,7 +757,6 @@
         let bookingTimerInterval = null;
         let forgotCooldownInterval = null;
 
-        // دوال المنيو والأسعار والحجز
         function syncBookingRatesSelect() {
             const sel = document.getElementById('book-zone');
             if (!sel) return;
@@ -819,7 +816,7 @@
 
         async function saveMenuAndRatesFromPanel(e) {
             e.preventDefault();
-            if (!isOwner()) return;
+            if (!isStaff()) return;
             const imageUrl = (document.getElementById('menu-img-url')?.value || '').trim();
             const rates = {};
             Object.keys(DEFAULT_RATES).forEach(zone => {
@@ -832,7 +829,6 @@
             showToast('تم حفظ صورة المنيو والأسعار بنجاح', 'success');
         }
 
-        // دوال الجرد (للمالك فقط)
         function getBookingRevenue(bk) {
             const ov = inventoryState.currentShift.bookingOverrides?.[bk.id];
             if (typeof ov === 'number' && Number.isFinite(ov)) return ov;
@@ -851,7 +847,7 @@
 
         async function addManualInventoryItem(e) {
             e.preventDefault();
-            if (!isOwner()) return;
+            if (!isStaff()) return;
             const label = (document.getElementById('inv-item-label')?.value || '').trim();
             const amount = Number(document.getElementById('inv-item-amount')?.value || 0);
             if (!label || !Number.isFinite(amount) || amount <= 0) return;
@@ -863,7 +859,7 @@
         }
 
         async function updateBookingOverrideAmount(bookingId) {
-            if (!isOwner()) return;
+            if (!isStaff()) return;
             const inp = document.getElementById(`inv-ov-${bookingId}`);
             if (!inp) return;
             const val = Number(inp.value);
@@ -875,14 +871,14 @@
         }
 
         async function deleteManualInventoryItem(itemId) {
-            if (!isOwner()) return;
+            if (!isStaff()) return;
             inventoryState.currentShift.manualItems = (inventoryState.currentShift.manualItems || []).filter(i => i.id !== itemId);
             await syncStateToCloud();
             renderDashboardTab('inventory');
         }
 
         async function closeCurrentInventoryShift() {
-            if (!isOwner()) return;
+            if (!isStaff()) return;
             if (!confirm('هل أنت متأكد من إغلاق الجرد الحالي وحفظه في السجل؟')) return;
             const totals = getInventoryTotals();
             inventoryState.history.unshift({
@@ -1048,7 +1044,7 @@
         }
         async function deleteRuleFromPanel(index) { if (!isStaff()) return; customRules.splice(index, 1); await syncStateToCloud(); renderRulesModalList(); renderDashboardTab('rules'); }
         async function resetDefaultRulesFromPanel() { if (!isStaff()) return; customRules = DEFAULT_RULES.slice(); await syncStateToCloud(); renderRulesModalList(); renderDashboardTab('rules'); }
-        async function deleteFeedbackFromPanel(id) { if (typeof isOwner === 'function' && !isOwner()) return; feedbacksLog = feedbacksLog.filter(item => item.id !== id); await syncStateToCloud(); renderDashboardTab('feedbacks'); }
+        async function deleteFeedbackFromPanel(id) { if (!isOwner()) return; feedbacksLog = feedbacksLog.filter(item => item.id !== id); await syncStateToCloud(); renderDashboardTab('feedbacks'); }
 
         function getRemainingBookingSeconds(bk) {
             const total = Number(bk.timerDurationSec || (Number(bk.hours || 1) * 3600));
@@ -1170,7 +1166,7 @@
                 if (Array.isArray(d.users) && d.users.length) users = d.users;
                 if (typeof d.visitorsCount === 'number' && d.visitorsCount > visitorsCount) visitorsCount = d.visitorsCount;
                 persistLocalState(); syncBookingRatesSelect(); renderRedOffersBanner(); renderEventCountdownBanner(); renderRulesModalList(); renderLoungeStatus(); renderChampions(); renderFooterLinks(); renderTournaments(); updateDashboardStats();
-                if (document.getElementById('dashboard-modal').classList.contains('flex') && isStaff()) renderDashboardTab(activeDashTab);
+                if (document.getElementById('dashboard-modal').classList.contains('flex') && isStaff()) { renderDashboardSidebar(); renderDashboardTab(activeDashTab); }
             } catch (_) {} finally { isLoadingCloud = false; }
         }
         function showToast(message, type = 'success') {
@@ -1234,7 +1230,12 @@
             storeLinks = { ...storeLinks, shopPhone: shopNum, phone: shopNum || (document.getElementById('soc-phone')?.value || '').trim(), whatsapp: (document.getElementById('soc-whatsapp')?.value || '').trim() || shopNum, snapchat: (document.getElementById('soc-snapchat')?.value || '').trim(), tiktok: (document.getElementById('soc-tiktok')?.value || '').trim(), maps: (document.getElementById('soc-maps')?.value || '').trim(), depositNote: (document.getElementById('soc-deposit-note')?.value || '').trim() || storeLinks.depositNote };
             await syncStateToCloud(); renderFooterLinks(); showToast(currentLang === 'ar' ? 'تم حفظ رقم المحل ومنصات التواصل بنجاح' : 'Shop number and links saved', 'success');
         }
-        function isOwnerAccountObj(u) { return Boolean(u && (u.id === OWNER_ID || (u.email && u.email.toLowerCase() === OWNER_EMAIL.toLowerCase()))); }
+        function isOwnerAccountObj(u) {
+            if (!u) return false;
+            const uid = String(u.userId || u.id || '').trim();
+            const email = String(u.email || '').trim().toLowerCase();
+            return uid === OWNER_ID || email === OWNER_EMAIL.toLowerCase();
+        }
         function isOwner() { return Boolean(currentUser && isOwnerAccountObj(currentUser)); }
         function getStoredUserRecord(u) { if (!u) return null; return users.find(rec => (u.email && rec.email && rec.email.toLowerCase() === u.email.toLowerCase()) || rec.id === u.id) || null; }
         function isUserSuspended(u = currentUser) { if (!u || isOwnerAccountObj(u)) return false; const rec = getStoredUserRecord(u); return Boolean(rec?.suspended || u.suspended); }
@@ -1442,7 +1443,6 @@
         }
         async function openDashboardModal(tab = 'registrations') {
             if (!isStaff()) return;
-            if ((tab === 'menu_prices' || tab === 'inventory') && !isOwner()) tab = 'registrations';
             activeDashTab = tab; await loadStateFromCloud(); updateDashboardStats(); renderDashboardSidebar(); renderDashboardTab(tab); const m = document.getElementById('dashboard-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
         function closeDashboardModal() { const m = document.getElementById('dashboard-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
@@ -1450,7 +1450,7 @@
             const navItems = [
                 { id: 'registrations', icon: 'fa-clipboard-list', label: currentLang === 'ar' ? 'سجل التقديمات (Log)' : 'Registrations Log' },
                 { id: 'bookings', icon: 'fa-calendar-check', label: currentLang === 'ar' ? 'سجل الحجوزات والتايمر' : 'Bookings & Timer Log' },
-                ...(isOwner() ? [
+                ...(isStaff() ? [
                     { id: 'menu_prices', icon: 'fa-tags', label: currentLang === 'ar' ? 'المنيو والأسعار' : 'Menu & Rates' },
                     { id: 'inventory', icon: 'fa-cash-register', label: currentLang === 'ar' ? 'الجرد والشيفت' : 'Inventory & Shift' }
                 ] : []),
@@ -1466,7 +1466,6 @@
             sidebar.innerHTML = navItems.map(item => `<button type="button" onclick="selectDashTab('${item.id}')" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-extrabold transition text-start ${activeDashTab === item.id ? 'bg-[#d9a760] text-[#140e09]' : 'text-slate-300 hover:bg-white/10'}"><i class="fa-solid ${item.icon} w-4 text-center"></i><span class="flex-1">${item.label}</span></button>`).join('');
         }
         function selectDashTab(tab) {
-            if ((tab === 'menu_prices' || tab === 'inventory') && !isOwner()) return;
             activeDashTab = tab; renderDashboardSidebar(); renderDashboardTab(tab);
         }
         function getBookingStatusBadge(status) {
@@ -1489,7 +1488,7 @@
                     return `<div class="bg-white/5 border ${isExpired ? 'border-rose-500/50' : 'border-white/10'} rounded-2xl p-4 text-xs space-y-2.5 text-start"><div class="flex flex-wrap items-center justify-between gap-2 font-bold"><div class="flex items-center gap-2"><span class="text-amber-300 font-black">${escapeHtml(b.zone)} (${b.hours} س — ${amount} ريال)</span>${getBookingStatusBadge(b.status)}</div><span class="text-slate-400">${escapeHtml(b.createdAt)}</span></div><div class="text-white font-bold">${escapeHtml(b.name)} — <span class="text-amber-200">${escapeHtml(b.phone)}</span></div><div>${b.timerRunning ? `<span id="bk-countdown-${b.id}" class="font-mono text-sm font-black px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300">${formatCountdownHMS(remSec)}</span> <button type="button" onclick="stopBookingCustomerTimer('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 text-[11px] font-bold">إيقاف</button>` : `<button type="button" onclick="startBookingCustomerTimer('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-black text-xs">بدأ الوقت</button>`}</div><div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10"><div class="flex flex-wrap items-center gap-2">${b.status !== 'confirmed' ? `<button type="button" onclick="sendDepositRequestForBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-extrabold">طلب العربون</button><button type="button" onclick="markBookingPaidAndBooked('${b.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold">تأكيد الحجز</button>` : `<span class="text-emerald-300 font-bold">مؤكد</span>`}</div><button type="button" onclick="deleteBookingEntry('${b.id}')" class="text-red-400 font-bold">حذف</button></div></div>`;
                 }).join('') : `<div class="text-center py-8 text-slate-400 text-sm">لا توجد حجوزات مسجلة بعد.</div>`;
             } else if (tab === 'menu_prices') {
-                if (!isOwner()) return;
+                if (!isStaff()) return;
                 const zones = Object.keys(DEFAULT_RATES);
                 content.innerHTML = `
                     <form onsubmit="saveMenuAndRatesFromPanel(event)" class="bg-white/5 border border-amber-500/25 rounded-2xl p-4 space-y-4 text-start">
@@ -1516,7 +1515,7 @@
                     </form>
                 `;
             } else if (tab === 'inventory') {
-                if (!isOwner()) return;
+                if (!isStaff()) return;
                 const totals = getInventoryTotals();
                 const shift = inventoryState.currentShift;
                 content.innerHTML = `
