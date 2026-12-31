@@ -1357,24 +1357,35 @@
                     options: { data: { full_name: displayName }, emailRedirectTo: window.location.href }
                 });
                 if (error) {
-                    console.error('SIGNUP ERROR:', error);
-                    showToast(error.message, 'error');
-                    return;
-                }
-                const isOwnerAcc = email.toLowerCase() === OWNER_EMAIL.toLowerCase();
-                const localUser = { id: isOwnerAcc ? OWNER_ID : (data?.user?.id || ('u_' + Date.now())), name: isOwnerAcc ? (fullNameInput || 'أبو ساره') : displayName, email };
-                if (data?.session) {
-                    const savedRec = upsertLocalUser(localUser);
-                    currentUser = { ...localUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended };
-                    localStorage.setItem('falcon_user', JSON.stringify(currentUser));
-                    closeLoginModal(); renderAuthUI(); renderTournaments();
-                    showToast(currentLang === 'ar' ? 'تم إنشاء الحساب.' : 'Account created.', 'success');
-                } else {
-                    closeLoginModal();
-                    showToast(currentLang === 'ar' ? 'تم إرسال رابط التحقق إلى إيميلك، فعّله ثم سجل دخول.' : 'Verification email sent. Confirm then sign in.', 'success');
-                }
-                return;
-            }
+    console.error('SIGNUP ERROR:', error);
+    const msg = /already registered|exists|duplicate/i.test(error.message)
+        ? (currentLang === 'ar' ? 'الحساب مسجل بالفعل، سجل دخولك.' : 'Account already exists, please sign in.')
+        : error.message;
+    showToast(msg, 'warn');
+    return;
+}
+const alreadyInUsers = Array.isArray(users) && users.some(
+    u => (u.email || '').toLowerCase() === email.toLowerCase()
+);
+if (alreadyInUsers || (Array.isArray(data?.user?.identities) && data.user.identities.length === 0)) {
+    showToast(currentLang === 'ar' ? 'الحساب مسجل بالفعل، سجل دخولك.' : 'Account already exists, please sign in.', 'warn');
+    switchAuthMode('login');
+    return;
+}
+const isOwnerAcc = email.toLowerCase() === OWNER_EMAIL.toLowerCase();
+const localUser = { id: isOwnerAcc ? OWNER_ID : (data?.user?.id || ('u_' + Date.now())), name: isOwnerAcc ? (fullNameInput || 'أبو ساره') : displayName, email };
+if (data?.session) {
+    const savedRec = upsertLocalUser(localUser);
+    currentUser = { ...localUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended };
+    localStorage.setItem('falcon_user', JSON.stringify(currentUser));
+    closeLoginModal(); renderAuthUI(); renderTournaments();
+    showToast(currentLang === 'ar' ? 'تم إنشاء الحساب.' : 'Account created.', 'success');
+} else {
+    closeLoginModal();
+    showToast(currentLang === 'ar' ? 'تم إرسال رابط التحقق إلى إيميلك، فعّله ثم سجل دخول.' : 'Verification email sent. Confirm then sign in.', 'success');
+}
+return;
+
 
             const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
             if (error || !data?.user) { showToast(currentLang === 'ar' ? 'بيانات الدخول غير صحيحة.' : 'Invalid credentials.', 'error'); return; }
