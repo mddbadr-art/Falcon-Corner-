@@ -1218,7 +1218,6 @@
   forgotWrap?.classList.toggle('hidden', !isLogin); if (!isLogin) forgotBox?.classList.add('hidden');
 }
 
-        }
         function openLoginModal(mode = 'login') { switchAuthMode(mode); const m = document.getElementById('login-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
         function closeLoginModal() { const m = document.getElementById('login-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function upsertLocalUser(userObj) {
