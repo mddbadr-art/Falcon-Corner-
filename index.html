@@ -230,10 +230,6 @@
                     <i class="fa-solid fa-calendar-check"></i>
                     <span id="header-book-btn">احجز جلسة</span>
                 </button>
-                <button type="button" onclick="openMenuModal()" class="inline-flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition">
-                    <i class="fa-solid fa-file-lines text-amber-300"></i>
-                    <span id="header-menu-btn">المنيو</span>
-                </button>
                 <button type="button" onclick="openRulesModal()" class="inline-flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition">
                     <i class="fa-solid fa-scroll text-amber-300"></i>
                     <span>القوانين</span>
@@ -355,7 +351,7 @@
             <div id="fc-menu-img-wrap" class="flex flex-col items-center justify-center">
                 <img id="fc-menu-image" src="" alt="منيو ديوانية مرقاب" class="hidden w-full rounded-2xl border border-amber-500/30 object-contain">
                 <div id="fc-menu-empty" class="text-center py-10 text-sm text-stone-300">
-                    لم يتم رفع صورة المنيو بعد. يمكن للمالك إضافتها من لوحة التحكم (المنيو والأسعار).
+                    لم يتم رفع صورة المنيو بعد. يمكن للإدارة إضافتها من لوحة التحكم (المنيو والأسعار).
                 </div>
             </div>
         </div>
@@ -807,9 +803,22 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = () => {
-                const urlInp = document.getElementById('menu-img-url');
-                if (urlInp) urlInp.value = String(reader.result || '');
-                showToast('تم تحميل صورة المنيو — اضغط «حفظ المنيو والأسعار» للتثبيت.', 'success');
+                const img = new Image();
+                img.onload = () => {
+                    const maxW = 1200;
+                    const scale = Math.min(1, maxW / img.width);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    const urlInp = document.getElementById('menu-img-url');
+                    if (urlInp) urlInp.value = dataUrl;
+                    const prev = document.getElementById('menu-panel-preview');
+                    if (prev) { prev.src = dataUrl; prev.classList.remove('hidden'); }
+                    showToast('تم تحميل وضغط صورة المنيو — اضغط «حفظ المنيو والأسعار» للتثبيت.', 'success');
+                };
+                img.src = String(reader.result || '');
             };
             reader.readAsDataURL(file);
         }
@@ -1502,6 +1511,7 @@
                                 <input type="text" id="menu-img-url" value="${escapeHtml(menuConfig.imageUrl || '')}" placeholder="https://... أو صورة مرفوعة" class="fc-input flex-1">
                                 <input type="file" accept="image/*" onchange="handleMenuFileUpload(this)" class="text-xs text-slate-300">
                             </div>
+                            <img id="menu-panel-preview" src="${escapeHtml(menuConfig.imageUrl || '')}" alt="معاينة المنيو" class="${menuConfig.imageUrl ? '' : 'hidden'} max-h-72 w-full object-contain rounded-xl border border-amber-500/25">
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             ${zones.map(z => `
@@ -1736,7 +1746,6 @@
             if (currentLang === 'ar') {
                 document.getElementById('header-subtitle').textContent = 'مقهى ألعاب PC • بلايستيشن • غرف خاصة • طاولات بلوت';
                 document.getElementById('header-book-btn').textContent = 'احجز جلسة';
-                document.getElementById('header-menu-btn').textContent = 'المنيو';
                 document.getElementById('hero-badge').textContent = 'ديوانية مرقاب | Mirqab Lounge — Lounge & Arena';
                 document.getElementById('hero-title').innerHTML = 'أهلاً بك في <span class="text-transparent bg-clip-text bg-gradient-to-l from-[#f0d09d] via-[#d9a760] to-[#9b6b32]">ديوانية مرقاب | Mirqab Lounge</span>';
                 document.getElementById('hero-desc').textContent = 'مقهى متكامل لألعاب الكمبيوتر (PC)، جلسات البلايستيشن، الغرف الخاصة، وطاولات البلوت — وبطولات أسبوعية بمنافسات قوية.';
@@ -1753,7 +1762,6 @@
             } else {
                 document.getElementById('header-subtitle').textContent = 'PC Gaming • PlayStation • Private Rooms • Baloot Tables';
                 document.getElementById('header-book-btn').textContent = 'Book Session';
-                document.getElementById('header-menu-btn').textContent = 'Menu';
                 document.getElementById('hero-badge').textContent = 'Mirqab Lounge | ديوانية مرقاب — Lounge & Arena';
                 document.getElementById('hero-title').innerHTML = 'Welcome to <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#f0d09d] via-[#d9a760] to-[#9b6b32]">Mirqab Lounge | ديوانية مرقاب</span>';
                 document.getElementById('hero-desc').textContent = 'A dedicated lounge for PC gaming, PlayStation, private rooms, and Baloot tables — with competitive tournaments.';
