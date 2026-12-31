@@ -466,14 +466,23 @@
                 <h2 id="auth-modal-title" class="text-xl font-black text-white">تسجيل الدخول</h2>
                 <button type="button" onclick="closeLoginModal()" class="w-8 h-8 rounded-lg bg-white/5 text-slate-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="grid grid-cols-2 gap-2 bg-white/5 p-1 rounded-xl mb-4">
-                <button type="button" id="mode-login-btn" onclick="switchAuthMode('login')" class="py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]">تسجيل دخول</button>
-                <button type="button" id="mode-signup-btn" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-xs font-bold text-slate-300">إنشاء حساب جديد</button>
-            </div>
-            <form onsubmit="handleAuthSubmit(event)" class="space-y-4 text-start">
+           <div class="grid grid-cols-2 gap-2 bg-white/5 p-1 rounded-xl mb-4">
+  <button type="button" id="mode-login-btn" onclick="switchAuthMode('login')" class="py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]">تسجيل دخول</button>
+  <button type="button" id="mode-signup-btn" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-xs font-bold text-slate-300">إنشاء حساب جديد</button>
+</div>
+<form onsubmit="handleAuthSubmit(event)" class="space-y-4 text-start">
   <div id="signup-name-group" class="hidden"><label class="block text-xs font-bold text-slate-300 mb-1.5">الاسم الكامل *</label><input type="text" id="auth-name" placeholder="مثال: أبو ساره" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none"></div>
   <div><label class="block text-xs font-bold text-slate-300 mb-1.5">البريد الإلكتروني *</label><input type="email" id="auth-email" required placeholder="example@gmail.com" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none"></div>
-  <div><label class="block text-xs font-bold text-slate-300 mb-1.5">كلمة المرور *</label><input type="password" id="auth-password" required minlength="6" placeholder="6 أحرف أو أرقام على الأقل" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none"><small class="block mt-1 text-[11px] text-slate-400">الحد الأدنى 6 خانات؛ يُفضّل مزيج من أحرف وأرقام.</small></div>
+  <div>
+    <label class="block text-xs font-bold text-slate-300 mb-1.5">كلمة المرور *</label>
+    <input type="password" id="auth-password" required minlength="8" placeholder="8 أحرف أو أرقام على الأقل" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+    <div id="pw-rules" class="hidden mt-2 space-y-1 text-[11px] bg-white/5 border border-white/10 rounded-lg p-2.5">
+      <div id="rule-len" class="flex items-center gap-1.5 text-slate-400"><span>○</span> 8 أحرف على الأقل</div>
+      <div id="rule-upper" class="flex items-center gap-1.5 text-slate-400"><span>○</span> حرف كبير واحد على الأقل (A-Z)</div>
+      <div id="rule-lower" class="flex items-center gap-1.5 text-slate-400"><span>○</span> حرف صغير واحد على الأقل (a-z)</div>
+      <div id="rule-sym" class="flex items-center gap-1.5 text-slate-400"><span>○</span> رمز واحد على الأقل (!@#$...)</div>
+    </div>
+  </div>
   <div class="flex justify-end gap-2 pt-3 border-t border-white/10">
     <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl bg-white/5 text-sm font-bold text-slate-300">إلغاء</button>
     <button type="submit" id="auth-submit-btn" class="px-6 py-2 rounded-xl bg-[#d9a760] hover:bg-[#e6be82] text-[#140e09] text-sm font-extrabold">دخول</button>
@@ -1216,22 +1225,55 @@
   if (isLogin) { loginBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]'; signupBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300'; nameGroup.classList.add('hidden'); title.textContent = currentLang === 'ar' ? 'تسجيل الدخول' : 'Login'; submitBtn.textContent = currentLang === 'ar' ? 'دخول' : 'Login'; }
   else { signupBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]'; loginBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300'; nameGroup.classList.remove('hidden'); title.textContent = currentLang === 'ar' ? 'إنشاء حساب جديد' : 'Create Account'; submitBtn.textContent = currentLang === 'ar' ? 'إنشاء الحساب' : 'Sign Up'; }
   forgotWrap?.classList.toggle('hidden', !isLogin); if (!isLogin) forgotBox?.classList.add('hidden');
+document.getElementById('pw-rules')?.classList.toggle('hidden', isLogin);
+
+}
+function checkPasswordRules(pw) {
+  const rules = {
+    len: pw.length >= 8,
+    upper: /[A-Z]/.test(pw),
+    lower: /[a-z]/.test(pw),
+    sym: /[^A-Za-z0-9]/.test(pw)
+  };
+  const map = { len: 'rule-len', upper: 'rule-upper', lower: 'rule-lower', sym: 'rule-sym' };
+  for (const k in rules) {
+    const el = document.getElementById(map[k]);
+    if (!el) continue;
+    const icon = el.querySelector('span');
+    if (rules[k]) {
+      el.className = 'flex items-center gap-1.5 text-emerald-400 font-bold';
+      if (icon) icon.textContent = '✓';
+    } else {
+      el.className = 'flex items-center gap-1.5 text-slate-400';
+      if (icon) icon.textContent = '○';
+    }
+  }
+  return Object.values(rules).every(Boolean);
 }
 
+document.getElementById('auth-password')?.addEventListener('input', (e) => {
+  checkPasswordRules(e.target.value);
+});
+
         function openLoginModal(mode = 'login') { switchAuthMode(mode); const m = document.getElementById('login-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
-        function closeLoginModal() { const m = document.getElementById('login-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-        function upsertLocalUser(userObj) {
-            const isOwnerAcc = isOwnerAccountObj(userObj);
-            const idx = users.findIndex(u => (userObj.email && u.email && u.email.toLowerCase() === userObj.email.toLowerCase()) || u.id === userObj.id);
-            const existing = idx >= 0 ? users[idx] : null;
-            const record = { id: existing?.id || userObj.id, name: userObj.name || existing?.name || '', email: userObj.email || existing?.email || '', role: isOwnerAcc ? 'owner' : (existing?.role && existing.role !== 'owner' ? existing.role : 'user'), suspended: isOwnerAcc ? false : Boolean(existing?.suspended), lastLogin: formatSaudiTime() };
-            if (idx >= 0) users[idx] = { ...existing, ...record }; else users.unshift(record);
-            syncStateToCloud(); return record;
-        }
+function closeLoginModal() { const m = document.getElementById('login-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+function upsertLocalUser(userObj) {
+    const isOwnerAcc = isOwnerAccountObj(userObj);
+    const idx = users.findIndex(u => (userObj.email && u.email && u.email.toLowerCase() === userObj.email.toLowerCase()) || u.id === userObj.id);
+    const existing = idx >= 0 ? users[idx] : null;
+    const record = { id: existing?.id || userObj.id, name: userObj.name || existing?.name || '', email: userObj.email || existing?.email || '', role: isOwnerAcc ? 'owner' : (existing?.role && existing.role !== 'owner' ? existing.role : 'user'), suspended: isOwnerAcc ? false : Boolean(existing?.suspended), lastLogin: formatSaudiTime() };
+    if (idx >= 0) users[idx] = { ...existing, ...record }; else users.unshift(record);
+    syncStateToCloud(); return record;
+}
+
         async function handleAuthSubmit(e) {
             e.preventDefault(); const email = document.getElementById('auth-email').value.trim(); const password = document.getElementById('auth-password').value; const fullNameInput = document.getElementById('auth-name').value.trim();
-            if (!email || password.length < 6 || !supabaseClient) return;
+            if (!email || password.length < 8 || !supabaseClient) return;
             if (authMode === 'signup') {
+                if (!checkPasswordRules(password)) {
+                    showToast(currentLang === 'ar' ? 'كلمة المرور غير مستوفية للشروط (8 أحرف، كبير، صغير، رمز)!' : 'Password must be 8+ chars with upper, lower, and symbol!', 'error');
+                    return;
+                }
                 const displayName = fullNameInput || email.split('@')[0];
                 const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: displayName }, emailRedirectTo: window.location.href } });
                 if (error) { showToast(error.message, 'error'); return; }
@@ -1241,6 +1283,7 @@
                 if (data?.session) { currentUser = { ...localUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended }; localStorage.setItem('falcon_user', JSON.stringify(currentUser)); }
                 closeLoginModal(); renderAuthUI(); renderTournaments(); showToast(currentLang === 'ar' ? 'تم إنشاء الحساب.' : 'Account created.', 'success'); return;
             }
+
             const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
             if (error || !data?.user) { showToast(currentLang === 'ar' ? 'بيانات الدخول غير صحيحة.' : 'Invalid credentials.', 'error'); return; }
             const supaUser = data.user; const resolvedEmail = supaUser.email || email; const isOwnerAcc = resolvedEmail.toLowerCase() === OWNER_EMAIL.toLowerCase() || supaUser.id === OWNER_ID;
