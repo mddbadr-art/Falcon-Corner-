@@ -1597,7 +1597,7 @@ visitorsCount += 1; persistLocalState(); startBookingTimerWatcher(); renderBrand
     } else {
       window.addEventListener("load", closeSplash, { once: true });
       setTimeout(closeSplash, 6000);
-    }
+      }
   })();
 </script>
 
@@ -1618,22 +1618,24 @@ visitorsCount += 1; persistLocalState(); startBookingTimerWatcher(); renderBrand
     }
 
     const { error } = await sbReset.auth.resetPasswordForEmail(email, {
-  redirectTo: "https://mddbadr-art.github.io/Falcon-Corner-/"
-});
-if (error) {
-  if (forgotMsg) {
-    forgotMsg.textContent = /rate limit/i.test(error.message)
-      ? "تجاوزت حد إرسال الرسائل، انتظر قليلاً ثم أعد المحاولة."
-      : error.message;
-  }
-  return;
-}
-if (forgotMsg) forgotMsg.textContent = "تم إرسال رمز الاستعادة إلى بريدك الإلكتروني.";
-startForgotCooldown(60);
-document.getElementById("otp-step")?.classList.remove("hidden");
+      redirectTo: "https://mddbadr-art.github.io/Falcon-Corner-/"
+    });
 
+    if (error) {
+      if (forgotMsg) {
+        forgotMsg.textContent = /rate limit/i.test(error.message)
+          ? "تجاوزت حد إرسال الرسائل، انتظر قليلاً ثم أعد المحاولة."
+          : error.message;
+      }
+      return;
+    }
 
-      document.getElementById("otp-verify")?.addEventListener("click", async () => {
+    if (forgotMsg) forgotMsg.textContent = "تم إرسال رمز الاستعادة إلى بريدك الإلكتروني.";
+    startForgotCooldown(60);
+    document.getElementById("otp-step")?.classList.remove("hidden");
+  });
+
+  document.getElementById("otp-verify")?.addEventListener("click", async () => {
     const email = document.getElementById("forgot-input")?.value.trim() || "";
     const token = document.getElementById("otp-input")?.value.trim() || "";
     if (!email || !token) {
@@ -1663,26 +1665,25 @@ document.getElementById("otp-step")?.classList.remove("hidden");
   });
 
   document.getElementById("reset-save-btn")?.addEventListener("click", async () => {
-  const password = document.getElementById("reset-new-password")?.value || "";
-  if (password.length < 6) {
-    if (authStatus) authStatus.textContent = "كلمة المرور لازم تكون 6 أحرف على الأقل.";
-    return;
-  }
-
-  const { error } = await sbReset.auth.updateUser({ password });
-  if (authStatus) {
-    if (!error) {
-      authStatus.textContent = "تم تحديث كلمة المرور بنجاح.";
-    } else if (/weak|password/i.test(error.message)) {
-      authStatus.textContent = "كلمة المرور ضعيفة أو غير صالحة.";
-    } else if (/session|auth/i.test(error.message)) {
-      authStatus.textContent = "انتهت جلسة التحقق، أعد إدخال رمز التحقق.";
-    } else {
-      authStatus.textContent = "تعذر تحديث كلمة المرور، حاول مرة أخرى.";
+    const password = document.getElementById("reset-new-password")?.value || "";
+    if (password.length < 6) {
+      if (authStatus) authStatus.textContent = "كلمة المرور لازم تكون 6 أحرف على الأقل.";
+      return;
     }
-  }
-});
 
+    const { error } = await sbReset.auth.updateUser({ password });
+    if (authStatus) {
+      if (!error) {
+        authStatus.textContent = "تم تحديث كلمة المرور بنجاح.";
+      } else if (/weak|password/i.test(error.message)) {
+        authStatus.textContent = "كلمة المرور ضعيفة أو غير صالحة.";
+      } else if (/session|auth/i.test(error.message)) {
+        authStatus.textContent = "انتهت جلسة التحقق، أعد إدخال رمز التحقق.";
+      } else {
+        authStatus.textContent = "تعذر تحديث كلمة المرور، حاول مرة أخرى.";
+      }
+    }
+  });
 </script>
 </body>
 </html>
