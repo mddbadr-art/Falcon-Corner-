@@ -542,10 +542,10 @@
         const STATE_ROW_ID = 'main_portal';
 
         const DEFAULT_RATES = {
-            'غرفة خاصة': 100,
-            'طاولة بلوت': 60,
-            'ألعاب PC': 50,
-            'بلايستيشن': 40
+            'غرفة خاصة': 0,
+            'طاولة بلوت': 0,
+            'ألعاب PC': 0,
+            'بلايستيشن': 0
         };
 
         const DEFAULT_RULES = [
@@ -1384,6 +1384,27 @@
         function closeBookingModal() { const m = document.getElementById('booking-modal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
         async function submitLoungeBooking(e) {
             e.preventDefault(); if (!requireAuthenticatedAccount('حجز غرفة أو جلسة', 'book a room or session')) { closeBookingModal(); return; }
+            const userEmailLower = String(currentUser.email || '').toLowerCase();
+            const activeBooking = bookingsLog.find(b =>
+                ((currentUser.id && b.userId === currentUser.id) || (userEmailLower && String(b.email || '').toLowerCase() === userEmailLower)) &&
+                (b.status !== 'confirmed' || b.timerRunning)
+            );
+            if (activeBooking) {
+                showToast(currentLang === 'ar' ? 'لديك حجز نشط أو معلق حالياً، أكمل جلستك أو تواصل مع الكاونتر.' : 'You already have an active or pending booking.', 'warn');
+                return;
+            }
+            const lastBooking = bookingsLog.find(b =>
+                (currentUser.id && b.userId === currentUser.id) || (userEmailLower && String(b.email || '').toLowerCase() === userEmailLower)
+            );
+            if (lastBooking && !lastBooking.timerRunning && lastBooking.status === 'confirmed') {
+                const baseMs = Number(lastBooking.timerStartedAt || 0) + Number(lastBooking.timerDurationSec || 0) * 1000;
+                const cooldownMs = 30 * 60 * 1000;
+                const remMin = Math.ceil((baseMs + cooldownMs - Date.now()) / 60000);
+                if (baseMs > 0 && remMin > 0) {
+                    showToast(currentLang === 'ar' ? `انتظر ${remMin} دقيقة قبل عمل حجز جديد.` : `Please wait ${remMin} minutes before booking again.`, 'warn');
+                    return;
+                }
+            }
             const zone = document.getElementById('book-zone').value; const name = document.getElementById('book-name').value.trim();
             const phone = document.getElementById('book-phone').value.trim(); const time = document.getElementById('book-time').value.trim();
             const hours = Math.max(1, Math.min(24, Number(document.getElementById('book-hours').value || 1)));
