@@ -490,7 +490,7 @@
 </form>
 
 <div id="forgot-wrap" class="mt-4 pt-3 border-t border-white/10">
-  <button type="button" onclick="document.getElementById('forgot-box').classList.toggle('hidden')" class="text-xs text-amber-400 hover:underline">
+  <button type="button" onclick="openForgotView()" class="text-xs text-amber-400 hover:underline">
     نسيت كلمة المرور؟
   </button>
 </div>
@@ -500,25 +500,29 @@
   <button id="forgot-send" type="button" class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-black text-xs font-extrabold">
     إرسال رمز الاستعادة
   </button>
+
+  <div id="otp-step" class="hidden space-y-2 pt-2">
+    <input id="otp-input" type="text" inputmode="numeric" placeholder="رمز التحقق (6 أرقام)" class="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-sm text-white" />
+    <button id="otp-verify" type="button" class="w-full py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold">
+      تأكيد الرمز
+    </button>
+  </div>
+
+  <div id="reset-step" class="hidden space-y-2 pt-2">
+    <input id="reset-new-password" type="password" minlength="6" placeholder="كلمة المرور الجديدة" class="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-sm text-white" />
+    <button id="reset-save-btn" type="button" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+      حفظ كلمة المرور
+    </button>
+  </div>
+
+  <button type="button" onclick="resetAuthViews('login')" class="text-xs text-slate-400 hover:underline">
+    رجوع لتسجيل الدخول
+  </button>
+
+  <div id="forgot-msg" class="text-xs text-sky-300"></div>
 </div>
 
-
-      <div id="otp-step" class="hidden space-y-2 pt-2">
-        <input id="otp-input" type="text" inputmode="numeric" placeholder="رمز التحقق (6 أرقام)" class="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-sm text-white" />
-        <button id="otp-verify" type="button" class="w-full py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold">
-          تأكيد الرمز
-        </button>
-      </div>
-
-      <div id="reset-step" class="hidden space-y-2 pt-2">
-        <input id="reset-new-password" type="password" minlength="6" placeholder="كلمة المرور الجديدة" class="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-sm text-white" />
-        <button id="reset-save-btn" type="button" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
-          حفظ كلمة المرور
-        </button>
-      </div>
-
-      <div id="forgot-msg" class="text-xs text-sky-300"></div>
-      <div id="auth-status" class="text-xs text-emerald-300"></div>
+<div id="auth-status" class="text-xs text-emerald-300"></div>
     </div>
   </div>
 </div>
@@ -535,6 +539,7 @@
             <div id="footer-links" class="flex flex-wrap items-center justify-center sm:justify-end gap-2 text-xs font-bold"></div>
         </div>
     </footer>
+
 
     <script>
         const SUPABASE_URL = 'https://sjwqdydypsnjknzmytik.supabase.co';
@@ -1255,8 +1260,78 @@ document.getElementById('auth-password')?.addEventListener('input', (e) => {
   checkPasswordRules(e.target.value);
 });
 
-        function openLoginModal(mode = 'login') { switchAuthMode(mode); const m = document.getElementById('login-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
-function closeLoginModal() { const m = document.getElementById('login-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        let forgotCooldownId = null;
+
+function resetAuthViews(mode = 'login') {
+    const form = document.querySelector('#login-modal form');
+    const forgotWrap = document.getElementById('forgot-wrap');
+    const forgotBox = document.getElementById('forgot-box');
+    const otpStep = document.getElementById('otp-step');
+    const resetStep = document.getElementById('reset-step');
+    const otpInput = document.getElementById('otp-input');
+    const resetInput = document.getElementById('reset-new-password');
+    const forgotMsg = document.getElementById('forgot-msg');
+    const authStatus = document.getElementById('auth-status');
+
+    form?.classList.remove('hidden');
+    forgotBox?.classList.add('hidden');
+    otpStep?.classList.add('hidden');
+    resetStep?.classList.add('hidden');
+    if (otpInput) otpInput.value = '';
+    if (resetInput) resetInput.value = '';
+    if (forgotMsg) forgotMsg.textContent = '';
+    if (authStatus) authStatus.textContent = '';
+    forgotWrap?.classList.toggle('hidden', mode !== 'login');
+}
+
+function openForgotView() {
+    document.querySelector('#login-modal form')?.classList.add('hidden');
+    document.getElementById('forgot-wrap')?.classList.add('hidden');
+    document.getElementById('forgot-box')?.classList.remove('hidden');
+}
+
+function startForgotCooldown(seconds = 60) {
+    const btn = document.getElementById('forgot-send');
+    if (!btn) return;
+    clearInterval(forgotCooldownId);
+    let left = seconds;
+    const baseText = btn.dataset.baseText || btn.textContent.trim();
+    btn.dataset.baseText = baseText;
+
+    btn.disabled = true;
+    btn.classList.add('opacity-50', 'cursor-not-allowed');
+    btn.textContent = `إعادة الإرسال بعد ${left}ث`;
+
+    forgotCooldownId = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+            clearInterval(forgotCooldownId);
+            btn.disabled = false;
+            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            btn.textContent = baseText;
+            return;
+        }
+        btn.textContent = `إعادة الإرسال بعد ${left}ث`;
+    }, 1000);
+}
+
+function openLoginModal(mode = 'login') {
+    switchAuthMode(mode);
+    resetAuthViews(mode);
+    const m = document.getElementById('login-modal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+}
+
+function closeLoginModal() {
+    const m = document.getElementById('login-modal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+    const pw = document.getElementById('auth-password');
+    if (pw) pw.value = '';
+    resetAuthViews('login');
+}
+
 function upsertLocalUser(userObj) {
     const isOwnerAcc = isOwnerAccountObj(userObj);
     const idx = users.findIndex(u => (userObj.email && u.email && u.email.toLowerCase() === userObj.email.toLowerCase()) || u.id === userObj.id);
@@ -1266,102 +1341,129 @@ function upsertLocalUser(userObj) {
     syncStateToCloud(); return record;
 }
 
-        async function handleAuthSubmit(e) {
-            e.preventDefault(); const email = document.getElementById('auth-email').value.trim(); const password = document.getElementById('auth-password').value; const fullNameInput = document.getElementById('auth-name').value.trim();
-            if (!email || password.length < 8 || !supabaseClient) return;
-            if (authMode === 'signup') {
-                if (!checkPasswordRules(password)) {
-                    showToast(currentLang === 'ar' ? 'كلمة المرور غير مستوفية للشروط (8 أحرف، كبير، صغير، رمز)!' : 'Password must be 8+ chars with upper, lower, and symbol!', 'error');
-                    return;
-                }
-                const displayName = fullNameInput || email.split('@')[0];
-                const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: displayName }, emailRedirectTo: window.location.href } });
-                if (error) { showToast(error.message, 'error'); return; }
-                const isOwnerAcc = email.toLowerCase() === OWNER_EMAIL.toLowerCase();
-                const localUser = { id: isOwnerAcc ? OWNER_ID : (data?.user?.id || ('u_' + Date.now())), name: isOwnerAcc ? (fullNameInput || 'أبو ساره') : displayName, email };
-                const savedRec = upsertLocalUser(localUser);
-                if (data?.session) { currentUser = { ...localUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended }; localStorage.setItem('falcon_user', JSON.stringify(currentUser)); }
-                closeLoginModal(); renderAuthUI(); renderTournaments(); showToast(currentLang === 'ar' ? 'تم إنشاء الحساب.' : 'Account created.', 'success'); return;
-            }
+async function handleAuthSubmit(e) {
+    e.preventDefault();
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+    const fullNameInput = document.getElementById('auth-name').value.trim();
+    if (!email || !supabaseClient) return;
+    if (authMode === 'signup' && password.length < 8) return;
 
-            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-            if (error || !data?.user) { showToast(currentLang === 'ar' ? 'بيانات الدخول غير صحيحة.' : 'Invalid credentials.', 'error'); return; }
-            const supaUser = data.user; const resolvedEmail = supaUser.email || email; const isOwnerAcc = resolvedEmail.toLowerCase() === OWNER_EMAIL.toLowerCase() || supaUser.id === OWNER_ID;
-            const baseUser = { id: isOwnerAcc ? OWNER_ID : supaUser.id, name: supaUser.user_metadata?.full_name || supaUser.user_metadata?.name || (isOwnerAcc ? 'أبو ساره' : resolvedEmail.split('@')[0]), email: resolvedEmail };
+    if (authMode === 'signup') {
+        if (!checkPasswordRules(password)) {
+            showToast(currentLang === 'ar' ? 'كلمة المرور غير مستوفية للشروط (8 أحرف، كبير، صغير، رمز)!' : 'Password must be 8+ chars with upper, lower, and symbol!', 'error');
+            return;
+        }
+        const displayName = fullNameInput || email.split('@')[0];
+        const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: displayName }, emailRedirectTo: window.location.href }
+        });
+        if (error) {
+            console.error('SIGNUP ERROR:', error);
+            showToast(error.message, 'error');
+            return;
+        }
+        const isOwnerAcc = email.toLowerCase() === OWNER_EMAIL.toLowerCase();
+        const localUser = { id: isOwnerAcc ? OWNER_ID : (data?.user?.id || ('u_' + Date.now())), name: isOwnerAcc ? (fullNameInput || 'أبو ساره') : displayName, email };
+        if (data?.session) {
+            const savedRec = upsertLocalUser(localUser);
+            currentUser = { ...localUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended };
+            localStorage.setItem('falcon_user', JSON.stringify(currentUser));
+            closeLoginModal(); renderAuthUI(); renderTournaments();
+            showToast(currentLang === 'ar' ? 'تم إنشاء الحساب.' : 'Account created.', 'success');
+        } else {
+            closeLoginModal();
+            showToast(currentLang === 'ar' ? 'تم إرسال رابط التحقق إلى إيميلك، فعّله ثم سجل دخول.' : 'Verification email sent. Confirm then sign in.', 'success');
+        }
+        return;
+    }
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error || !data?.user) { showToast(currentLang === 'ar' ? 'بيانات الدخول غير صحيحة.' : 'Invalid credentials.', 'error'); return; }
+    const supaUser = data.user; const resolvedEmail = supaUser.email || email; const isOwnerAcc = resolvedEmail.toLowerCase() === OWNER_EMAIL.toLowerCase() || supaUser.id === OWNER_ID;
+    const baseUser = { id: isOwnerAcc ? OWNER_ID : supaUser.id, name: supaUser.user_metadata?.full_name || supaUser.user_metadata?.name || (isOwnerAcc ? 'أبو ساره' : resolvedEmail.split('@')[0]), email: resolvedEmail };
+    const savedRec = upsertLocalUser(baseUser); currentUser = { ...baseUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended };
+    localStorage.setItem('falcon_user', JSON.stringify(currentUser)); closeLoginModal(); renderAuthUI(); renderTournaments();
+    showToast(currentLang === 'ar' ? `أهلاً بك ${currentUser.name} في ديوانية مرقاب` : `Welcome ${currentUser.name} to Mirqab Lounge`, 'success');
+}
+
+async function logoutUser() { try { if (supabaseClient) await supabaseClient.auth.signOut(); } catch (_) {} currentUser = null; localStorage.removeItem('falcon_user'); closeDashboardModal(); closeApplyModal(); closeBookingModal(); renderAuthUI(); renderTournaments(); }
+
+function applyLanguage() {
+    document.documentElement.lang = currentLang; document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('lang-toggle-label').textContent = currentLang === 'ar' ? 'EN' : 'AR';
+    document.getElementById('dash-lang-label').textContent = currentLang === 'ar' ? 'English' : 'العربية';
+    if (currentLang === 'ar') {
+        document.getElementById('header-subtitle').textContent = 'مقهى ألعاب PC • بلايستيشن • غرف خاصة • طاولات بلوت';
+        document.getElementById('header-book-btn').textContent = 'احجز جلسة';
+        document.getElementById('hero-badge').textContent = 'ديوانية مرقاب | Mirqab Lounge — Lounge & Arena';
+        document.getElementById('hero-title').innerHTML = 'أهلاً بك في <span class="text-transparent bg-clip-text bg-gradient-to-l from-[#f0d09d] via-[#d9a760] to-[#9b6b32]">ديوانية مرقاب | Mirqab Lounge</span>';
+        document.getElementById('hero-desc').textContent = 'مقهى متكامل لألعاب الكمبيوتر (PC)، جلسات البلايستيشن، الغرف الخاصة، وطاولات البلوت — وبطولات أسبوعية بمنافسات قوية.';
+        document.getElementById('lounge-status-title').lastElementChild.textContent = 'حالة الصالة والغرف والطاولات الآن';
+        document.getElementById('lounge-book-cta').textContent = 'حجز جلسة أو غرفة';
+        document.getElementById('tournaments-badge').textContent = 'قسم البطولات';
+        document.getElementById('tournaments-heading').innerHTML = 'البطولات المفتوحة للتسجيل — <span class="text-amber-300">ديوانية مرقاب | Mirqab Lounge</span>';
+        document.getElementById('tournaments-count-label').textContent = 'البطولات المتاحة:';
+        document.getElementById('champions-title').lastElementChild.textContent = 'قاعة أبطال ديوانية مرقاب';
+        document.getElementById('apply-modal-tag').textContent = 'قدّم الآن';
+        document.getElementById('apply-submit-btn').textContent = 'إرسال التقديم';
+        document.getElementById('dash-modal-title').textContent = 'لوحة تحكم ديوانية مرقاب | Mirqab Lounge';
+        document.getElementById('dash-modal-subtitle').textContent = 'سجل التقديمات (Log)، الحجوزات والتايمر، الصالة، البطولات، الفائزين، وروابط التواصل';
+    } else {
+        document.getElementById('header-subtitle').textContent = 'PC Gaming • PlayStation • Private Rooms • Baloot Tables';
+        document.getElementById('header-book-btn').textContent = 'Book Session';
+        document.getElementById('hero-badge').textContent = 'Mirqab Lounge | ديوانية مرقاب — Lounge & Arena';
+        document.getElementById('hero-title').innerHTML = 'Welcome to <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#f0d09d] via-[#d9a760] to-[#9b6b32]">Mirqab Lounge | ديوانية مرقاب</span>';
+        document.getElementById('hero-desc').textContent = 'A dedicated lounge for PC gaming, PlayStation, private rooms, and Baloot tables — with competitive tournaments.';
+        document.getElementById('lounge-status-title').lastElementChild.textContent = 'Live Lounge, Rooms & Tables Status';
+        document.getElementById('lounge-book-cta').textContent = 'Book Session or Room';
+        document.getElementById('tournaments-badge').textContent = 'Tournaments Section';
+        document.getElementById('tournaments-heading').innerHTML = 'Open Tournaments — <span class="text-amber-300">Mirqab Lounge | ديوانية مرقاب</span>';
+        document.getElementById('tournaments-count-label').textContent = 'Available Tournaments:';
+        document.getElementById('champions-title').lastElementChild.textContent = 'Mirqab Lounge Hall of Fame';
+        document.getElementById('apply-modal-tag').textContent = 'Apply Now';
+        document.getElementById('apply-submit-btn').textContent = 'Submit Application';
+        document.getElementById('dash-modal-title').textContent = 'Mirqab Lounge | ديوانية مرقاب Dashboard';
+        document.getElementById('dash-modal-subtitle').textContent = 'Applications Log, Bookings & Timer, Lounge, Tournaments, Champions & Socials';
+    }
+    renderBrandLogos(); renderRedOffersBanner(); renderEventCountdownBanner(); renderRulesModalList(); renderLoungeStatus(); renderChampions(); renderFooterLinks(); renderAuthUI(); renderTournaments();
+    if (document.getElementById('dashboard-modal').classList.contains('flex') && isStaff()) { renderDashboardSidebar(); renderDashboardTab(activeDashTab); }
+}
+
+function toggleLanguage() { currentLang = currentLang === 'ar' ? 'en' : 'ar'; localStorage.setItem('falcon_lang', currentLang); applyLanguage(); }
+
+async function restoreSupabaseSession() {
+    if (!supabaseClient) return;
+    try {
+        const { data } = await supabaseClient.auth.getSession(); const supaUser = data?.session?.user;
+        if (supaUser) {
+            const resolvedEmail = supaUser.email || ''; const isOwnerAcc = resolvedEmail.toLowerCase() === OWNER_EMAIL.toLowerCase() || supaUser.id === OWNER_ID;
+            const baseUser = { id: isOwnerAcc ? OWNER_ID : supaUser.id, name: supaUser.user_metadata?.full_name || supaUser.user_metadata?.name || (isOwnerAcc ? 'أبو ساره' : (resolvedEmail ? resolvedEmail.split('@')[0] : 'زائر')), email: resolvedEmail };
             const savedRec = upsertLocalUser(baseUser); currentUser = { ...baseUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended };
-            localStorage.setItem('falcon_user', JSON.stringify(currentUser)); closeLoginModal(); renderAuthUI(); renderTournaments();
-            showToast(currentLang === 'ar' ? `أهلاً بك ${currentUser.name} في ديوانية مرقاب` : `Welcome ${currentUser.name} to Mirqab Lounge`, 'success');
+            localStorage.setItem('falcon_user', JSON.stringify(currentUser)); renderAuthUI(); renderTournaments();
         }
-        async function logoutUser() { try { if (supabaseClient) await supabaseClient.auth.signOut(); } catch (_) {} currentUser = null; localStorage.removeItem('falcon_user'); closeDashboardModal(); closeApplyModal(); closeBookingModal(); renderAuthUI(); renderTournaments(); }
-        function applyLanguage() {
-            document.documentElement.lang = currentLang; document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
-            document.getElementById('lang-toggle-label').textContent = currentLang === 'ar' ? 'EN' : 'AR';
-            document.getElementById('dash-lang-label').textContent = currentLang === 'ar' ? 'English' : 'العربية';
-            if (currentLang === 'ar') {
-                document.getElementById('header-subtitle').textContent = 'مقهى ألعاب PC • بلايستيشن • غرف خاصة • طاولات بلوت';
-                document.getElementById('header-book-btn').textContent = 'احجز جلسة';
-                document.getElementById('hero-badge').textContent = 'ديوانية مرقاب | Mirqab Lounge — Lounge & Arena';
-                document.getElementById('hero-title').innerHTML = 'أهلاً بك في <span class="text-transparent bg-clip-text bg-gradient-to-l from-[#f0d09d] via-[#d9a760] to-[#9b6b32]">ديوانية مرقاب | Mirqab Lounge</span>';
-                document.getElementById('hero-desc').textContent = 'مقهى متكامل لألعاب الكمبيوتر (PC)، جلسات البلايستيشن، الغرف الخاصة، وطاولات البلوت — وبطولات أسبوعية بمنافسات قوية.';
-                document.getElementById('lounge-status-title').lastElementChild.textContent = 'حالة الصالة والغرف والطاولات الآن';
-                document.getElementById('lounge-book-cta').textContent = 'حجز جلسة أو غرفة';
-                document.getElementById('tournaments-badge').textContent = 'قسم البطولات';
-                document.getElementById('tournaments-heading').innerHTML = 'البطولات المفتوحة للتسجيل — <span class="text-amber-300">ديوانية مرقاب | Mirqab Lounge</span>';
-                document.getElementById('tournaments-count-label').textContent = 'البطولات المتاحة:';
-                document.getElementById('champions-title').lastElementChild.textContent = 'قاعة أبطال ديوانية مرقاب';
-                document.getElementById('apply-modal-tag').textContent = 'قدّم الآن';
-                document.getElementById('apply-submit-btn').textContent = 'إرسال التقديم';
-                document.getElementById('dash-modal-title').textContent = 'لوحة تحكم ديوانية مرقاب | Mirqab Lounge';
-                document.getElementById('dash-modal-subtitle').textContent = 'سجل التقديمات (Log)، الحجوزات والتايمر، الصالة، البطولات، الفائزين، وروابط التواصل';
-            } else {
-                document.getElementById('header-subtitle').textContent = 'PC Gaming • PlayStation • Private Rooms • Baloot Tables';
-                document.getElementById('header-book-btn').textContent = 'Book Session';
-                document.getElementById('hero-badge').textContent = 'Mirqab Lounge | ديوانية مرقاب — Lounge & Arena';
-                document.getElementById('hero-title').innerHTML = 'Welcome to <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#f0d09d] via-[#d9a760] to-[#9b6b32]">Mirqab Lounge | ديوانية مرقاب</span>';
-                document.getElementById('hero-desc').textContent = 'A dedicated lounge for PC gaming, PlayStation, private rooms, and Baloot tables — with competitive tournaments.';
-                document.getElementById('lounge-status-title').lastElementChild.textContent = 'Live Lounge, Rooms & Tables Status';
-                document.getElementById('lounge-book-cta').textContent = 'Book Session or Room';
-                document.getElementById('tournaments-badge').textContent = 'Tournaments Section';
-                document.getElementById('tournaments-heading').innerHTML = 'Open Tournaments — <span class="text-amber-300">Mirqab Lounge | ديوانية مرقاب</span>';
-                document.getElementById('tournaments-count-label').textContent = 'Available Tournaments:';
-                document.getElementById('champions-title').lastElementChild.textContent = 'Mirqab Lounge Hall of Fame';
-                document.getElementById('apply-modal-tag').textContent = 'Apply Now';
-                document.getElementById('apply-submit-btn').textContent = 'Submit Application';
-                document.getElementById('dash-modal-title').textContent = 'Mirqab Lounge | ديوانية مرقاب Dashboard';
-                document.getElementById('dash-modal-subtitle').textContent = 'Applications Log, Bookings & Timer, Lounge, Tournaments, Champions & Socials';
-            }
-            renderBrandLogos(); renderRedOffersBanner(); renderEventCountdownBanner(); renderRulesModalList(); renderLoungeStatus(); renderChampions(); renderFooterLinks(); renderAuthUI(); renderTournaments();
-            if (document.getElementById('dashboard-modal').classList.contains('flex') && isStaff()) { renderDashboardSidebar(); renderDashboardTab(activeDashTab); }
-        }
-        function toggleLanguage() { currentLang = currentLang === 'ar' ? 'en' : 'ar'; localStorage.setItem('falcon_lang', currentLang); applyLanguage(); }
-        async function restoreSupabaseSession() {
-            if (!supabaseClient) return;
-            try {
-                const { data } = await supabaseClient.auth.getSession(); const supaUser = data?.session?.user;
-                if (supaUser) {
-                    const resolvedEmail = supaUser.email || ''; const isOwnerAcc = resolvedEmail.toLowerCase() === OWNER_EMAIL.toLowerCase() || supaUser.id === OWNER_ID;
-                    const baseUser = { id: isOwnerAcc ? OWNER_ID : supaUser.id, name: supaUser.user_metadata?.full_name || supaUser.user_metadata?.name || (isOwnerAcc ? 'أبو ساره' : (resolvedEmail ? resolvedEmail.split('@')[0] : 'زائر')), email: resolvedEmail };
-                    const savedRec = upsertLocalUser(baseUser); currentUser = { ...baseUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended };
-                    localStorage.setItem('falcon_user', JSON.stringify(currentUser)); renderAuthUI(); renderTournaments();
-                }
-            } catch (_) {}
-        }
-        visitorsCount += 1; persistLocalState(); startBookingTimerWatcher(); renderBrandLogos(); renderRulesModalList(); renderEventCountdownBanner(); applyLanguage(); updateDashboardStats(); restoreSupabaseSession(); loadStateFromCloud();
+    } catch (_) {}
+}
 
-        (function () {
-            const banner = document.getElementById('fc-countdown-banner'); if (!banner) return;
-            const categoryBar = document.querySelector('[class*="category"], .pc-gaming, .playstation')?.closest('div') || document.querySelector('header, nav');
-            const targetParent = categoryBar?.parentElement || banner.parentElement;
-            let btn = document.getElementById('fc-timer-alert-btn');
-            if (!btn) { btn = document.createElement('button'); btn.id = 'fc-timer-alert-btn'; btn.type = 'button'; btn.innerHTML = '<i class="fa-solid fa-stopwatch"></i><span>تنبيه بطولة</span>'; }
-            if (categoryBar && categoryBar.nextSibling) categoryBar.parentNode.insertBefore(btn, categoryBar.nextSibling); else if (targetParent) targetParent.appendChild(btn);
-            let closeBtn = document.getElementById('fc-timer-close-btn');
-            if (!closeBtn) { closeBtn = document.createElement('button'); closeBtn.id = 'fc-timer-close-btn'; closeBtn.type = 'button'; closeBtn.textContent = '✕'; banner.appendChild(closeBtn); }
-            btn.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (!isCountdownOrTournamentAlertActive()) { syncAlertVisibility(); return; } banner.classList.toggle('is-open'); syncAlertVisibility(); };
-            const closeBanner = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } banner.classList.remove('is-open', 'is-active'); banner.dataset.lastDisplay = 'none'; banner.style.setProperty('display', 'none', 'important'); };
-            closeBtn.onclick = closeBanner; closeBtn.addEventListener('touchend', closeBanner, { passive: false });
-            syncAlertVisibility();
-        })();
+visitorsCount += 1; persistLocalState(); startBookingTimerWatcher(); renderBrandLogos(); renderRulesModalList(); renderEventCountdownBanner(); applyLanguage(); updateDashboardStats(); restoreSupabaseSession(); loadStateFromCloud();
+
+(function () {
+    const banner = document.getElementById('fc-countdown-banner'); if (!banner) return;
+    const categoryBar = document.querySelector('[class*="category"], .pc-gaming, .playstation')?.closest('div') || document.querySelector('header, nav');
+    const targetParent = categoryBar?.parentElement || banner.parentElement;
+    let btn = document.getElementById('fc-timer-alert-btn');
+    if (!btn) { btn = document.createElement('button'); btn.id = 'fc-timer-alert-btn'; btn.type = 'button'; btn.innerHTML = '<i class="fa-solid fa-stopwatch"></i><span>تنبيه بطولة</span>'; }
+    if (categoryBar && categoryBar.nextSibling) categoryBar.parentNode.insertBefore(btn, categoryBar.nextSibling); else if (targetParent) targetParent.appendChild(btn);
+    let closeBtn = document.getElementById('fc-timer-close-btn');
+    if (!closeBtn) { closeBtn = document.createElement('button'); closeBtn.id = 'fc-timer-close-btn'; closeBtn.type = 'button'; closeBtn.textContent = '✕'; banner.appendChild(closeBtn); }
+    btn.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (!isCountdownOrTournamentAlertActive()) { syncAlertVisibility(); return; } banner.classList.toggle('is-open'); syncAlertVisibility(); };
+    const closeBanner = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } banner.classList.remove('is-open', 'is-active'); banner.dataset.lastDisplay = 'none'; banner.style.setProperty('display', 'none', 'important'); };
+    closeBtn.onclick = closeBanner; closeBtn.addEventListener('touchend', closeBanner, { passive: false });
+    syncAlertVisibility();
+})();
+
     </script>
  <!-- شاشة البداية والتحميل (قطرة واضحة من فتحة الدلة بدون شريط) -->
 <div id="mirqab-splash" class="splash" aria-hidden="true">
@@ -1516,8 +1618,15 @@ function upsertLocalUser(userObj) {
     }
 
     const { error } = await sbReset.auth.resetPasswordForEmail(email, {
-      redirectTo: "https://mddbadr-art.github.io/Falcon-Corner-/"
-    });
+  redirectTo: "https://mddbadr-art.github.io/Falcon-Corner-/"
+});
+if (error) {
+  if (forgotMsg) forgotMsg.textContent = error.message;
+  return;
+}
+if (forgotMsg) forgotMsg.textContent = "تم إرسال رمز الاستعادة إلى بريدك الإلكتروني.";
+startForgotCooldown(60);
+
 
     if (forgotMsg) {
       forgotMsg.textContent = error ? error.message : "تم إرسال الرمز والرابط لإيميلك.";
