@@ -1220,14 +1220,76 @@
                 }).join('') : `<div class="text-center py-6 text-slate-400 text-sm">لا يوجد مستخدمون مسجلون بعد.</div>`;
             }
         }
+                function switchAuthMode(mode) {
+            authMode = mode;
+            const loginBtn = document.getElementById('mode-login-btn');
+            const signupBtn = document.getElementById('mode-signup-btn');
+            const nameGroup = document.getElementById('signup-name-group');
+            const title = document.getElementById('auth-modal-title');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const forgotWrap = document.getElementById('forgot-wrap');
+            const forgotBox = document.getElementById('forgot-box');
+            const isLogin = mode === 'login';
+
+            if (loginBtn && signupBtn) {
+                if (isLogin) {
+                    loginBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]';
+                    signupBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300';
+                } else {
+                    signupBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]';
+                    loginBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300';
+                }
+            }
+            nameGroup?.classList.toggle('hidden', isLogin);
+            if (title) title.textContent = currentLang === 'ar' ? (isLogin ? 'تسجيل الدخول' : 'إنشاء حساب جديد') : (isLogin ? 'Login' : 'Create Account');
+            if (submitBtn) submitBtn.textContent = currentLang === 'ar' ? (isLogin ? 'دخول' : 'إنشاء الحساب') : (isLogin ? 'Login' : 'Sign Up');
+            forgotWrap?.classList.toggle('hidden', !isLogin);
+            if (!isLogin) forgotBox?.classList.add('hidden');
+            document.getElementById('pw-rules')?.classList.toggle('hidden', isLogin);
+        }
+
+        function resetAuthViews(mode = 'login') {
+            const form = document.querySelector('#login-modal form');
+            const forgotWrap = document.getElementById('forgot-wrap');
+            const forgotBox = document.getElementById('forgot-box');
+            const otpStep = document.getElementById('otp-step');
+            const resetStep = document.getElementById('reset-step');
+            const otpInput = document.getElementById('otp-input');
+            const resetInput = document.getElementById('reset-new-password');
+            const forgotMsg = document.getElementById('forgot-msg');
+            const authStatus = document.getElementById('auth-status');
+
+            form?.classList.remove('hidden');
+            forgotBox?.classList.add('hidden');
+            otpStep?.classList.add('hidden');
+            resetStep?.classList.add('hidden');
+            if (otpInput) otpInput.value = '';
+            if (resetInput) resetInput.value = '';
+            if (forgotMsg) forgotMsg.textContent = '';
+            if (authStatus) authStatus.textContent = '';
+            forgotWrap?.classList.toggle('hidden', mode !== 'login');
+        }
+
         function openLoginModal(mode = 'login') {
-            if (typeof switchAuthMode === 'function') switchAuthMode(mode);
-            if (typeof resetAuthViews === 'function') resetAuthViews(mode);
+            switchAuthMode(mode);
+            resetAuthViews(mode);
             const m = document.getElementById('login-modal');
             if (!m) return;
             m.classList.remove('hidden');
             m.classList.add('flex');
         }
+
+        function closeLoginModal() {
+            const m = document.getElementById('login-modal');
+            if (m) {
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            }
+            const pw = document.getElementById('auth-password');
+            if (pw) pw.value = '';
+            resetAuthViews('login');
+        }
+
 
         async function handleAuthSubmit(e) {
             e.preventDefault();
