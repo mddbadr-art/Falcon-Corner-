@@ -526,15 +526,17 @@
     </div>
 
     <footer id="socials" class="relative z-20 falcon-panel border-t border-amber-500/20 mt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex flex-col items-start gap-1 text-start">
-                <span class="font-black text-white">ديوانية مرقاب <span class="text-amber-300">| Mirqab Lounge</span></span>
-                <span class="text-xs text-stone-400">جميع الحقوق محفوظة © 2026</span>
-                <span class="text-[11px] text-amber-300/80">Developed by Badr</span>
-            </div>
-            <div id="footer-links" class="flex flex-wrap items-center justify-center sm:justify-end gap-2 text-xs font-bold"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex flex-col items-start gap-1 text-start">
+            <span class="font-black text-white">ديوانية مرقاب <span class="text-amber-300">| Mirqab Lounge</span></span>
+            <span class="text-xs text-stone-400">جميع الحقوق محفوظة © <span id="yr"></span></span>
+            <span class="text-[11px] text-amber-300/80">Developed by Badr</span>
         </div>
-    </footer>
+        <div id="footer-links" class="flex flex-wrap items-center justify-center sm:justify-end gap-2 text-xs font-bold"></div>
+    </div>
+</footer>
+<script>document.addEventListener('DOMContentLoaded',()=>document.getElementById('yr').textContent=new Date().getFullYear());</script>
+
 
     <script>
         const SUPABASE_URL = 'https://sjwqdydypsnjknzmytik.supabase.co';
