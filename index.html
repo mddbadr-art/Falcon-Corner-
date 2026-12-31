@@ -596,9 +596,12 @@
             } catch (_) { return new Date().toLocaleString(currentLang === 'ar' ? 'ar-SA' : 'en-US'); }
         }
 
-        function normalizePhone(val) { return String(val || '').replace(/\D/g, ''); }
+        function normalizeDigits(val) {
+            return String(val || '').replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776));
+        }
+        function normalizePhone(val) { return normalizeDigits(val).replace(/\D/g, ''); }
         function toWhatsAppDigits(rawPhone) {
-            let d = String(rawPhone || '').replace(/\D/g, '');
+            let d = normalizePhone(rawPhone);
             if (!d) return '';
             if (d.startsWith('05') && d.length === 10) return '966' + d.slice(1);
             if (d.startsWith('5') && d.length === 9) return '966' + d;
@@ -741,10 +744,11 @@
         let currentUser = JSON.parse(localStorage.getItem('falcon_user') || 'null');
         let users = JSON.parse(localStorage.getItem('falcon_users') || '[]');
         let visitorsCount = parseInt(localStorage.getItem('falcon_visitors') || '0', 10);
-        let securityLogs = JSON.parse(localStorage.getItem('falcon_security_logs') || '[]');
         let staffDeleteCounts = JSON.parse(localStorage.getItem('falcon_staff_delete_counts') || '{}');
         let authMode = 'login';
         let activeDashTab = 'registrations';
+        let bookingSearchQuery = '';
+        let bookingStatusFilter = 'all';
         let isSyncingCloud = false;
         let isLoadingCloud = false;
         let bookingTimerInterval = null;
@@ -1387,6 +1391,7 @@
             const userEmailLower = String(currentUser.email || '').toLowerCase();
             const activeBooking = bookingsLog.find(b =>
                 ((currentUser.id && b.userId === currentUser.id) || (userEmailLower && String(b.email || '').toLowerCase() === userEmailLower)) &&
+                b.status !== 'cancelled' &&
                 (b.status !== 'confirmed' || b.timerRunning)
             );
             if (activeBooking) {
@@ -1394,7 +1399,8 @@
                 return;
             }
             const lastBooking = bookingsLog.find(b =>
-                (currentUser.id && b.userId === currentUser.id) || (userEmailLower && String(b.email || '').toLowerCase() === userEmailLower)
+                ((currentUser.id && b.userId === currentUser.id) || (userEmailLower && String(b.email || '').toLowerCase() === userEmailLower)) &&
+                b.status !== 'cancelled'
             );
             if (lastBooking && !lastBooking.timerRunning && lastBooking.status === 'confirmed') {
                 const baseMs = Number(lastBooking.timerStartedAt || 0) + Number(lastBooking.timerDurationSec || 0) * 1000;
@@ -1441,6 +1447,27 @@
             });
             await syncStateToCloud(); renderLoungeStatus(); renderDashboardTab('bookings');
             const msg = buildBookingConfirmedMessage(bk); await copyReadyMessage(msg); openDirectWhatsApp(bk.phone, msg);
+        }
+        async function cancelBookingEntry(bookingId) {
+            if (!isStaff()) return;
+            const bk = bookingsLog.find(b => b.id === bookingId);
+            if (!bk) return;
+            if (bk.slotDeducted) {
+                const matchedZone = matchZoneForBooking(bk.zone);
+                if (matchedZone) {
+                    loungeZones = loungeZones.map(z => z.id === matchedZone.id
+                        ? { ...z, availableCount: Math.min(Number(z.totalCount || 1), Number(z.availableCount || 0) + 1) }
+                        : z);
+                }
+            }
+            bookingsLog = bookingsLog.map(b => b.id === bookingId
+                ? { ...b, status: 'cancelled', slotDeducted: false, timerRunning: false, timerStartedAt: 0, cancelledAt: formatSaudiTime() }
+                : b);
+            await syncStateToCloud();
+            renderLoungeStatus();
+            updateDashboardStats();
+            renderDashboardTab('bookings');
+            showToast(currentLang === 'ar' ? 'تم إلغاء الطلب بنجاح.' : 'Booking cancelled.', 'warn');
         }
         async function deleteBookingEntry(bookingId) { if (!isStaff()) return; bookingsLog = bookingsLog.filter(b => b.id !== bookingId); await syncStateToCloud(); updateDashboardStats(); renderDashboardTab('bookings'); }
         async function deleteTournament(id) {
@@ -1499,6 +1526,7 @@
         function getBookingStatusBadge(status) {
             if (status === 'confirmed') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">${currentLang === 'ar' ? 'محجوز ومؤكد' : 'Booked'}</span>`;
             if (status === 'awaiting_deposit') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/35">${currentLang === 'ar' ? 'معلق — بانتظار التحويل' : 'Pending — Awaiting Deposit'}</span>`;
+            if (status === 'cancelled') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-500/20 text-rose-300 border border-rose-400/35">${currentLang === 'ar' ? 'ملغي' : 'Cancelled'}</span>`;
             return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-sky-500/20 text-sky-300 border border-sky-400/35">${currentLang === 'ar' ? 'معلق' : 'Pending'}</span>`;
         }
         function renderDashboardTab(tab) {
@@ -1510,11 +1538,45 @@
                     return `<div class="bg-white/5 border border-amber-500/20 rounded-2xl p-4 text-xs space-y-2 text-start"><div class="flex flex-wrap items-center justify-between gap-2 font-bold"><span class="text-amber-300 font-black">${escapeHtml(r.tournamentTitle)}</span><span class="text-slate-400">${escapeHtml(r.submittedAt)}</span></div><div class="text-white font-bold">${escapeHtml(r.name)} — <span class="text-amber-200">${escapeHtml(r.phone)}</span></div>${r.tournamentType === 'baloot' ? `<div class="text-emerald-300 font-bold bg-black/40 border border-emerald-500/20 rounded-xl px-3 py-2">${escapeHtml(r.partnerName)} — ${escapeHtml(r.partnerPhone)}</div>` : ''}<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px] text-slate-300"><span>${escapeHtml(r.email)}</span><div class="flex flex-wrap items-center gap-2">${r.confirmedBy ? `<span class="text-emerald-300 font-bold">${escapeHtml(r.confirmedBy)}</span><button type="button" onclick="openDirectWhatsApp('${escapeHtml(r.phone)}', decodeURIComponent('${encodedMsg}'))" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">واتساب</button>` : `<button type="button" onclick="confirmRegistrationContact('${r.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">تأكيد وإرسال الموعد</button>`}<button type="button" onclick="deleteRegistrationEntry('${r.id}')" class="text-red-400 font-bold">حذف</button></div></div></div>`;
                 }).join('') : `<div class="text-center py-8 text-slate-400 text-sm">لا توجد تقديمات في السجل حتى الآن.</div>`;
             } else if (tab === 'bookings') {
-                content.innerHTML = bookingsLog.length ? bookingsLog.map(b => {
+                const q = String(bookingSearchQuery || '').trim().toLowerCase();
+                const qDigits = normalizePhone(q);
+                const filteredBookings = bookingsLog.filter(b => {
+                    if (bookingStatusFilter !== 'all' && b.status !== bookingStatusFilter) return false;
+                    if (!q) return true;
+                    const nameMatch = String(b.name || '').toLowerCase().includes(q);
+                    const emailMatch = String(b.email || '').toLowerCase().includes(q);
+                    const phoneMatch = qDigits ? normalizePhone(b.phone).includes(qDigits) : String(b.phone || '').includes(q);
+                    return nameMatch || emailMatch || phoneMatch;
+                });
+
+                const controlsHtml = `
+                    <div class="bg-white/5 border border-amber-500/20 rounded-2xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 text-start">
+                        <div class="relative flex-1">
+                            <input id="booking-search-input" type="text" value="${escapeHtml(bookingSearchQuery)}" oninput="bookingSearchQuery = this.value; renderDashboardTab('bookings');" placeholder="${currentLang === 'ar' ? 'ابحث بالاسم أو رقم الجوال...' : 'Search by name or phone...'}" class="fc-input">
+                        </div>
+                        <select onchange="bookingStatusFilter = this.value; renderDashboardTab('bookings');" class="fc-select sm:w-44">
+                            <option value="all" ${bookingStatusFilter === 'all' ? 'selected' : ''}>${currentLang === 'ar' ? 'كل الحالات' : 'All Statuses'}</option>
+                            <option value="pending" ${bookingStatusFilter === 'pending' ? 'selected' : ''}>${currentLang === 'ar' ? 'معلق' : 'Pending'}</option>
+                            <option value="awaiting_deposit" ${bookingStatusFilter === 'awaiting_deposit' ? 'selected' : ''}>${currentLang === 'ar' ? 'بانتظار العربون' : 'Awaiting Deposit'}</option>
+                            <option value="confirmed" ${bookingStatusFilter === 'confirmed' ? 'selected' : ''}>${currentLang === 'ar' ? 'مؤكد' : 'Confirmed'}</option>
+                            <option value="cancelled" ${bookingStatusFilter === 'cancelled' ? 'selected' : ''}>${currentLang === 'ar' ? 'ملغي' : 'Cancelled'}</option>
+                        </select>
+                        ${(bookingSearchQuery || bookingStatusFilter !== 'all') ? `<button type="button" onclick="bookingSearchQuery = ''; bookingStatusFilter = 'all'; renderDashboardTab('bookings');" class="fc-btn-dark shrink-0">${currentLang === 'ar' ? 'مسح' : 'Clear'}</button>` : ''}
+                    </div>
+                `;
+
+                const listHtml = filteredBookings.length ? filteredBookings.map(b => {
                     const remSec = getRemainingBookingSeconds(b); const isExpired = b.timerRunning && remSec <= 0;
                     const amount = getBookingRevenue(b);
-                    return `<div class="bg-white/5 border ${isExpired ? 'border-rose-500/50' : 'border-white/10'} rounded-2xl p-4 text-xs space-y-2.5 text-start"><div class="flex flex-wrap items-center justify-between gap-2 font-bold"><div class="flex items-center gap-2"><span class="text-amber-300 font-black">${escapeHtml(b.zone)} (${b.hours} س — ${amount} ريال)</span>${getBookingStatusBadge(b.status)}</div><span class="text-slate-400">${escapeHtml(b.createdAt)}</span></div><div class="text-white font-bold">${escapeHtml(b.name)} — <span class="text-amber-200">${escapeHtml(b.phone)}</span></div><div>${b.timerRunning ? `<span id="bk-countdown-${b.id}" class="font-mono text-sm font-black px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300">${formatCountdownHMS(remSec)}</span> <button type="button" onclick="stopBookingCustomerTimer('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 text-[11px] font-bold">إيقاف</button>` : `<button type="button" onclick="startBookingCustomerTimer('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-black text-xs">بدأ الوقت</button>`}</div><div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10"><div class="flex flex-wrap items-center gap-2">${b.status !== 'confirmed' ? `<button type="button" onclick="sendDepositRequestForBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-extrabold">طلب العربون</button><button type="button" onclick="markBookingPaidAndBooked('${b.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold">تأكيد الحجز</button>` : `<span class="text-emerald-300 font-bold">مؤكد</span>`}</div><button type="button" onclick="deleteBookingEntry('${b.id}')" class="text-red-400 font-bold">حذف</button></div></div>`;
-                }).join('') : `<div class="text-center py-8 text-slate-400 text-sm">لا توجد حجوزات مسجلة بعد.</div>`;
+                    return `<div class="bg-white/5 border ${isExpired ? 'border-rose-500/50' : 'border-white/10'} rounded-2xl p-4 text-xs space-y-2.5 text-start"><div class="flex flex-wrap items-center justify-between gap-2 font-bold"><div class="flex items-center gap-2"><span class="text-amber-300 font-black">${escapeHtml(b.zone)} (${b.hours} س — ${amount} ريال)</span>${getBookingStatusBadge(b.status)}</div><span class="text-slate-400">${escapeHtml(b.createdAt)}</span></div><div class="text-white font-bold">${escapeHtml(b.name)} — <span class="text-amber-200">${escapeHtml(b.phone)}</span></div><div>${b.timerRunning ? `<span id="bk-countdown-${b.id}" class="font-mono text-sm font-black px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300">${formatCountdownHMS(remSec)}</span> <button type="button" onclick="stopBookingCustomerTimer('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 text-[11px] font-bold">إيقاف</button>` : (b.status !== 'cancelled' ? `<button type="button" onclick="startBookingCustomerTimer('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-black text-xs">بدأ الوقت</button>` : '')}</div><div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10"><div class="flex flex-wrap items-center gap-2">${b.status === 'cancelled' ? `<span class="text-rose-300 font-bold">ملغي</span>` : (b.status !== 'confirmed' ? `<button type="button" onclick="sendDepositRequestForBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-extrabold">طلب العربون</button><button type="button" onclick="markBookingPaidAndBooked('${b.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold">تأكيد الحجز</button>` : `<span class="text-emerald-300 font-bold">مؤكد</span>`)}${b.status !== 'cancelled' ? `<button type="button" onclick="cancelBookingEntry('${b.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 font-extrabold">إلغاء الطلب</button>` : ''}</div><button type="button" onclick="deleteBookingEntry('${b.id}')" class="text-red-400 font-bold">حذف</button></div></div>`;
+                }).join('') : `<div class="text-center py-8 text-slate-400 text-sm">${bookingsLog.length ? (currentLang === 'ar' ? 'لا توجد حجوزات مطابقة للبحث.' : 'No matching bookings.') : (currentLang === 'ar' ? 'لا توجد حجوزات مسجلة بعد.' : 'No bookings yet.')}</div>`;
+
+                content.innerHTML = controlsHtml + listHtml;
+                const searchInp = document.getElementById('booking-search-input');
+                if (searchInp && document.activeElement !== searchInp && bookingSearchQuery) {
+                    searchInp.focus();
+                    searchInp.setSelectionRange(searchInp.value.length, searchInp.value.length);
+                }
             } else if (tab === 'menu_prices') {
                 if (!isOwnerOrManager()) { content.innerHTML = `<div class="text-center py-8 text-rose-300 text-sm font-bold">هذا القسم متاح للمالك والمدير فقط.</div>`; return; }
                 const zones = Object.keys(DEFAULT_RATES);
