@@ -117,7 +117,7 @@
         .fc-modal-overlay.active { display: flex; }
         .fc-modal-box {
             background: #17120d; border: 1px solid rgba(217, 167, 96, 0.38); border-radius: 22px;
-            max-width: 540px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 20px; color: #f8f5ef;
+            max-width: 680px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px; color: #f8f5ef;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
         }
         .fc-modal-header {
@@ -151,48 +151,23 @@
         }
         #fc-timer-alert-btn.is-active { display: inline-flex !important; }
         #fc-countdown-banner, #fc-countdown-banner.is-open {
-            position: relative !important;
-            top: auto !important;
-            left: auto !important;
-            right: auto !important;
-            bottom: auto !important;
-            transform: none !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            margin: 0 !important;
-            z-index: 45 !important;
-            flex-direction: row !important;
-            flex-wrap: wrap !important;
-            align-items: center !important;
-            justify-content: center !important;
-            gap: 8px 14px !important;
-            padding: 8px 12px !important;
-            border-radius: 0 !important;
+            position: relative !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important;
+            transform: none !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; z-index: 45 !important;
+            flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; justify-content: center !important;
+            gap: 8px 14px !important; padding: 8px 12px !important; border-radius: 0 !important;
             background: linear-gradient(90deg, rgba(34, 24, 14, 0.98), rgba(62, 41, 18, 0.98), rgba(34, 24, 14, 0.98)) !important;
-            border-bottom: 1px solid rgba(217, 167, 96, 0.55) !important;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
-            color: #f6e3c2 !important;
-            text-align: center !important;
+            border-bottom: 1px solid rgba(217, 167, 96, 0.55) !important; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+            color: #f6e3c2 !important; text-align: center !important;
         }
         #fc-countdown-banner { display: none !important; }
-        #fc-countdown-banner.is-open,
-        #fc-countdown-banner.is-active { display: flex !important; }
+        #fc-countdown-banner.is-open, #fc-countdown-banner.is-active { display: flex !important; }
         #fc-countdown-banner .fc-timer-grid { transform: none !important; margin: 0 !important; gap: 5px !important; }
         #fc-countdown-banner .fc-timer-cell { min-width: 44px !important; padding: 3px 6px !important; }
         #fc-countdown-banner .fc-timer-num { font-size: 12px !important; }
         #fc-timer-close-btn {
-            background: rgba(239, 68, 68, 0.22) !important;
-            border: 1px solid rgba(239, 68, 68, 0.65) !important;
-            color: #fca5a5 !important;
-            border-radius: 8px !important;
-            width: 26px !important;
-            height: 26px !important;
-            font-size: 13px !important;
-            font-weight: 800 !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            flex-shrink: 0 !important;
+            background: rgba(239, 68, 68, 0.22) !important; border: 1px solid rgba(239, 68, 68, 0.65) !important; color: #fca5a5 !important;
+            border-radius: 8px !important; width: 26px !important; height: 26px !important; font-size: 13px !important; font-weight: 800 !important;
+            display: inline-flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important;
         }
         @media (max-width: 639px) {
             #fc-countdown-banner { font-size: 11px !important; padding: 7px 8px !important; gap: 6px !important; }
@@ -212,6 +187,14 @@
             .fc-grid-2 { grid-template-columns: 1fr !important; }
         }
         @media (min-width: 640px) { .fc-modal-box { max-height: 88vh; } }
+        @media print {
+            body * { visibility: hidden !important; }
+            #inventory-print-area, #inventory-print-area * { visibility: visible !important; }
+            #inventory-print-area {
+                position: fixed !important; inset: 0 !important; width: 100% !important;
+                background: #fff !important; color: #111 !important; padding: 24px !important;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-400 selection:text-black">
@@ -247,6 +230,10 @@
                     <i class="fa-solid fa-calendar-check"></i>
                     <span id="header-book-btn">احجز جلسة</span>
                 </button>
+                <button type="button" onclick="openMenuModal()" class="inline-flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition">
+                    <i class="fa-solid fa-file-lines text-amber-300"></i>
+                    <span id="header-menu-btn">المنيو</span>
+                </button>
                 <button type="button" onclick="openRulesModal()" class="inline-flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition">
                     <i class="fa-solid fa-scroll text-amber-300"></i>
                     <span>القوانين</span>
@@ -275,7 +262,7 @@
                         لوحة إدارة ديوانية مرقاب (<span id="logged-admin-name">أبو ساره</span>) — الرتبة: <span id="logged-admin-role" class="text-amber-300">مالك</span>
                     </h3>
                     <p id="admin-bar-desc" class="text-xs text-stone-300">
-                        متابعة تسجيلات البطولات (Log)، الحجوزات والتايمر، حالة الصالة، الفائزين، العروض، وروابط التواصل.
+                        متابعة تسجيلات البطولات (Log)، الحجوزات والتايمر، حالة الصالة، الفائزين، المنيو والأسعار، والجرد.
                     </p>
                 </div>
             </div>
@@ -300,6 +287,9 @@
                         مقهى متكامل لألعاب الكمبيوتر (PC)، جلسات البلايستيشن، الغرف الخاصة، وطاولات البلوت — وبطولات أسبوعية بمنافسات قوية.
                     </p>
                     <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-xs font-extrabold">
+                        <button type="button" onclick="openMenuModal()" class="px-4 py-2 rounded-xl bg-[#d9a760] hover:bg-[#e6be82] text-[#140e09] transition shadow-md">
+                            <i class="fa-solid fa-file-lines me-1.5"></i>المنيو
+                        </button>
                         <button type="button" onclick="openBookingModal('ألعاب PC')" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 transition"><i class="fa-solid fa-desktop me-1.5"></i>PC Gaming</button>
                         <button type="button" onclick="openBookingModal('بلايستيشن')" class="px-3.5 py-2 rounded-xl bg-stone-500/15 hover:bg-stone-500/25 border border-stone-400/35 text-stone-200 transition"><i class="fa-brands fa-playstation me-1.5"></i>PlayStation</button>
                         <button type="button" onclick="openBookingModal('غرفة خاصة')" class="px-3.5 py-2 rounded-xl bg-[#d9a760]/15 hover:bg-[#d9a760]/25 border border-[#d9a760]/35 text-[#f0d09d] transition"><i class="fa-solid fa-door-closed me-1.5"></i>غرف خاصة</button>
@@ -354,6 +344,22 @@
             <div id="champions-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-start"></div>
         </section>
     </main>
+
+    <!-- مودال المنيو (صورة فقط بدون أسعار) -->
+    <div id="fcMenuModal" class="fc-modal-overlay" onclick="if(event.target.id==='fcMenuModal') closeMenuModal()">
+        <div class="fc-modal-box">
+            <div class="fc-modal-header">
+                <h3 class="fc-modal-title">منيو ديوانية مرقاب | Mirqab Lounge</h3>
+                <button type="button" class="fc-close-btn" onclick="closeMenuModal()">✕</button>
+            </div>
+            <div id="fc-menu-img-wrap" class="flex flex-col items-center justify-center">
+                <img id="fc-menu-image" src="" alt="منيو ديوانية مرقاب" class="hidden w-full rounded-2xl border border-amber-500/30 object-contain">
+                <div id="fc-menu-empty" class="text-center py-10 text-sm text-stone-300">
+                    لم يتم رفع صورة المنيو بعد. يمكن للمالك إضافتها من لوحة التحكم (المنيو والأسعار).
+                </div>
+            </div>
+        </div>
+    </div>
 
     <div id="fcRulesModal" class="fc-modal-overlay" onclick="if(event.target.id==='fcRulesModal') closeRulesModal()">
         <div class="fc-modal-box">
@@ -414,14 +420,26 @@
                 <button type="button" onclick="closeBookingModal()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="submitLoungeBooking(event)" class="space-y-4 text-start">
-                <div><label class="block text-xs font-bold text-slate-300 mb-1.5">نوع الجلسة *</label><select id="book-zone" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"><option value="غرفة خاصة">غرفة خاصة</option><option value="طاولة بلوت">طاولة بلوت</option><option value="ألعاب PC">ألعاب PC</option><option value="بلايستيشن">بلايستيشن</option></select></div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">نوع الجلسة *</label>
+                    <select id="book-zone" onchange="updateBookingEstimateUI()" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                        <option value="غرفة خاصة">غرفة خاصة</option>
+                        <option value="طاولة بلوت">طاولة بلوت</option>
+                        <option value="ألعاب PC">ألعاب PC</option>
+                        <option value="بلايستيشن">بلايستيشن</option>
+                    </select>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div><label class="block text-xs font-bold text-slate-300 mb-1.5">الاسم *</label><input type="text" id="book-name" required placeholder="اسمك" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"></div>
                     <div><label class="block text-xs font-bold text-slate-300 mb-1.5">رقم الجوال *</label><input type="tel" id="book-phone" required placeholder="05xxxxxxxx" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div><label class="block text-xs font-bold text-slate-300 mb-1.5">الوقت المفضل *</label><input type="text" id="book-time" required placeholder="مثال: 9:30 مساءً" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"></div>
-                    <div><label class="block text-xs font-bold text-slate-300 mb-1.5">عدد الساعات *</label><input type="number" id="book-hours" required min="1" max="12" value="2" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"></div>
+                    <div><label class="block text-xs font-bold text-slate-300 mb-1.5">عدد الساعات *</label><input type="number" id="book-hours" oninput="updateBookingEstimateUI()" required min="1" max="12" value="2" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"></div>
+                </div>
+                <div class="rounded-2xl bg-amber-500/10 border border-amber-400/35 px-4 py-3 flex items-center justify-between text-xs">
+                    <span class="text-amber-200 font-bold">الإجمالي التقديري للجلسة:</span>
+                    <span id="book-total-preview" class="text-base font-black text-amber-300">0 ريال</span>
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-white/10">
                     <button type="button" onclick="closeBookingModal()" class="px-4 py-2 rounded-xl bg-white/5 text-sm font-bold text-slate-300">إلغاء</button>
@@ -438,7 +456,7 @@
                     <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg"><i class="fa-solid fa-gauge-high"></i></div>
                     <div class="text-start">
                         <h2 id="dash-modal-title" class="text-lg sm:text-xl font-black text-white">لوحة تحكم ديوانية مرقاب | Mirqab Lounge</h2>
-                        <p id="dash-modal-subtitle" class="text-[11px] text-slate-400">سجل التقديمات (Log)، الحجوزات والتايمر، الصالة، البطولات، الفائزين، وروابط التواصل</p>
+                        <p id="dash-modal-subtitle" class="text-[11px] text-slate-400">سجل التقديمات (Log)، الحجوزات والتايمر، الصالة، البطولات، المنيو والأسعار، والجرد</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -489,35 +507,21 @@
             </form>
 
             <div id="forgot-wrap" class="mt-4 pt-3 border-t border-white/10">
-                <button type="button" onclick="openForgotView()" class="text-xs text-amber-400 hover:underline">
-                    نسيت كلمة المرور؟
-                </button>
+                <button type="button" onclick="openForgotView()" class="text-xs text-amber-400 hover:underline">نسيت كلمة المرور؟</button>
             </div>
 
             <div id="forgot-box" class="hidden mt-3 space-y-2">
                 <input id="forgot-input" type="email" placeholder="example@gmail.com" class="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-sm text-white" />
-                <button id="forgot-send" type="button" class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-black text-xs font-extrabold">
-                    إرسال رمز الاستعادة
-                </button>
-
+                <button id="forgot-send" type="button" class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-black text-xs font-extrabold">إرسال رمز الاستعادة</button>
                 <div id="otp-step" class="hidden space-y-2 pt-2">
                     <input id="otp-input" type="text" inputmode="numeric" placeholder="رمز التحقق (6 أرقام)" class="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-sm text-white" />
-                    <button id="otp-verify" type="button" class="w-full py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold">
-                        تأكيد الرمز
-                    </button>
+                    <button id="otp-verify" type="button" class="w-full py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold">تأكيد الرمز</button>
                 </div>
-
                 <div id="reset-step" class="hidden space-y-2 pt-2">
                     <input id="reset-new-password" type="password" minlength="6" placeholder="كلمة المرور الجديدة" class="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-sm text-white" />
-                    <button id="reset-save-btn" type="button" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
-                        حفظ كلمة المرور
-                    </button>
+                    <button id="reset-save-btn" type="button" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">حفظ كلمة المرور</button>
                 </div>
-
-                <button type="button" onclick="resetAuthViews('login')" class="text-xs text-slate-400 hover:underline">
-                    رجوع لتسجيل الدخول
-                </button>
-
+                <button type="button" onclick="resetAuthViews('login')" class="text-xs text-slate-400 hover:underline">رجوع لتسجيل الدخول</button>
                 <div id="forgot-msg" class="text-xs text-sky-300"></div>
             </div>
 
@@ -543,6 +547,13 @@
         const OWNER_EMAIL = 'mddbadr@gmail.com';
         const STATE_TABLE = 'falcon_portal_state';
         const STATE_ROW_ID = 'main_portal';
+
+        const DEFAULT_RATES = {
+            'غرفة خاصة': 100,
+            'طاولة بلوت': 60,
+            'ألعاب PC': 50,
+            'بلايستيشن': 40
+        };
 
         const DEFAULT_RULES = [
             { title: '1. الاحترام والروح الرياضية', text: 'نرجو الالتزام بالذوق العام وحسن التعامل مع الجميع، وتجنب أي ألفاظ أو تصرفات تسيء للآخرين.' },
@@ -625,7 +636,8 @@
         function buildBookingDepositMessage(bk) {
             const shopContact = storeLinks.shopPhone || storeLinks.phone || storeLinks.whatsapp || '';
             const depositText = storeLinks.depositNote || 'يرجى تحويل العربون لتثبيت حجزك وإرسال الإيصال.';
-            return `حياك الله يا ${bk.name} في ديوانية مرقاب | Mirqab Lounge\nتم تأكيد حجزك المبدئي لـ (${bk.zone}) لمدة ${bk.hours} ساعة في وقت (${bk.time}).\n${depositText}${shopContact ? `\nرقم المحل للتحويل والتواصل: ${shopContact}` : ''}`;
+            const amountLine = bk.estimatedTotal ? `\nالإجمالي التقديري: ${bk.estimatedTotal} ريال` : '';
+            return `حياك الله يا ${bk.name} في ديوانية مرقاب | Mirqab Lounge\nتم تأكيد حجزك المبدئي لـ (${bk.zone}) لمدة ${bk.hours} ساعة في وقت (${bk.time}).${amountLine}\n${depositText}${shopContact ? `\nرقم المحل للتحويل والتواصل: ${shopContact}` : ''}`;
         }
         function buildBookingConfirmedMessage(bk) {
             return `تم تأكيد تحويل العربون وحجزك نهائياً في ديوانية مرقاب | Mirqab Lounge\nالقسم: ${bk.zone}\nالوقت: ${bk.time} (${bk.hours} ساعة)\nننتظرك بالسلامة!`;
@@ -698,8 +710,39 @@
         let feedbacksLog = JSON.parse(localStorage.getItem('fc_feedbacks_log_v1') || '[]');
         if (!Array.isArray(feedbacksLog)) feedbacksLog = [];
 
+        // إعدادات المنيو والأسعار
+        let menuConfig = JSON.parse(localStorage.getItem('mirqab_menu_cfg_v1') || 'null');
+        if (!menuConfig || typeof menuConfig !== 'object') {
+            menuConfig = { imageUrl: '', rates: { ...DEFAULT_RATES } };
+        }
+        menuConfig.rates = { ...DEFAULT_RATES, ...(menuConfig.rates || {}) };
+
+        // إعدادات الجرد والشيفت
+        let inventoryState = JSON.parse(localStorage.getItem('mirqab_inventory_v1') || 'null');
+        if (!inventoryState || typeof inventoryState !== 'object') {
+            inventoryState = {
+                currentShift: { id: 'SHIFT-' + Date.now(), openedAt: formatSaudiTime(), manualItems: [], bookingOverrides: {} },
+                history: []
+            };
+        }
+        inventoryState.currentShift = inventoryState.currentShift || { id: 'SHIFT-' + Date.now(), openedAt: formatSaudiTime(), manualItems: [], bookingOverrides: {} };
+        inventoryState.currentShift.manualItems = Array.isArray(inventoryState.currentShift.manualItems) ? inventoryState.currentShift.manualItems : [];
+        inventoryState.currentShift.bookingOverrides = inventoryState.currentShift.bookingOverrides || {};
+        inventoryState.history = Array.isArray(inventoryState.history) ? inventoryState.history : [];
+
         function normalizeBookingItem(b) {
-            return { ...b, status: b.status || 'pending', slotDeducted: Boolean(b.slotDeducted), timerRunning: Boolean(b.timerRunning), timerStartedAt: Number(b.timerStartedAt || 0), timerDurationSec: Number(b.timerDurationSec || (Number(b.hours || 1) * 3600)), timerExpiredNotified: Boolean(b.timerExpiredNotified) };
+            const rate = Number(menuConfig.rates?.[b.zone] ?? DEFAULT_RATES[b.zone] ?? 0);
+            const hours = Math.max(1, Number(b.hours || 1));
+            return {
+                ...b,
+                status: b.status || 'pending',
+                slotDeducted: Boolean(b.slotDeducted),
+                timerRunning: Boolean(b.timerRunning),
+                timerStartedAt: Number(b.timerStartedAt || 0),
+                timerDurationSec: Number(b.timerDurationSec || (hours * 3600)),
+                timerExpiredNotified: Boolean(b.timerExpiredNotified),
+                estimatedTotal: typeof b.estimatedTotal === 'number' ? b.estimatedTotal : (rate * hours)
+            };
         }
 
         let registrationsLog = JSON.parse(localStorage.getItem('falcon_registrations_log') || '[]');
@@ -715,6 +758,195 @@
         let isLoadingCloud = false;
         let bookingTimerInterval = null;
         let forgotCooldownInterval = null;
+
+        // دوال المنيو والأسعار والحجز
+        function syncBookingRatesSelect() {
+            const sel = document.getElementById('book-zone');
+            if (!sel) return;
+            const prev = sel.value;
+            const zones = Object.keys(DEFAULT_RATES);
+            sel.innerHTML = zones.map(z => {
+                const r = Number(menuConfig.rates?.[z] ?? DEFAULT_RATES[z] ?? 0);
+                return `<option value="${escapeHtml(z)}">${escapeHtml(z)} — ${r} ريال / ساعة</option>`;
+            }).join('');
+            if (prev && zones.includes(prev)) sel.value = prev;
+            updateBookingEstimateUI();
+        }
+
+        function updateBookingEstimateUI() {
+            const sel = document.getElementById('book-zone');
+            const hrsInp = document.getElementById('book-hours');
+            const preview = document.getElementById('book-total-preview');
+            if (!sel || !hrsInp || !preview) return;
+            const rate = Number(menuConfig.rates?.[sel.value] ?? DEFAULT_RATES[sel.value] ?? 0);
+            const hours = Math.max(1, Number(hrsInp.value || 1));
+            preview.textContent = `${rate * hours} ريال`;
+        }
+
+        function openMenuModal() {
+            const img = document.getElementById('fc-menu-image');
+            const empty = document.getElementById('fc-menu-empty');
+            if (img && empty) {
+                if (menuConfig.imageUrl) {
+                    img.src = menuConfig.imageUrl;
+                    img.classList.remove('hidden');
+                    empty.classList.add('hidden');
+                } else {
+                    img.classList.add('hidden');
+                    empty.classList.remove('hidden');
+                }
+            }
+            const el = document.getElementById('fcMenuModal');
+            if (el) el.classList.add('active');
+        }
+
+        function closeMenuModal() {
+            const el = document.getElementById('fcMenuModal');
+            if (el) el.classList.remove('active');
+        }
+
+        function handleMenuFileUpload(input) {
+            const file = input?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const urlInp = document.getElementById('menu-img-url');
+                if (urlInp) urlInp.value = String(reader.result || '');
+                showToast('تم تحميل صورة المنيو — اضغط «حفظ المنيو والأسعار» للتثبيت.', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function saveMenuAndRatesFromPanel(e) {
+            e.preventDefault();
+            if (!isOwner()) return;
+            const imageUrl = (document.getElementById('menu-img-url')?.value || '').trim();
+            const rates = {};
+            Object.keys(DEFAULT_RATES).forEach(zone => {
+                const val = Number(document.getElementById(`rate-input-${zone}`)?.value);
+                rates[zone] = Number.isFinite(val) && val >= 0 ? val : DEFAULT_RATES[zone];
+            });
+            menuConfig = { imageUrl, rates };
+            syncBookingRatesSelect();
+            await syncStateToCloud();
+            showToast('تم حفظ صورة المنيو والأسعار بنجاح', 'success');
+        }
+
+        // دوال الجرد (للمالك فقط)
+        function getBookingRevenue(bk) {
+            const ov = inventoryState.currentShift.bookingOverrides?.[bk.id];
+            if (typeof ov === 'number' && Number.isFinite(ov)) return ov;
+            if (typeof bk.estimatedTotal === 'number') return bk.estimatedTotal;
+            const rate = Number(menuConfig.rates?.[bk.zone] ?? DEFAULT_RATES[bk.zone] ?? 0);
+            return rate * Math.max(1, Number(bk.hours || 1));
+        }
+
+        function getInventoryTotals() {
+            const confirmedBookings = bookingsLog.filter(b => b.status === 'confirmed');
+            const bookingsTotal = confirmedBookings.reduce((sum, b) => sum + getBookingRevenue(b), 0);
+            const manualItems = inventoryState.currentShift.manualItems || [];
+            const manualTotal = manualItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+            return { confirmedBookings, bookingsTotal, manualItems, manualTotal, grandTotal: bookingsTotal + manualTotal };
+        }
+
+        async function addManualInventoryItem(e) {
+            e.preventDefault();
+            if (!isOwner()) return;
+            const label = (document.getElementById('inv-item-label')?.value || '').trim();
+            const amount = Number(document.getElementById('inv-item-amount')?.value || 0);
+            if (!label || !Number.isFinite(amount) || amount <= 0) return;
+            inventoryState.currentShift.manualItems.unshift({ id: 'MI-' + Date.now(), label, amount, createdAt: formatSaudiTime() });
+            e.target.reset();
+            await syncStateToCloud();
+            renderDashboardTab('inventory');
+            showToast('تم إضافة البند اليدوي للجرد', 'success');
+        }
+
+        async function updateBookingOverrideAmount(bookingId) {
+            if (!isOwner()) return;
+            const inp = document.getElementById(`inv-ov-${bookingId}`);
+            if (!inp) return;
+            const val = Number(inp.value);
+            if (!Number.isFinite(val) || val < 0) return;
+            inventoryState.currentShift.bookingOverrides[bookingId] = val;
+            await syncStateToCloud();
+            renderDashboardTab('inventory');
+            showToast('تم تحديث مبلغ الحجز في الجرد', 'success');
+        }
+
+        async function deleteManualInventoryItem(itemId) {
+            if (!isOwner()) return;
+            inventoryState.currentShift.manualItems = (inventoryState.currentShift.manualItems || []).filter(i => i.id !== itemId);
+            await syncStateToCloud();
+            renderDashboardTab('inventory');
+        }
+
+        async function closeCurrentInventoryShift() {
+            if (!isOwner()) return;
+            if (!confirm('هل أنت متأكد من إغلاق الجرد الحالي وحفظه في السجل؟')) return;
+            const totals = getInventoryTotals();
+            inventoryState.history.unshift({
+                id: inventoryState.currentShift.id,
+                openedAt: inventoryState.currentShift.openedAt,
+                closedAt: formatSaudiTime(),
+                closedBy: currentUser?.name || 'مالك',
+                bookingsCount: totals.confirmedBookings.length,
+                bookingsTotal: totals.bookingsTotal,
+                manualTotal: totals.manualTotal,
+                grandTotal: totals.grandTotal
+            });
+            inventoryState.currentShift = { id: 'SHIFT-' + Date.now(), openedAt: formatSaudiTime(), manualItems: [], bookingOverrides: {} };
+            await syncStateToCloud();
+            renderDashboardTab('inventory');
+            showToast('تم إغلاق الجرد وحفظ التقرير في السجل', 'success');
+        }
+
+        function exportInventoryPng() {
+            const totals = getInventoryTotals();
+            const canvas = document.createElement('canvas');
+            canvas.width = 900;
+            canvas.height = 560;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#140f0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#d9a760';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+            ctx.direction = 'rtl';
+            ctx.fillStyle = '#e6be82';
+            ctx.font = 'bold 34px Cairo, sans-serif';
+            ctx.fillText('تقرير جرد ديوانية مرقاب | Mirqab Lounge', 850, 86);
+
+            ctx.fillStyle = '#d6cbb9';
+            ctx.font = '20px Cairo, sans-serif';
+            ctx.fillText(`رقم الشيفت: ${inventoryState.currentShift.id}  |  التاريخ: ${formatSaudiTime()}`, 850, 130);
+
+            const rows = [
+                `الحجوزات المؤكدة (${totals.confirmedBookings.length}): ${totals.bookingsTotal} ريال`,
+                `البنود اليدوية (${totals.manualItems.length}): ${totals.manualTotal} ريال`,
+                `الإجمالي الكلي للشيفت: ${totals.grandTotal} ريال`
+            ];
+            rows.forEach((txt, i) => {
+                ctx.fillStyle = i === 2 ? '#34d399' : '#ffffff';
+                ctx.font = i === 2 ? 'bold 30px Cairo, sans-serif' : 'bold 24px Cairo, sans-serif';
+                ctx.fillText(txt, 850, 215 + i * 65);
+            });
+
+            ctx.fillStyle = '#a89f91';
+            ctx.font = '18px Cairo, sans-serif';
+            ctx.fillText('Developed by Badr — Mirqab Lounge', 850, 495);
+
+            const link = document.createElement('a');
+            link.download = `mirqab-inventory-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('تم تصدير تقرير الجرد بصيغة PNG', 'success');
+        }
+
+        function printInventoryReport() {
+            window.print();
+        }
 
         function isCountdownOrTournamentAlertActive() {
             const cfg = countdownConfig || { enabled: false, title: '', target: '' };
@@ -892,13 +1124,15 @@
             localStorage.setItem('fc_custom_rules_v1', JSON.stringify(customRules));
             localStorage.setItem('fc_countdown_cfg_v1', JSON.stringify(countdownConfig));
             localStorage.setItem('fc_feedbacks_log_v1', JSON.stringify(feedbacksLog));
+            localStorage.setItem('mirqab_menu_cfg_v1', JSON.stringify(menuConfig));
+            localStorage.setItem('mirqab_inventory_v1', JSON.stringify(inventoryState));
         }
         async function syncStateToCloud() {
             persistLocalState(); if (!supabaseClient || isLoadingCloud) return; isSyncingCloud = true;
             try {
                 await supabaseClient.from(STATE_TABLE).upsert({
                     id: STATE_ROW_ID, updated_at: new Date().toISOString(),
-                    data: { tournaments, loungeZones, redOffersConfig, championsList, storeLinks, registrationsLog, bookingsLog, users, visitorsCount, customRules, countdownConfig, feedbacksLog }
+                    data: { tournaments, loungeZones, redOffersConfig, championsList, storeLinks, registrationsLog, bookingsLog, users, visitorsCount, customRules, countdownConfig, feedbacksLog, menuConfig, inventoryState }
                 }, { onConflict: 'id' });
             } catch (_) {} finally { setTimeout(() => { isSyncingCloud = false; }, 350); }
         }
@@ -917,11 +1151,25 @@
                 if (Array.isArray(d.customRules) && d.customRules.length) customRules = d.customRules;
                 if (d.countdownConfig && typeof d.countdownConfig === 'object') countdownConfig = d.countdownConfig;
                 if (Array.isArray(d.feedbacksLog)) feedbacksLog = d.feedbacksLog;
+                if (d.menuConfig && typeof d.menuConfig === 'object') {
+                    menuConfig = { imageUrl: d.menuConfig.imageUrl || '', rates: { ...DEFAULT_RATES, ...(d.menuConfig.rates || {}) } };
+                }
+                if (d.inventoryState && typeof d.inventoryState === 'object') {
+                    inventoryState = {
+                        currentShift: {
+                            id: d.inventoryState.currentShift?.id || inventoryState.currentShift.id,
+                            openedAt: d.inventoryState.currentShift?.openedAt || inventoryState.currentShift.openedAt,
+                            manualItems: Array.isArray(d.inventoryState.currentShift?.manualItems) ? d.inventoryState.currentShift.manualItems : [],
+                            bookingOverrides: d.inventoryState.currentShift?.bookingOverrides || {}
+                        },
+                        history: Array.isArray(d.inventoryState.history) ? d.inventoryState.history : []
+                    };
+                }
                 if (Array.isArray(d.registrationsLog)) registrationsLog = d.registrationsLog;
                 if (Array.isArray(d.bookingsLog)) bookingsLog = d.bookingsLog.map(normalizeBookingItem);
                 if (Array.isArray(d.users) && d.users.length) users = d.users;
                 if (typeof d.visitorsCount === 'number' && d.visitorsCount > visitorsCount) visitorsCount = d.visitorsCount;
-                persistLocalState(); renderRedOffersBanner(); renderEventCountdownBanner(); renderRulesModalList(); renderLoungeStatus(); renderChampions(); renderFooterLinks(); renderTournaments(); updateDashboardStats();
+                persistLocalState(); syncBookingRatesSelect(); renderRedOffersBanner(); renderEventCountdownBanner(); renderRulesModalList(); renderLoungeStatus(); renderChampions(); renderFooterLinks(); renderTournaments(); updateDashboardStats();
                 if (document.getElementById('dashboard-modal').classList.contains('flex') && isStaff()) renderDashboardTab(activeDashTab);
             } catch (_) {} finally { isLoadingCloud = false; }
         }
@@ -1020,13 +1268,9 @@
         }
 
         async function logoutUser() {
-            try {
-                if (supabaseClient?.auth) await supabaseClient.auth.signOut();
-            } catch (_) {}
-            currentUser = null;
-            localStorage.removeItem('falcon_user');
-            renderAuthUI();
-            renderTournaments();
+            try { if (supabaseClient?.auth) await supabaseClient.auth.signOut(); } catch (_) {}
+            currentUser = null; localStorage.removeItem('falcon_user');
+            renderAuthUI(); renderTournaments();
             showToast(currentLang === 'ar' ? 'تم تسجيل الخروج.' : 'Logged out.', 'success');
         }
 
@@ -1122,8 +1366,11 @@
         }
         function openBookingModal(defaultZone = 'غرفة خاصة') {
             if (!requireAuthenticatedAccount('حجز غرفة أو جلسة', 'book a room or session')) return;
-            const sel = document.getElementById('book-zone'); if (sel) sel.value = defaultZone;
+            syncBookingRatesSelect();
+            const sel = document.getElementById('book-zone');
+            if (sel && menuConfig.rates?.[defaultZone] !== undefined) sel.value = defaultZone;
             const nameInp = document.getElementById('book-name'); if (nameInp && currentUser?.name) nameInp.value = currentUser.name;
+            updateBookingEstimateUI();
             const m = document.getElementById('booking-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
         function closeBookingModal() { const m = document.getElementById('booking-modal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
@@ -1132,9 +1379,11 @@
             const zone = document.getElementById('book-zone').value; const name = document.getElementById('book-name').value.trim();
             const phone = document.getElementById('book-phone').value.trim(); const time = document.getElementById('book-time').value.trim();
             const hours = Math.max(1, Math.min(24, Number(document.getElementById('book-hours').value || 1)));
-            bookingsLog.unshift(normalizeBookingItem({ id: 'BK-' + Date.now().toString().slice(-5), userId: currentUser.id, email: currentUser.email, zone, name, phone, time, hours, status: 'pending', slotDeducted: false, timerRunning: false, timerStartedAt: 0, timerDurationSec: hours * 3600, timerExpiredNotified: false, createdAt: formatSaudiTime() }));
+            const rate = Number(menuConfig.rates?.[zone] ?? DEFAULT_RATES[zone] ?? 0);
+            const estimatedTotal = rate * hours;
+            bookingsLog.unshift(normalizeBookingItem({ id: 'BK-' + Date.now().toString().slice(-5), userId: currentUser.id, email: currentUser.email, zone, name, phone, time, hours, estimatedTotal, status: 'pending', slotDeducted: false, timerRunning: false, timerStartedAt: 0, timerDurationSec: hours * 3600, timerExpiredNotified: false, createdAt: formatSaudiTime() }));
             await syncStateToCloud(); updateDashboardStats(); closeBookingModal();
-            showToast(currentLang === 'ar' ? `تم تسجيل حجز (${zone}) بحالة معلق` : `Booking added`, 'success');
+            showToast(currentLang === 'ar' ? `تم تسجيل حجز (${zone}) — الإجمالي ${estimatedTotal} ريال` : `Booking added (${estimatedTotal} SAR)`, 'success');
         }
         function matchZoneForBooking(zoneName) {
             const zLower = String(zoneName || '').toLowerCase();
@@ -1191,12 +1440,20 @@
             const vEl = document.getElementById('stat-visitors'); const rEl = document.getElementById('stat-registrations'); const bEl = document.getElementById('stat-bookings'); const uEl = document.getElementById('stat-users');
             if (vEl) vEl.textContent = visitorsCount; if (rEl) rEl.textContent = registrationsLog.length; if (bEl) bEl.textContent = bookingsLog.length; if (uEl) uEl.textContent = users.length;
         }
-        async function openDashboardModal(tab = 'registrations') { if (!isStaff()) return; activeDashTab = tab; await loadStateFromCloud(); updateDashboardStats(); renderDashboardSidebar(); renderDashboardTab(tab); const m = document.getElementById('dashboard-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+        async function openDashboardModal(tab = 'registrations') {
+            if (!isStaff()) return;
+            if ((tab === 'menu_prices' || tab === 'inventory') && !isOwner()) tab = 'registrations';
+            activeDashTab = tab; await loadStateFromCloud(); updateDashboardStats(); renderDashboardSidebar(); renderDashboardTab(tab); const m = document.getElementById('dashboard-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
         function closeDashboardModal() { const m = document.getElementById('dashboard-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function renderDashboardSidebar() {
             const navItems = [
                 { id: 'registrations', icon: 'fa-clipboard-list', label: currentLang === 'ar' ? 'سجل التقديمات (Log)' : 'Registrations Log' },
                 { id: 'bookings', icon: 'fa-calendar-check', label: currentLang === 'ar' ? 'سجل الحجوزات والتايمر' : 'Bookings & Timer Log' },
+                ...(isOwner() ? [
+                    { id: 'menu_prices', icon: 'fa-tags', label: currentLang === 'ar' ? 'المنيو والأسعار' : 'Menu & Rates' },
+                    { id: 'inventory', icon: 'fa-cash-register', label: currentLang === 'ar' ? 'الجرد والشيفت' : 'Inventory & Shift' }
+                ] : []),
                 { id: 'rules', icon: 'fa-scroll', label: currentLang === 'ar' ? 'إدارة القوانين' : 'Rules Manager' },
                 { id: 'feedbacks', icon: 'fa-comment-dots', label: currentLang === 'ar' ? `التقييمات والاقتراحات (${feedbacksLog.length})` : `Feedback & Suggestions (${feedbacksLog.length})` },
                 { id: 'champions', icon: 'fa-award', label: currentLang === 'ar' ? 'الفائزون / الأبطال' : 'Champions / Winners' },
@@ -1208,7 +1465,10 @@
             const sidebar = document.getElementById('dash-sidebar'); if (!sidebar) return;
             sidebar.innerHTML = navItems.map(item => `<button type="button" onclick="selectDashTab('${item.id}')" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-extrabold transition text-start ${activeDashTab === item.id ? 'bg-[#d9a760] text-[#140e09]' : 'text-slate-300 hover:bg-white/10'}"><i class="fa-solid ${item.icon} w-4 text-center"></i><span class="flex-1">${item.label}</span></button>`).join('');
         }
-        function selectDashTab(tab) { activeDashTab = tab; renderDashboardSidebar(); renderDashboardTab(tab); }
+        function selectDashTab(tab) {
+            if ((tab === 'menu_prices' || tab === 'inventory') && !isOwner()) return;
+            activeDashTab = tab; renderDashboardSidebar(); renderDashboardTab(tab);
+        }
         function getBookingStatusBadge(status) {
             if (status === 'confirmed') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">${currentLang === 'ar' ? 'محجوز ومؤكد' : 'Booked'}</span>`;
             if (status === 'awaiting_deposit') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/35">${currentLang === 'ar' ? 'معلق — بانتظار التحويل' : 'Pending — Awaiting Deposit'}</span>`;
@@ -1225,8 +1485,100 @@
             } else if (tab === 'bookings') {
                 content.innerHTML = bookingsLog.length ? bookingsLog.map(b => {
                     const remSec = getRemainingBookingSeconds(b); const isExpired = b.timerRunning && remSec <= 0;
-                    return `<div class="bg-white/5 border ${isExpired ? 'border-rose-500/50' : 'border-white/10'} rounded-2xl p-4 text-xs space-y-2.5 text-start"><div class="flex flex-wrap items-center justify-between gap-2 font-bold"><div class="flex items-center gap-2"><span class="text-amber-300 font-black">${escapeHtml(b.zone)} (${b.hours} س)</span>${getBookingStatusBadge(b.status)}</div><span class="text-slate-400">${escapeHtml(b.createdAt)}</span></div><div class="text-white font-bold">${escapeHtml(b.name)} — <span class="text-amber-200">${escapeHtml(b.phone)}</span></div><div>${b.timerRunning ? `<span id="bk-countdown-${b.id}" class="font-mono text-sm font-black px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300">${formatCountdownHMS(remSec)}</span> <button type="button" onclick="stopBookingCustomerTimer('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 text-[11px] font-bold">إيقاف</button>` : `<button type="button" onclick="startBookingCustomerTimer('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-black text-xs">بدأ الوقت</button>`}</div><div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10"><div class="flex flex-wrap items-center gap-2">${b.status !== 'confirmed' ? `<button type="button" onclick="sendDepositRequestForBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-extrabold">طلب العربون</button><button type="button" onclick="markBookingPaidAndBooked('${b.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold">تأكيد الحجز</button>` : `<span class="text-emerald-300 font-bold">مؤكد</span>`}</div><button type="button" onclick="deleteBookingEntry('${b.id}')" class="text-red-400 font-bold">حذف</button></div></div>`;
+                    const amount = getBookingRevenue(b);
+                    return `<div class="bg-white/5 border ${isExpired ? 'border-rose-500/50' : 'border-white/10'} rounded-2xl p-4 text-xs space-y-2.5 text-start"><div class="flex flex-wrap items-center justify-between gap-2 font-bold"><div class="flex items-center gap-2"><span class="text-amber-300 font-black">${escapeHtml(b.zone)} (${b.hours} س — ${amount} ريال)</span>${getBookingStatusBadge(b.status)}</div><span class="text-slate-400">${escapeHtml(b.createdAt)}</span></div><div class="text-white font-bold">${escapeHtml(b.name)} — <span class="text-amber-200">${escapeHtml(b.phone)}</span></div><div>${b.timerRunning ? `<span id="bk-countdown-${b.id}" class="font-mono text-sm font-black px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300">${formatCountdownHMS(remSec)}</span> <button type="button" onclick="stopBookingCustomerTimer('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 text-[11px] font-bold">إيقاف</button>` : `<button type="button" onclick="startBookingCustomerTimer('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-black text-xs">بدأ الوقت</button>`}</div><div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10"><div class="flex flex-wrap items-center gap-2">${b.status !== 'confirmed' ? `<button type="button" onclick="sendDepositRequestForBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-extrabold">طلب العربون</button><button type="button" onclick="markBookingPaidAndBooked('${b.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold">تأكيد الحجز</button>` : `<span class="text-emerald-300 font-bold">مؤكد</span>`}</div><button type="button" onclick="deleteBookingEntry('${b.id}')" class="text-red-400 font-bold">حذف</button></div></div>`;
                 }).join('') : `<div class="text-center py-8 text-slate-400 text-sm">لا توجد حجوزات مسجلة بعد.</div>`;
+            } else if (tab === 'menu_prices') {
+                if (!isOwner()) return;
+                const zones = Object.keys(DEFAULT_RATES);
+                content.innerHTML = `
+                    <form onsubmit="saveMenuAndRatesFromPanel(event)" class="bg-white/5 border border-amber-500/25 rounded-2xl p-4 space-y-4 text-start">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-black text-amber-300">إدارة صورة المنيو وأسعار الساعات</span>
+                            <button type="button" onclick="openMenuModal()" class="fc-btn-dark">معاينة المنيو</button>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold text-slate-300">رابط صورة المنيو أو رفع ملف من الجهاز</label>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="text" id="menu-img-url" value="${escapeHtml(menuConfig.imageUrl || '')}" placeholder="https://... أو صورة مرفوعة" class="fc-input flex-1">
+                                <input type="file" accept="image/*" onchange="handleMenuFileUpload(this)" class="text-xs text-slate-300">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${zones.map(z => `
+                                <div class="bg-black/40 border border-white/10 rounded-xl p-3">
+                                    <label class="block text-xs font-bold text-amber-200 mb-1">${escapeHtml(z)} (ريال / ساعة)</label>
+                                    <input type="number" min="0" step="1" id="rate-input-${escapeHtml(z)}" value="${Number(menuConfig.rates?.[z] ?? DEFAULT_RATES[z] ?? 0)}" class="fc-input">
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button type="submit" class="fc-btn-gold">حفظ المنيو والأسعار</button>
+                    </form>
+                `;
+            } else if (tab === 'inventory') {
+                if (!isOwner()) return;
+                const totals = getInventoryTotals();
+                const shift = inventoryState.currentShift;
+                content.innerHTML = `
+                    <div id="inventory-print-area" class="space-y-4 text-start">
+                        <div class="bg-white/5 border border-amber-500/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <div class="text-sm font-black text-amber-300">جرد الشيفت الحالي (${escapeHtml(shift.id)})</div>
+                                <div class="text-[11px] text-slate-400">بدأ: ${escapeHtml(shift.openedAt)}</div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="exportInventoryPng()" class="fc-btn-dark"><i class="fa-solid fa-image me-1"></i>تصدير PNG</button>
+                                <button type="button" onclick="printInventoryReport()" class="fc-btn-dark"><i class="fa-solid fa-print me-1"></i>طباعة</button>
+                                <button type="button" onclick="closeCurrentInventoryShift()" class="fc-btn-gold">إغلاق الجرد</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="bg-black/45 border border-white/10 rounded-2xl p-3.5"><div class="text-xs text-slate-400">الحجوزات المؤكدة (${totals.confirmedBookings.length})</div><div class="text-xl font-black text-amber-300 mt-1">${totals.bookingsTotal} ريال</div></div>
+                            <div class="bg-black/45 border border-white/10 rounded-2xl p-3.5"><div class="text-xs text-slate-400">بنود يدوية (${totals.manualItems.length})</div><div class="text-xl font-black text-sky-300 mt-1">${totals.manualTotal} ريال</div></div>
+                            <div class="bg-black/45 border border-emerald-500/30 rounded-2xl p-3.5"><div class="text-xs text-slate-400">الإجمالي الكلي</div><div class="text-xl font-black text-emerald-400 mt-1">${totals.grandTotal} ريال</div></div>
+                        </div>
+
+                        <form onsubmit="addManualInventoryItem(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-wrap gap-2">
+                            <input type="text" id="inv-item-label" required placeholder="بند يدوي (مثال: قهوة، إضافات، كاش)" class="fc-input flex-1 min-w-[180px]">
+                            <input type="number" id="inv-item-amount" required min="1" step="1" placeholder="المبلغ" class="fc-input w-28">
+                            <button type="submit" class="fc-btn-gold">+ إضافة بند</button>
+                        </form>
+
+                        <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
+                            <div class="text-xs font-black text-amber-200">الحجوزات المؤكدة في الجرد</div>
+                            ${totals.confirmedBookings.length ? totals.confirmedBookings.map(b => `
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-black/35 rounded-xl px-3 py-2 text-xs">
+                                    <span class="font-bold text-white">${escapeHtml(b.name)} — ${escapeHtml(b.zone)} (${b.hours} س)</span>
+                                    <div class="flex items-center gap-2">
+                                        <input type="number" min="0" id="inv-ov-${escapeHtml(b.id)}" value="${getBookingRevenue(b)}" class="fc-input w-24 text-center">
+                                        <button type="button" onclick="updateBookingOverrideAmount('${escapeHtml(b.id)}')" class="fc-btn-dark">تعديل</button>
+                                    </div>
+                                </div>
+                            `).join('') : '<div class="text-xs text-slate-400">لا توجد حجوزات مؤكدة في هذا الشيفت.</div>'}
+                        </div>
+
+                        <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
+                            <div class="text-xs font-black text-sky-300">البنود اليدوية</div>
+                            ${totals.manualItems.length ? totals.manualItems.map(i => `
+                                <div class="flex items-center justify-between gap-2 bg-black/35 rounded-xl px-3 py-2 text-xs">
+                                    <span class="text-white font-bold">${escapeHtml(i.label)} — <span class="text-emerald-300">${Number(i.amount)} ريال</span></span>
+                                    <button type="button" onclick="deleteManualInventoryItem('${escapeHtml(i.id)}')" class="fc-btn-danger">حذف</button>
+                                </div>
+                            `).join('') : '<div class="text-xs text-slate-400">لا توجد بنود يدوية.</div>'}
+                        </div>
+
+                        <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
+                            <div class="text-xs font-black text-stone-300">سجل الجرد المغلق (${inventoryState.history.length})</div>
+                            ${inventoryState.history.length ? inventoryState.history.map(h => `
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-black/35 rounded-xl px-3 py-2 text-xs">
+                                    <span class="text-amber-200 font-bold">${escapeHtml(h.id)} — ${Number(h.grandTotal)} ريال</span>
+                                    <span class="text-slate-400">${escapeHtml(h.closedAt)} (${escapeHtml(h.closedBy || '')})</span>
+                                </div>
+                            `).join('') : '<div class="text-xs text-slate-400">لم يتم إغلاق أي جرد سابقاً.</div>'}
+                        </div>
+                    </div>
+                `;
             } else if (tab === 'rules') {
                 const rules = Array.isArray(customRules) && customRules.length ? customRules : DEFAULT_RULES;
                 content.innerHTML = `<div class="fc-extra-box" style="margin-top:0;"><div class="fc-extra-title"><span>إدارة قوانين ديوانية مرقاب (${rules.length})</span><button type="button" class="fc-btn-dark" onclick="resetDefaultRulesFromPanel()">استعادة الافتراضي</button></div><div class="fc-grid-2" style="margin-bottom:10px;"><input type="text" id="fc-new-rule-title" class="fc-input" placeholder="عنوان القانون"><input type="text" id="fc-new-rule-text" class="fc-input" placeholder="نص القانون"></div><button type="button" class="fc-btn-gold" style="margin-bottom:14px;" onclick="addRuleFromPanel()">+ إضافة قانون</button>${rules.map((r, idx) => `<div class="fc-rule-edit-item"><div class="fc-grid-2" style="margin-bottom:8px;"><input type="text" id="fc-rule-title-${idx}" class="fc-input" value="${escapeHtml(r.title)}"><input type="text" id="fc-rule-text-${idx}" class="fc-input" value="${escapeHtml(r.text)}"></div><div style="display:flex;gap:8px;"><button type="button" class="fc-btn-dark" onclick="saveEditedRuleFromPanel(${idx})">حفظ</button><button type="button" class="fc-btn-danger" onclick="deleteRuleFromPanel(${idx})">حذف</button></div></div>`).join('')}</div>`;
@@ -1255,12 +1607,8 @@
 
         function checkPasswordRules(pw) {
             const val = String(pw || '');
-            return val.length >= 8
-                && /[A-Z]/.test(val)
-                && /[a-z]/.test(val)
-                && /[^A-Za-z0-9]/.test(val);
+            return val.length >= 8 && /[A-Z]/.test(val) && /[a-z]/.test(val) && /[^A-Za-z0-9]/.test(val);
         }
-
         function updatePasswordRulesUI(pw) {
             const val = String(pw || '');
             const checks = [
@@ -1276,27 +1624,16 @@
                 el.innerHTML = `<span>${c.ok ? '✓' : '○'}</span> ${escapeHtml(c.label)}`;
             });
         }
-
         function switchAuthMode(mode) {
             authMode = mode;
-            const loginBtn = document.getElementById('mode-login-btn');
-            const signupBtn = document.getElementById('mode-signup-btn');
-            const nameGroup = document.getElementById('signup-name-group');
-            const title = document.getElementById('auth-modal-title');
-            const submitBtn = document.getElementById('auth-submit-btn');
-            const forgotWrap = document.getElementById('forgot-wrap');
-            const forgotBox = document.getElementById('forgot-box');
-            const pwInput = document.getElementById('auth-password');
+            const loginBtn = document.getElementById('mode-login-btn'); const signupBtn = document.getElementById('mode-signup-btn');
+            const nameGroup = document.getElementById('signup-name-group'); const title = document.getElementById('auth-modal-title');
+            const submitBtn = document.getElementById('auth-submit-btn'); const forgotWrap = document.getElementById('forgot-wrap');
+            const forgotBox = document.getElementById('forgot-box'); const pwInput = document.getElementById('auth-password');
             const isLogin = mode === 'login';
-
             if (loginBtn && signupBtn) {
-                if (isLogin) {
-                    loginBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]';
-                    signupBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300';
-                } else {
-                    signupBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]';
-                    loginBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300';
-                }
+                loginBtn.className = isLogin ? 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]' : 'py-2 rounded-lg text-xs font-bold text-slate-300';
+                signupBtn.className = !isLogin ? 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]' : 'py-2 rounded-lg text-xs font-bold text-slate-300';
             }
             nameGroup?.classList.toggle('hidden', isLogin);
             if (title) title.textContent = currentLang === 'ar' ? (isLogin ? 'تسجيل الدخول' : 'إنشاء حساب جديد') : (isLogin ? 'Login' : 'Create Account');
@@ -1306,91 +1643,53 @@
             document.getElementById('pw-rules')?.classList.toggle('hidden', isLogin);
             if (!isLogin) updatePasswordRulesUI(pwInput?.value || '');
         }
-
         function resetAuthViews(mode = 'login') {
-            const form = document.querySelector('#login-modal form');
-            const forgotWrap = document.getElementById('forgot-wrap');
-            const forgotBox = document.getElementById('forgot-box');
-            const otpStep = document.getElementById('otp-step');
-            const resetStep = document.getElementById('reset-step');
-            const otpInput = document.getElementById('otp-input');
-            const resetInput = document.getElementById('reset-new-password');
-            const forgotMsg = document.getElementById('forgot-msg');
+            const form = document.querySelector('#login-modal form'); const forgotWrap = document.getElementById('forgot-wrap');
+            const forgotBox = document.getElementById('forgot-box'); const otpStep = document.getElementById('otp-step');
+            const resetStep = document.getElementById('reset-step'); const otpInput = document.getElementById('otp-input');
+            const resetInput = document.getElementById('reset-new-password'); const forgotMsg = document.getElementById('forgot-msg');
             const authStatus = document.getElementById('auth-status');
-
-            form?.classList.remove('hidden');
-            forgotBox?.classList.add('hidden');
-            otpStep?.classList.add('hidden');
-            resetStep?.classList.add('hidden');
-            if (otpInput) otpInput.value = '';
-            if (resetInput) resetInput.value = '';
-            if (forgotMsg) forgotMsg.textContent = '';
-            if (authStatus) authStatus.textContent = '';
+            form?.classList.remove('hidden'); forgotBox?.classList.add('hidden'); otpStep?.classList.add('hidden'); resetStep?.classList.add('hidden');
+            if (otpInput) otpInput.value = ''; if (resetInput) resetInput.value = '';
+            if (forgotMsg) forgotMsg.textContent = ''; if (authStatus) authStatus.textContent = '';
             forgotWrap?.classList.toggle('hidden', mode !== 'login');
         }
-
         function openForgotView() {
-            const form = document.querySelector('#login-modal form');
-            const forgotBox = document.getElementById('forgot-box');
-            const forgotInput = document.getElementById('forgot-input');
-            const authEmail = document.getElementById('auth-email')?.value.trim() || '';
+            const form = document.querySelector('#login-modal form'); const forgotBox = document.getElementById('forgot-box');
+            const forgotInput = document.getElementById('forgot-input'); const authEmail = document.getElementById('auth-email')?.value.trim() || '';
             const forgotMsg = document.getElementById('forgot-msg');
-            form?.classList.add('hidden');
-            forgotBox?.classList.remove('hidden');
+            form?.classList.add('hidden'); forgotBox?.classList.remove('hidden');
             if (forgotInput && authEmail && !forgotInput.value) forgotInput.value = authEmail;
             if (forgotMsg) forgotMsg.textContent = '';
         }
-
         function startForgotCooldown(seconds = 60) {
-            const btn = document.getElementById('forgot-send');
-            if (!btn) return;
+            const btn = document.getElementById('forgot-send'); if (!btn) return;
             if (forgotCooldownInterval) clearInterval(forgotCooldownInterval);
             let rem = Math.max(1, Number(seconds) || 60);
-            btn.disabled = true;
-            btn.textContent = `إعادة الإرسال بعد ${rem} ثانية`;
+            btn.disabled = true; btn.textContent = `إعادة الإرسال بعد ${rem} ثانية`;
             forgotCooldownInterval = setInterval(() => {
                 rem -= 1;
-                if (rem <= 0) {
-                    clearInterval(forgotCooldownInterval);
-                    forgotCooldownInterval = null;
-                    btn.disabled = false;
-                    btn.textContent = 'إرسال رمز الاستعادة';
-                } else {
-                    btn.textContent = `إعادة الإرسال بعد ${rem} ثانية`;
-                }
+                if (rem <= 0) { clearInterval(forgotCooldownInterval); forgotCooldownInterval = null; btn.disabled = false; btn.textContent = 'إرسال رمز الاستعادة'; }
+                else btn.textContent = `إعادة الإرسال بعد ${rem} ثانية`;
             }, 1000);
         }
-
         function openLoginModal(mode = 'login') {
-            switchAuthMode(mode);
-            resetAuthViews(mode);
-            const m = document.getElementById('login-modal');
-            if (!m) return;
-            m.classList.remove('hidden');
-            m.classList.add('flex');
+            switchAuthMode(mode); resetAuthViews(mode);
+            const m = document.getElementById('login-modal'); if (!m) return;
+            m.classList.remove('hidden'); m.classList.add('flex');
         }
-
         function closeLoginModal() {
-            const m = document.getElementById('login-modal');
-            if (m) {
-                m.classList.add('hidden');
-                m.classList.remove('flex');
-            }
-            const pw = document.getElementById('auth-password');
-            if (pw) pw.value = '';
+            const m = document.getElementById('login-modal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+            const pw = document.getElementById('auth-password'); if (pw) pw.value = '';
             resetAuthViews('login');
         }
-
         async function handleAuthSubmit(e) {
             e.preventDefault();
             const email = document.getElementById('auth-email').value.trim();
             const password = document.getElementById('auth-password').value;
             const fullNameInput = document.getElementById('auth-name').value.trim();
             if (!email) return;
-            if (!supabaseClient) {
-                showToast(currentLang === 'ar' ? 'تعذر الاتصال بخدمة المصادقة.' : 'Auth service unavailable.', 'error');
-                return;
-            }
+            if (!supabaseClient) { showToast(currentLang === 'ar' ? 'تعذر الاتصال بخدمة المصادقة.' : 'Auth service unavailable.', 'error'); return; }
             if (authMode === 'signup') {
                 if (!checkPasswordRules(password)) {
                     updatePasswordRulesUI(password);
@@ -1398,26 +1697,15 @@
                     return;
                 }
                 const displayName = fullNameInput || email.split('@')[0];
-                const { data, error } = await supabaseClient.auth.signUp({
-                    email,
-                    password,
-                    options: { data: { full_name: displayName }, emailRedirectTo: window.location.href }
-                });
+                const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: displayName }, emailRedirectTo: window.location.href } });
                 if (error) {
-                    console.error('SIGNUP ERROR:', error);
-                    const msg = /already registered|exists|duplicate/i.test(error.message)
-                        ? (currentLang === 'ar' ? 'الحساب مسجل بالفعل، سجل دخولك.' : 'Account already exists, please sign in.')
-                        : error.message;
-                    showToast(msg, 'warn');
-                    return;
+                    const msg = /already registered|exists|duplicate/i.test(error.message) ? (currentLang === 'ar' ? 'الحساب مسجل بالفعل، سجل دخولك.' : 'Account already exists, please sign in.') : error.message;
+                    showToast(msg, 'warn'); return;
                 }
-                const alreadyInUsers = Array.isArray(users) && users.some(
-                    u => (u.email || '').toLowerCase() === email.toLowerCase()
-                );
+                const alreadyInUsers = Array.isArray(users) && users.some(u => (u.email || '').toLowerCase() === email.toLowerCase());
                 if (alreadyInUsers || (Array.isArray(data?.user?.identities) && data.user.identities.length === 0)) {
                     showToast(currentLang === 'ar' ? 'الحساب مسجل بالفعل، سجل دخولك.' : 'Account already exists, please sign in.', 'warn');
-                    switchAuthMode('login');
-                    return;
+                    switchAuthMode('login'); return;
                 }
                 const isOwnerAcc = email.toLowerCase() === OWNER_EMAIL.toLowerCase();
                 const localUser = { id: isOwnerAcc ? OWNER_ID : (data?.user?.id || ('u_' + Date.now())), name: isOwnerAcc ? (fullNameInput || 'أبو ساره') : displayName, email };
@@ -1425,17 +1713,14 @@
                     const savedRec = upsertLocalUser(localUser);
                     currentUser = { ...localUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended };
                     localStorage.setItem('falcon_user', JSON.stringify(currentUser));
-                    await syncStateToCloud();
-                    closeLoginModal(); renderAuthUI(); renderTournaments();
+                    await syncStateToCloud(); closeLoginModal(); renderAuthUI(); renderTournaments();
                     showToast(currentLang === 'ar' ? 'تم إنشاء الحساب.' : 'Account created.', 'success');
                 } else {
-                    upsertLocalUser(localUser);
-                    closeLoginModal();
+                    upsertLocalUser(localUser); closeLoginModal();
                     showToast(currentLang === 'ar' ? 'تم إرسال رابط التحقق إلى إيميلك، فعّله ثم سجل دخول.' : 'Verification email sent. Confirm then sign in.', 'success');
                 }
                 return;
             }
-
             const { data: loginData, error: loginError } = await supabaseClient.auth.signInWithPassword({ email, password });
             if (loginError || !loginData?.user) { showToast(currentLang === 'ar' ? 'بيانات الدخول غير صحيحة.' : 'Invalid credentials.', 'error'); return; }
             const supaUser = loginData.user; const resolvedEmail = supaUser.email || email; const isLoginOwnerAcc = resolvedEmail.toLowerCase() === OWNER_EMAIL.toLowerCase() || supaUser.id === OWNER_ID;
@@ -1452,6 +1737,7 @@
             if (currentLang === 'ar') {
                 document.getElementById('header-subtitle').textContent = 'مقهى ألعاب PC • بلايستيشن • غرف خاصة • طاولات بلوت';
                 document.getElementById('header-book-btn').textContent = 'احجز جلسة';
+                document.getElementById('header-menu-btn').textContent = 'المنيو';
                 document.getElementById('hero-badge').textContent = 'ديوانية مرقاب | Mirqab Lounge — Lounge & Arena';
                 document.getElementById('hero-title').innerHTML = 'أهلاً بك في <span class="text-transparent bg-clip-text bg-gradient-to-l from-[#f0d09d] via-[#d9a760] to-[#9b6b32]">ديوانية مرقاب | Mirqab Lounge</span>';
                 document.getElementById('hero-desc').textContent = 'مقهى متكامل لألعاب الكمبيوتر (PC)، جلسات البلايستيشن، الغرف الخاصة، وطاولات البلوت — وبطولات أسبوعية بمنافسات قوية.';
@@ -1464,10 +1750,11 @@
                 document.getElementById('apply-modal-tag').textContent = 'قدّم الآن';
                 document.getElementById('apply-submit-btn').textContent = 'إرسال التقديم';
                 document.getElementById('dash-modal-title').textContent = 'لوحة تحكم ديوانية مرقاب | Mirqab Lounge';
-                document.getElementById('dash-modal-subtitle').textContent = 'سجل التقديمات (Log)، الحجوزات والتايمر، الصالة، البطولات، الفائزين، وروابط التواصل';
+                document.getElementById('dash-modal-subtitle').textContent = 'سجل التقديمات (Log)، الحجوزات والتايمر، الصالة، البطولات، المنيو والأسعار، والجرد';
             } else {
                 document.getElementById('header-subtitle').textContent = 'PC Gaming • PlayStation • Private Rooms • Baloot Tables';
                 document.getElementById('header-book-btn').textContent = 'Book Session';
+                document.getElementById('header-menu-btn').textContent = 'Menu';
                 document.getElementById('hero-badge').textContent = 'Mirqab Lounge | ديوانية مرقاب — Lounge & Arena';
                 document.getElementById('hero-title').innerHTML = 'Welcome to <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#f0d09d] via-[#d9a760] to-[#9b6b32]">Mirqab Lounge | ديوانية مرقاب</span>';
                 document.getElementById('hero-desc').textContent = 'A dedicated lounge for PC gaming, PlayStation, private rooms, and Baloot tables — with competitive tournaments.';
@@ -1480,7 +1767,7 @@
                 document.getElementById('apply-modal-tag').textContent = 'Apply Now';
                 document.getElementById('apply-submit-btn').textContent = 'Submit Application';
                 document.getElementById('dash-modal-title').textContent = 'Mirqab Lounge | ديوانية مرقاب Dashboard';
-                document.getElementById('dash-modal-subtitle').textContent = 'Applications Log, Bookings & Timer, Lounge, Tournaments, Champions & Socials';
+                document.getElementById('dash-modal-subtitle').textContent = 'Applications Log, Bookings & Timer, Lounge, Tournaments, Menu & Inventory';
             }
             renderBrandLogos(); renderRedOffersBanner(); renderEventCountdownBanner(); renderRulesModalList(); renderLoungeStatus(); renderChampions(); renderFooterLinks(); renderAuthUI(); renderTournaments();
             if (document.getElementById('dashboard-modal').classList.contains('flex') && isStaff()) { renderDashboardSidebar(); renderDashboardTab(activeDashTab); }
@@ -1503,15 +1790,10 @@
 
         document.addEventListener('keydown', (ev) => {
             if (ev.key !== 'Escape') return;
-            closeLoginModal();
-            closeApplyModal();
-            closeBookingModal();
-            closeDashboardModal();
-            closeRulesModal();
-            closeFeedbackModal();
+            closeLoginModal(); closeApplyModal(); closeBookingModal(); closeDashboardModal(); closeRulesModal(); closeFeedbackModal(); closeMenuModal();
         });
 
-        visitorsCount += 1; persistLocalState(); startBookingTimerWatcher(); renderBrandLogos(); renderRulesModalList(); renderEventCountdownBanner(); applyLanguage(); updateDashboardStats(); restoreSupabaseSession(); loadStateFromCloud();
+        visitorsCount += 1; persistLocalState(); syncBookingRatesSelect(); startBookingTimerWatcher(); renderBrandLogos(); renderRulesModalList(); renderEventCountdownBanner(); applyLanguage(); updateDashboardStats(); restoreSupabaseSession(); loadStateFromCloud();
 
         (function () {
             const banner = document.getElementById('fc-countdown-banner'); if (!banner) return;
@@ -1529,19 +1811,13 @@
         })();
     </script>
 
-    <!-- شاشة البداية والتحميل (قطرة واضحة من فتحة الدلة بدون شريط) -->
+    <!-- شاشة البداية والتحميل -->
     <div id="mirqab-splash" class="splash" aria-hidden="true">
         <div class="splash-content">
             <div class="man-wrap">
                 <img src="welcome-man.png" alt="ديوانية مرقاب" class="man-img" />
                 <svg class="coffee-drop-svg" viewBox="0 0 24 36" aria-hidden="true">
-                    <path
-                        d="M12 2 C12 2 3 15.5 3 23.5 C3 29.2 7.1 33.5 12 33.5 C16.9 33.5 21 29.2 21 23.5 C21 15.5 12 2 12 2 Z"
-                        fill="#c48a28"
-                        stroke="#2b1906"
-                        stroke-width="2.4"
-                        stroke-linejoin="round"
-                    />
+                    <path d="M12 2 C12 2 3 15.5 3 23.5 C3 29.2 7.1 33.5 12 33.5 C16.9 33.5 21 29.2 21 23.5 C21 15.5 12 2 12 2 Z" fill="#c48a28" stroke="#2b1906" stroke-width="2.4" stroke-linejoin="round" />
                     <ellipse cx="8.6" cy="22.5" rx="2.1" ry="4.6" transform="rotate(-14 8.6 22.5)" fill="#f6d57a" />
                 </svg>
             </div>
@@ -1550,180 +1826,58 @@
     </div>
 
     <style>
-        #mirqab-splash.splash {
-            position: fixed;
-            inset: 0;
-            z-index: 2147483647;
-            background: #0a0b0a;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.45s ease, visibility 0.45s ease;
-        }
-        #mirqab-splash.splash.hide {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-        #mirqab-splash .splash-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 24px;
-            width: 100%;
-            max-width: 340px;
-            padding: 0 20px;
-        }
-        #mirqab-splash .man-wrap {
-            position: relative;
-            display: flex;
-            justify-content: center;
-            width: 260px;
-            max-width: 80vw;
-        }
-        #mirqab-splash .man-img {
-            width: 100%;
-            height: auto;
-            display: block;
-            -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
-            mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
-        }
-        #mirqab-splash .coffee-drop-svg {
-            position: absolute;
-            top: 53.5%;
-            left: 42.5%;
-            width: 14px;
-            height: 21px;
-            opacity: 1;
-            pointer-events: none;
-            filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.75));
-            animation: mirqabDropClear 1.25s cubic-bezier(0.45, 0, 0.85, 0.6) infinite;
-        }
-        #mirqab-splash .loader-text {
-            margin: 0;
-            color: #f3e5c2;
-            font-size: 1rem;
-            letter-spacing: 0.3px;
-            text-align: center;
-        }
-        @keyframes mirqabDropClear {
-            0% { opacity: 1; transform: translateY(0) scale(0.85); }
-            72% { opacity: 1; transform: translateY(44px) scale(1); }
-            88% { opacity: 0; transform: translateY(52px) scale(0.75); }
-            100% { opacity: 0; transform: translateY(0) scale(0.85); }
-        }
+        #mirqab-splash.splash { position: fixed; inset: 0; z-index: 2147483647; background: #0a0b0a; display: flex; align-items: center; justify-content: center; transition: opacity 0.45s ease, visibility 0.45s ease; }
+        #mirqab-splash.splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+        #mirqab-splash .splash-content { display: flex; flex-direction: column; align-items: center; gap: 24px; width: 100%; max-width: 340px; padding: 0 20px; }
+        #mirqab-splash .man-wrap { position: relative; display: flex; justify-content: center; width: 260px; max-width: 80vw; }
+        #mirqab-splash .man-img { width: 100%; height: auto; display: block; -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); }
+        #mirqab-splash .coffee-drop-svg { position: absolute; top: 53.5%; left: 42.5%; width: 14px; height: 21px; opacity: 1; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.75)); animation: mirqabDropClear 1.25s cubic-bezier(0.45, 0, 0.85, 0.6) infinite; }
+        #mirqab-splash .loader-text { margin: 0; color: #f3e5c2; font-size: 1rem; letter-spacing: 0.3px; text-align: center; }
+        @keyframes mirqabDropClear { 0% { opacity: 1; transform: translateY(0) scale(0.85); } 72% { opacity: 1; transform: translateY(44px) scale(1); } 88% { opacity: 0; transform: translateY(52px) scale(0.75); } 100% { opacity: 0; transform: translateY(0) scale(0.85); } }
     </style>
 
     <script>
         (function () {
-            const splash = document.getElementById("mirqab-splash");
-            const label = document.getElementById("mirqab-loader-text");
-            if (!splash) return;
-
-            const start = Date.now();
-            const minShowMs = 2400;
-
-            const slowTimer = setTimeout(() => {
-                if (label) label.textContent = "الشبكة بطيئة شوي... لحظة وتفتح";
-            }, 3500);
-
+            const splash = document.getElementById("mirqab-splash"); const label = document.getElementById("mirqab-loader-text"); if (!splash) return;
+            const start = Date.now(); const minShowMs = 2400;
+            const slowTimer = setTimeout(() => { if (label) label.textContent = "الشبكة بطيئة شوي... لحظة وتفتح"; }, 3500);
             function closeSplash() {
-                const elapsed = Date.now() - start;
-                const wait = Math.max(0, minShowMs - elapsed);
-                setTimeout(() => {
-                    clearTimeout(slowTimer);
-                    splash.classList.add("hide");
-                    setTimeout(() => splash.remove(), 500);
-                }, wait);
+                const elapsed = Date.now() - start; const wait = Math.max(0, minShowMs - elapsed);
+                setTimeout(() => { clearTimeout(slowTimer); splash.classList.add("hide"); setTimeout(() => splash.remove(), 500); }, wait);
             }
-
-            if (document.readyState === "complete") {
-                closeSplash();
-            } else {
-                window.addEventListener("load", closeSplash, { once: true });
-                setTimeout(closeSplash, 6000);
-            }
+            if (document.readyState === "complete") closeSplash();
+            else { window.addEventListener("load", closeSplash, { once: true }); setTimeout(closeSplash, 6000); }
         })();
     </script>
 
     <script>
         (function () {
             if (!sbReset) return;
-            const forgotMsg = document.getElementById("forgot-msg");
-            const authStatus = document.getElementById("auth-status");
-
+            const forgotMsg = document.getElementById("forgot-msg"); const authStatus = document.getElementById("auth-status");
             document.getElementById("forgot-send")?.addEventListener("click", async () => {
                 const email = document.getElementById("forgot-input")?.value.trim() || "";
-                if (!email) {
-                    if (forgotMsg) forgotMsg.textContent = "اكتب البريد الإلكتروني أولاً.";
-                    return;
-                }
-
-                const { error } = await sbReset.auth.resetPasswordForEmail(email, {
-                    redirectTo: "https://mddbadr-art.github.io/Falcon-Corner-/"
-                });
-
-                if (error) {
-                    if (forgotMsg) {
-                        forgotMsg.textContent = /rate limit/i.test(error.message)
-                            ? "تجاوزت حد إرسال الرسائل، انتظر قليلاً ثم أعد المحاولة."
-                            : error.message;
-                    }
-                    return;
-                }
-
+                if (!email) { if (forgotMsg) forgotMsg.textContent = "اكتب البريد الإلكتروني أولاً."; return; }
+                const { error } = await sbReset.auth.resetPasswordForEmail(email, { redirectTo: "https://mddbadr-art.github.io/Falcon-Corner-/" });
+                if (error) { if (forgotMsg) forgotMsg.textContent = /rate limit/i.test(error.message) ? "تجاوزت حد إرسال الرسائل، انتظر قليلاً ثم أعد المحاولة." : error.message; return; }
                 if (forgotMsg) forgotMsg.textContent = "تم إرسال رمز الاستعادة إلى بريدك الإلكتروني.";
-                startForgotCooldown(60);
-                document.getElementById("otp-step")?.classList.remove("hidden");
+                startForgotCooldown(60); document.getElementById("otp-step")?.classList.remove("hidden");
             });
-
             document.getElementById("otp-verify")?.addEventListener("click", async () => {
-                const email = document.getElementById("forgot-input")?.value.trim() || "";
-                const token = document.getElementById("otp-input")?.value.trim() || "";
-                if (!email || !token) {
-                    if (forgotMsg) forgotMsg.textContent = "أدخل البريد ورمز التحقق.";
-                    return;
-                }
-
-                const { error } = await sbReset.auth.verifyOtp({
-                    email,
-                    token,
-                    type: "recovery"
-                });
-
-                if (error) {
-                    if (forgotMsg) {
-                        forgotMsg.textContent = /rate limit/i.test(error.message)
-                            ? "تجاوزت حد المحاولات، انتظر قليلاً ثم أعد المحاولة."
-                            : /expired|invalid/i.test(error.message)
-                                ? "رمز التحقق غير صحيح أو منتهي الصلاحية."
-                                : error.message;
-                    }
-                    return;
-                }
-
-                if (forgotMsg) forgotMsg.textContent = "تم التحقق، أدخل كلمة المرور الجديدة.";
-                document.getElementById("reset-step")?.classList.remove("hidden");
+                const email = document.getElementById("forgot-input")?.value.trim() || ""; const token = document.getElementById("otp-input")?.value.trim() || "";
+                if (!email || !token) { if (forgotMsg) forgotMsg.textContent = "أدخل البريد ورمز التحقق."; return; }
+                const { error } = await sbReset.auth.verifyOtp({ email, token, type: "recovery" });
+                if (error) { if (forgotMsg) forgotMsg.textContent = /rate limit/i.test(error.message) ? "تجاوزت حد المحاولات، انتظر قليلاً ثم أعد المحاولة." : /expired|invalid/i.test(error.message) ? "رمز التحقق غير صحيح أو منتهي الصلاحية." : error.message; return; }
+                if (forgotMsg) forgotMsg.textContent = "تم التحقق، أدخل كلمة المرور الجديدة."; document.getElementById("reset-step")?.classList.remove("hidden");
             });
-
             document.getElementById("reset-save-btn")?.addEventListener("click", async () => {
                 const password = document.getElementById("reset-new-password")?.value || "";
-                if (password.length < 6) {
-                    if (authStatus) authStatus.textContent = "كلمة المرور لازم تكون 6 أحرف على الأقل.";
-                    return;
-                }
-
+                if (password.length < 6) { if (authStatus) authStatus.textContent = "كلمة المرور لازم تكون 6 أحرف على الأقل."; return; }
                 const { error } = await sbReset.auth.updateUser({ password });
                 if (authStatus) {
-                    if (!error) {
-                        authStatus.textContent = "تم تحديث كلمة المرور بنجاح.";
-                    } else if (/weak|password/i.test(error.message)) {
-                        authStatus.textContent = "كلمة المرور ضعيفة أو غير صالحة.";
-                    } else if (/session|auth/i.test(error.message)) {
-                        authStatus.textContent = "انتهت جلسة التحقق، أعد إدخال رمز التحقق.";
-                    } else {
-                        authStatus.textContent = "تعذر تحديث كلمة المرور، حاول مرة أخرى.";
-                    }
+                    if (!error) authStatus.textContent = "تم تحديث كلمة المرور بنجاح.";
+                    else if (/weak|password/i.test(error.message)) authStatus.textContent = "كلمة المرور ضعيفة أو غير صالحة.";
+                    else if (/session|auth/i.test(error.message)) authStatus.textContent = "انتهت جلسة التحقق، أعد إدخال رمز التحقق.";
+                    else authStatus.textContent = "تعذر تحديث كلمة المرور، حاول مرة أخرى.";
                 }
             });
         })();
