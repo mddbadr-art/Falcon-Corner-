@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
         tailwind.config = {
-            darkMode: 'class', 
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: { sans: ['Cairo', 'sans-serif'] }
@@ -242,7 +242,6 @@
                     </div>
                 </a>
             </div>
-
             <div class="flex flex-wrap items-center justify-start sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto">
                 <button type="button" onclick="openBookingModal('غرفة خاصة')" class="inline-flex items-center gap-1.5 bg-[#d9a760] hover:bg-[#e6be82] text-[#140e09] px-3 py-2 rounded-xl text-[11px] sm:text-xs font-black transition shadow-md">
                     <i class="fa-solid fa-calendar-check"></i>
@@ -382,7 +381,7 @@
         </div>
     </div>
 
-    <div id="apply-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+    <div id="apply-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto" onclick="if(event.target===this) closeApplyModal()">
         <div class="falcon-panel border border-amber-500/40 rounded-3xl max-w-lg w-full p-6 shadow-2xl my-auto">
             <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
                 <div class="text-start">
@@ -408,7 +407,7 @@
         </div>
     </div>
 
-    <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+    <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto" onclick="if(event.target===this) closeBookingModal()">
         <div class="falcon-panel border border-amber-500/40 rounded-3xl max-w-lg w-full p-6 shadow-2xl my-auto">
             <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
                 <h2 class="text-xl font-black text-white">حجز في ديوانية مرقاب | Mirqab Lounge</h2>
@@ -432,7 +431,7 @@
         </div>
     </div>
 
-    <div id="dashboard-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div id="dashboard-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this) closeDashboardModal()">
         <div class="falcon-panel border border-amber-500/35 rounded-3xl max-w-6xl w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] flex flex-col my-auto">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10 mb-4">
                 <div class="flex items-center gap-2.5">
@@ -460,7 +459,7 @@
         </div>
     </div>
 
-    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" onclick="if(event.target===this) closeLoginModal()">
         <div class="falcon-panel border border-amber-500/35 rounded-3xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
                 <h2 id="auth-modal-title" class="text-xl font-black text-white">تسجيل الدخول</h2>
@@ -475,7 +474,7 @@
                 <div><label class="block text-xs font-bold text-slate-300 mb-1.5">البريد الإلكتروني *</label><input type="email" id="auth-email" required placeholder="example@gmail.com" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none"></div>
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1.5">كلمة المرور *</label>
-                    <input type="password" id="auth-password" required minlength="8" placeholder="8 أحرف أو أرقام على الأقل" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                    <input type="password" id="auth-password" required minlength="8" oninput="updatePasswordRulesUI(this.value)" placeholder="8 أحرف أو أرقام على الأقل" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
                     <div id="pw-rules" class="hidden mt-2 space-y-1 text-[11px] bg-white/5 border border-white/10 rounded-lg p-2.5">
                         <div id="rule-len" class="flex items-center gap-1.5 text-slate-400"><span>○</span> 8 أحرف على الأقل</div>
                         <div id="rule-upper" class="flex items-center gap-1.5 text-slate-400"><span>○</span> حرف كبير واحد على الأقل (A-Z)</div>
@@ -715,6 +714,7 @@
         let isSyncingCloud = false;
         let isLoadingCloud = false;
         let bookingTimerInterval = null;
+        let forgotCooldownInterval = null;
 
         function isCountdownOrTournamentAlertActive() {
             const cfg = countdownConfig || { enabled: false, title: '', target: '' };
@@ -931,7 +931,7 @@
             const palette = type === 'warn' ? 'bg-amber-950/95 border-amber-400/50 text-amber-100' : type === 'error' ? 'bg-red-950/95 border-red-400/50 text-red-100' : 'bg-[#1a140e]/95 border-[#d9a760]/60 text-white';
             const icon = type === 'warn' ? '<i class="fa-solid fa-triangle-exclamation text-amber-300 text-base shrink-0"></i>' : type === 'error' ? '<i class="fa-solid fa-circle-xmark text-red-400 text-base shrink-0"></i>' : '<i class="fa-solid fa-circle-check text-[#e6be82] text-base shrink-0"></i>';
             toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-bold transition-all duration-300 ${palette}`;
-            toast.innerHTML = `${icon}<span class="flex-1 text-start">${message}</span>`;
+            toast.innerHTML = `${icon}<span class="flex-1 text-start">${escapeHtml(message)}</span>`;
             container.appendChild(toast);
             setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 250); }, 3800);
         }
@@ -947,7 +947,7 @@
             const msgs = Array.isArray(redOffersConfig?.messages) ? redOffersConfig.messages.filter(m => String(m || '').trim()) : [];
             if (!redOffersConfig?.enabled || msgs.length === 0) { banner.classList.add('hidden'); track.innerHTML = ''; return; }
             banner.classList.remove('hidden');
-            const buildOnce = () => msgs.map(m => `<span class="inline-flex items-center gap-2"><i class="fa-solid fa-fire text-amber-300"></i><span>${m}</span></span><span class="text-red-200/70">✦</span>`).join('');
+            const buildOnce = () => msgs.map(m => `<span class="inline-flex items-center gap-2"><i class="fa-solid fa-fire text-amber-300"></i><span>${escapeHtml(m)}</span></span><span class="text-red-200/70">✦</span>`).join('');
             track.innerHTML = buildOnce() + buildOnce();
         }
         function renderLoungeStatus() {
@@ -956,12 +956,12 @@
                 const label = currentLang === 'ar' ? z.labelAr : (z.labelEn || z.labelAr);
                 const isOpen = z.open && Number(z.availableCount) > 0;
                 const iconClass = z.id === 'baloot' ? 'fa-clone' : (z.icon || 'fa-gamepad');
-                return `<div class="falcon-card rounded-2xl p-4 flex flex-col justify-between gap-3 text-start"><div class="flex items-center justify-between"><span class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300"><i class="fa-solid ${iconClass}"></i></span><span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isOpen ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-rose-500/15 text-rose-300 border border-rose-400/30'}">${isOpen ? (currentLang === 'ar' ? 'متاح الآن' : 'Available') : (currentLang === 'ar' ? 'محجوز / مكتمل' : 'Booked / Full')}</span></div><div><div class="font-black text-white text-sm">${label}</div><div class="text-xs text-stone-300 mt-1">${currentLang === 'ar' ? 'المتاح:' : 'Available:'} <b class="text-amber-300">${z.availableCount}</b> / ${z.totalCount}</div></div></div>`;
+                return `<div class="falcon-card rounded-2xl p-4 flex flex-col justify-between gap-3 text-start"><div class="flex items-center justify-between"><span class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300"><i class="fa-solid ${iconClass}"></i></span><span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${isOpen ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-rose-500/15 text-rose-300 border border-rose-400/30'}">${isOpen ? (currentLang === 'ar' ? 'متاح الآن' : 'Available') : (currentLang === 'ar' ? 'محجوز / مكتمل' : 'Booked / Full')}</span></div><div><div class="font-black text-white text-sm">${escapeHtml(label)}</div><div class="text-xs text-stone-300 mt-1">${currentLang === 'ar' ? 'المتاح:' : 'Available:'} <b class="text-amber-300">${z.availableCount}</b> / ${z.totalCount}</div></div></div>`;
             }).join('');
         }
         function renderChampions() {
             const box = document.getElementById('champions-list'); if (!box) return;
-            box.innerHTML = championsList.map(c => `<div class="bg-black/45 border border-amber-500/20 rounded-2xl p-4"><div class="text-xs font-extrabold text-amber-300">${c.tournament}</div><div class="text-base font-black text-white mt-1"><i class="fa-solid fa-crown text-amber-300 me-1.5"></i>${c.winner}</div>${c.note ? `<div class="text-[11px] text-slate-400 mt-1">${c.note}</div>` : ''}</div>`).join('');
+            box.innerHTML = championsList.map(c => `<div class="bg-black/45 border border-amber-500/20 rounded-2xl p-4"><div class="text-xs font-extrabold text-amber-300">${escapeHtml(c.tournament)}</div><div class="text-base font-black text-white mt-1"><i class="fa-solid fa-crown text-amber-300 me-1.5"></i>${escapeHtml(c.winner)}</div>${c.note ? `<div class="text-[11px] text-slate-400 mt-1">${escapeHtml(c.note)}</div>` : ''}</div>`).join('');
         }
         function normalizeWhatsAppLink(rawWa, rawPhone) {
             const waTrim = String(rawWa || '').trim();
@@ -974,7 +974,7 @@
             const waUrl = normalizeWhatsAppLink(storeLinks.whatsapp || activeShopPhone, activeShopPhone);
             el.innerHTML = [
                 `<a href="${waUrl || '#socials'}" ${waUrl ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300"><i class="fa-brands fa-whatsapp me-1"></i>${currentLang === 'ar' ? 'واتساب' : 'WhatsApp'}</a>`,
-                `<a href="${activeShopPhone ? `tel:${activeShopPhone.replace(/\s+/g, '')}` : '#socials'}" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-slate-200"><i class="fa-solid fa-phone me-1 text-amber-300"></i>${activeShopPhone || (currentLang === 'ar' ? 'رقم المحل' : 'Shop Phone')}</a>`,
+                `<a href="${activeShopPhone ? `tel:${activeShopPhone.replace(/\s+/g, '')}` : '#socials'}" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-slate-200"><i class="fa-solid fa-phone me-1 text-amber-300"></i>${escapeHtml(activeShopPhone) || (currentLang === 'ar' ? 'رقم المحل' : 'Shop Phone')}</a>`,
                 `<a href="${storeLinks.snapchat?.trim() || '#socials'}" ${storeLinks.snapchat?.trim() ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-200"><i class="fa-brands fa-snapchat me-1"></i>${currentLang === 'ar' ? 'سناب' : 'Snapchat'}</a>`,
                 `<a href="${storeLinks.tiktok?.trim() || '#socials'}" ${storeLinks.tiktok?.trim() ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-3 py-1.5 rounded-xl bg-pink-500/15 border border-pink-400/30 text-pink-300"><i class="fa-brands fa-tiktok me-1"></i>${currentLang === 'ar' ? 'تيك توك' : 'TikTok'}</a>`,
                 `<a href="${storeLinks.maps?.trim() || '#socials'}" ${storeLinks.maps?.trim() ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200"><i class="fa-solid fa-location-dot me-1"></i>${currentLang === 'ar' ? 'الموقع' : 'Location'}</a>`
@@ -998,6 +998,38 @@
             const en = { owner: 'Owner', manager: 'Manager', moderator: 'Moderator', user: 'Member' };
             return (currentLang === 'ar' ? ar[role] : en[role]) || (currentLang === 'ar' ? 'عضو' : 'Member');
         }
+
+        function upsertLocalUser(baseUser) {
+            if (!Array.isArray(users)) users = [];
+            const emailLower = String(baseUser.email || '').toLowerCase();
+            const isOwnerAcc = isOwnerAccountObj(baseUser);
+            const idx = users.findIndex(u => (emailLower && (u.email || '').toLowerCase() === emailLower) || (baseUser.id && u.id === baseUser.id));
+            const existing = idx >= 0 ? users[idx] : null;
+            const record = {
+                id: isOwnerAcc ? OWNER_ID : (existing?.id || baseUser.id || ('u_' + Date.now())),
+                name: baseUser.name || existing?.name || (emailLower ? emailLower.split('@')[0] : 'عضو'),
+                email: baseUser.email || existing?.email || '',
+                role: isOwnerAcc ? 'owner' : (existing?.role || 'user'),
+                suspended: isOwnerAcc ? false : Boolean(existing?.suspended),
+                lastLogin: formatSaudiTime()
+            };
+            if (idx >= 0) users[idx] = { ...existing, ...record };
+            else users.unshift(record);
+            localStorage.setItem('falcon_users', JSON.stringify(users));
+            return record;
+        }
+
+        async function logoutUser() {
+            try {
+                if (supabaseClient?.auth) await supabaseClient.auth.signOut();
+            } catch (_) {}
+            currentUser = null;
+            localStorage.removeItem('falcon_user');
+            renderAuthUI();
+            renderTournaments();
+            showToast(currentLang === 'ar' ? 'تم تسجيل الخروج.' : 'Logged out.', 'success');
+        }
+
         function renderAuthUI() {
             const authBox = document.getElementById('auth-actions-container'); const adminBar = document.getElementById('admin-panel-bar');
             const adminNameEl = document.getElementById('logged-admin-name'); const adminRoleEl = document.getElementById('logged-admin-role');
@@ -1051,7 +1083,7 @@
                     : alreadyInAnyTournament ? `<button type="button" disabled class="flex-1 py-3 px-5 rounded-xl text-sm font-black bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 cursor-not-allowed"><i class="fa-solid fa-circle-check me-1.5"></i>${currentLang === 'ar' ? 'أنت مسجل في بطولة' : 'Already Registered'}</button>`
                     : isFull ? `<button type="button" disabled class="flex-1 py-3 px-5 rounded-xl text-sm font-black bg-white/10 text-slate-500 cursor-not-allowed"><i class="fa-solid fa-lock me-1.5"></i>${currentLang === 'ar' ? 'اكتمل العدد' : 'Full'}</button>`
                     : `<button type="button" onclick="openApplyModal('${tr.id}')" class="flex-1 py-3 px-5 rounded-xl text-sm font-black transition shadow-lg bg-[#d9a760] hover:bg-[#e6be82] text-[#140e09]"><i class="fa-solid fa-paper-plane me-1.5"></i>${currentLang === 'ar' ? 'قدّم الآن' : 'Apply Now'}</button>`;
-                return `<div class="falcon-card rounded-3xl p-6 flex flex-col justify-between gap-5 text-start"><div><div class="flex items-center justify-between gap-2 mb-4"><span class="text-xs font-extrabold px-3 py-1 rounded-full ${isBaloot ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-amber-500/15 text-amber-200 border border-amber-400/30'}">${tag}</span><div class="flex items-center gap-2"><span class="text-[11px] font-black px-2.5 py-1 rounded-full ${isFull ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30' : 'bg-amber-500/15 text-amber-200 border border-amber-400/30'}">${currentLang === 'ar' ? `المسجلون: ${registered}/${maxSlots}` : `Slots: ${registered}/${maxSlots}`}</span><div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 text-base"><i class="fa-solid ${iconClass}"></i></div></div></div><h3 class="text-xl font-black text-white mb-2">${title}</h3><p class="text-sm text-stone-300 leading-relaxed mb-3">${desc}</p>${tr.startTime ? `<div class="text-xs font-extrabold text-amber-200 mb-3"><i class="fa-regular fa-clock me-1"></i> ${currentLang === 'ar' ? 'الموعد:' : 'Time:'} ${tr.startTime}</div>` : ''}<div class="text-xs font-bold text-amber-200/90 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5"><i class="fa-solid fa-circle-info text-amber-300 me-1.5"></i> ${reqHint}</div></div><div class="flex items-center gap-2 pt-2">${btnHtml}${isStaff() ? `<button type="button" onclick="deleteTournament('${tr.id}')" class="px-3.5 py-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}</div></div>`;
+                return `<div class="falcon-card rounded-3xl p-6 flex flex-col justify-between gap-5 text-start"><div><div class="flex items-center justify-between gap-2 mb-4"><span class="text-xs font-extrabold px-3 py-1 rounded-full ${isBaloot ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-amber-500/15 text-amber-200 border border-amber-400/30'}">${escapeHtml(tag)}</span><div class="flex items-center gap-2"><span class="text-[11px] font-black px-2.5 py-1 rounded-full ${isFull ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30' : 'bg-amber-500/15 text-amber-200 border border-amber-400/30'}">${currentLang === 'ar' ? `المسجلون: ${registered}/${maxSlots}` : `Slots: ${registered}/${maxSlots}`}</span><div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 text-base"><i class="fa-solid ${iconClass}"></i></div></div></div><h3 class="text-xl font-black text-white mb-2">${escapeHtml(title)}</h3><p class="text-sm text-stone-300 leading-relaxed mb-3">${escapeHtml(desc)}</p>${tr.startTime ? `<div class="text-xs font-extrabold text-amber-200 mb-3"><i class="fa-regular fa-clock me-1"></i> ${currentLang === 'ar' ? 'الموعد:' : 'Time:'} ${escapeHtml(tr.startTime)}</div>` : ''}<div class="text-xs font-bold text-amber-200/90 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5"><i class="fa-solid fa-circle-info text-amber-300 me-1.5"></i> ${escapeHtml(reqHint)}</div></div><div class="flex items-center gap-2 pt-2">${btnHtml}${isStaff() ? `<button type="button" onclick="deleteTournament('${tr.id}')" class="px-3.5 py-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}</div></div>`;
             }).join('');
         }
         function openApplyModal(tournamentId) {
@@ -1188,12 +1220,12 @@
                 content.innerHTML = registrationsLog.length ? registrationsLog.map(r => {
                     const tr = tournaments.find(t => t.id === r.tournamentId); const sched = r.startTime || tr?.startTime || 'الموعد المعلن للبطولة';
                     const encodedMsg = encodeURIComponent(buildTournamentReadyMessage(r, sched));
-                    return `<div class="bg-white/5 border border-amber-500/20 rounded-2xl p-4 text-xs space-y-2 text-start"><div class="flex flex-wrap items-center justify-between gap-2 font-bold"><span class="text-amber-300 font-black">${r.tournamentTitle}</span><span class="text-slate-400">${r.submittedAt}</span></div><div class="text-white font-bold">${r.name} — <span class="text-amber-200">${r.phone}</span></div>${r.tournamentType === 'baloot' ? `<div class="text-emerald-300 font-bold bg-black/40 border border-emerald-500/20 rounded-xl px-3 py-2">${r.partnerName} — ${r.partnerPhone}</div>` : ''}<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px] text-slate-300"><span>${r.email}</span><div class="flex flex-wrap items-center gap-2">${r.confirmedBy ? `<span class="text-emerald-300 font-bold">${r.confirmedBy}</span><button type="button" onclick="openDirectWhatsApp('${r.phone}', decodeURIComponent('${encodedMsg}'))" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">واتساب</button>` : `<button type="button" onclick="confirmRegistrationContact('${r.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">تأكيد وإرسال الموعد</button>`}<button type="button" onclick="deleteRegistrationEntry('${r.id}')" class="text-red-400 font-bold">حذف</button></div></div></div>`;
+                    return `<div class="bg-white/5 border border-amber-500/20 rounded-2xl p-4 text-xs space-y-2 text-start"><div class="flex flex-wrap items-center justify-between gap-2 font-bold"><span class="text-amber-300 font-black">${escapeHtml(r.tournamentTitle)}</span><span class="text-slate-400">${escapeHtml(r.submittedAt)}</span></div><div class="text-white font-bold">${escapeHtml(r.name)} — <span class="text-amber-200">${escapeHtml(r.phone)}</span></div>${r.tournamentType === 'baloot' ? `<div class="text-emerald-300 font-bold bg-black/40 border border-emerald-500/20 rounded-xl px-3 py-2">${escapeHtml(r.partnerName)} — ${escapeHtml(r.partnerPhone)}</div>` : ''}<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px] text-slate-300"><span>${escapeHtml(r.email)}</span><div class="flex flex-wrap items-center gap-2">${r.confirmedBy ? `<span class="text-emerald-300 font-bold">${escapeHtml(r.confirmedBy)}</span><button type="button" onclick="openDirectWhatsApp('${escapeHtml(r.phone)}', decodeURIComponent('${encodedMsg}'))" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">واتساب</button>` : `<button type="button" onclick="confirmRegistrationContact('${r.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">تأكيد وإرسال الموعد</button>`}<button type="button" onclick="deleteRegistrationEntry('${r.id}')" class="text-red-400 font-bold">حذف</button></div></div></div>`;
                 }).join('') : `<div class="text-center py-8 text-slate-400 text-sm">لا توجد تقديمات في السجل حتى الآن.</div>`;
             } else if (tab === 'bookings') {
                 content.innerHTML = bookingsLog.length ? bookingsLog.map(b => {
                     const remSec = getRemainingBookingSeconds(b); const isExpired = b.timerRunning && remSec <= 0;
-                    return `<div class="bg-white/5 border ${isExpired ? 'border-rose-500/50' : 'border-white/10'} rounded-2xl p-4 text-xs space-y-2.5 text-start"><div class="flex flex-wrap items-center justify-between gap-2 font-bold"><div class="flex items-center gap-2"><span class="text-amber-300 font-black">${b.zone} (${b.hours} س)</span>${getBookingStatusBadge(b.status)}</div><span class="text-slate-400">${b.createdAt}</span></div><div class="text-white font-bold">${b.name} — <span class="text-amber-200">${b.phone}</span></div><div>${b.timerRunning ? `<span id="bk-countdown-${b.id}" class="font-mono text-sm font-black px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300">${formatCountdownHMS(remSec)}</span> <button type="button" onclick="stopBookingCustomerTimer('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 text-[11px] font-bold">إيقاف</button>` : `<button type="button" onclick="startBookingCustomerTimer('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-black text-xs">بدأ الوقت</button>`}</div><div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10"><div class="flex flex-wrap items-center gap-2">${b.status !== 'confirmed' ? `<button type="button" onclick="sendDepositRequestForBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-extrabold">طلب العربون</button><button type="button" onclick="markBookingPaidAndBooked('${b.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold">تأكيد الحجز</button>` : `<span class="text-emerald-300 font-bold">مؤكد</span>`}</div><button type="button" onclick="deleteBookingEntry('${b.id}')" class="text-red-400 font-bold">حذف</button></div></div>`;
+                    return `<div class="bg-white/5 border ${isExpired ? 'border-rose-500/50' : 'border-white/10'} rounded-2xl p-4 text-xs space-y-2.5 text-start"><div class="flex flex-wrap items-center justify-between gap-2 font-bold"><div class="flex items-center gap-2"><span class="text-amber-300 font-black">${escapeHtml(b.zone)} (${b.hours} س)</span>${getBookingStatusBadge(b.status)}</div><span class="text-slate-400">${escapeHtml(b.createdAt)}</span></div><div class="text-white font-bold">${escapeHtml(b.name)} — <span class="text-amber-200">${escapeHtml(b.phone)}</span></div><div>${b.timerRunning ? `<span id="bk-countdown-${b.id}" class="font-mono text-sm font-black px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300">${formatCountdownHMS(remSec)}</span> <button type="button" onclick="stopBookingCustomerTimer('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 text-[11px] font-bold">إيقاف</button>` : `<button type="button" onclick="startBookingCustomerTimer('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-black text-xs">بدأ الوقت</button>`}</div><div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10"><div class="flex flex-wrap items-center gap-2">${b.status !== 'confirmed' ? `<button type="button" onclick="sendDepositRequestForBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-extrabold">طلب العربون</button><button type="button" onclick="markBookingPaidAndBooked('${b.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold">تأكيد الحجز</button>` : `<span class="text-emerald-300 font-bold">مؤكد</span>`}</div><button type="button" onclick="deleteBookingEntry('${b.id}')" class="text-red-400 font-bold">حذف</button></div></div>`;
                 }).join('') : `<div class="text-center py-8 text-slate-400 text-sm">لا توجد حجوزات مسجلة بعد.</div>`;
             } else if (tab === 'rules') {
                 const rules = Array.isArray(customRules) && customRules.length ? customRules : DEFAULT_RULES;
@@ -1201,26 +1233,51 @@
             } else if (tab === 'feedbacks') {
                 content.innerHTML = feedbacksLog.length ? feedbacksLog.map(f => `<div class="fc-feedback-card"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;"><strong style="font-size:12px;color:#e6be82;">${escapeHtml(f.type)} — ${escapeHtml(f.name)} (${escapeHtml(f.rating)}/5)</strong>${isOwner() ? `<button type="button" class="fc-btn-danger" onclick="deleteFeedbackFromPanel(${f.id})">حذف</button>` : ''}</div><div style="font-size:12px;color:#e2e8f0;">${escapeHtml(f.message)}</div></div>`).join('') : `<div class="text-center py-8 text-slate-400 text-sm">لا توجد تقييمات أو اقتراحات حتى الآن.</div>`;
             } else if (tab === 'champions') {
-                content.innerHTML = `<form onsubmit="addChampionWinner(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start"><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><input type="text" id="champ-tournament" required placeholder="اسم البطولة" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="champ-winner" required placeholder="اسم الفائز" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="champ-note" placeholder="ملاحظة" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"></div><button type="submit" class="px-5 py-2 rounded-xl bg-[#d9a760] text-[#140e09] text-xs font-extrabold">إضافة الفائز</button></form>${championsList.map(c => `<div class="flex items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-2xl p-3.5 text-xs text-start"><div><div class="font-black text-amber-300">${c.tournament}</div><div class="font-bold text-white">${c.winner}</div></div><button type="button" onclick="deleteChampionWinner('${c.id}')" class="text-red-400 font-bold">حذف</button></div>`).join('')}`;
+                content.innerHTML = `<form onsubmit="addChampionWinner(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start"><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><input type="text" id="champ-tournament" required placeholder="اسم البطولة" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="champ-winner" required placeholder="اسم الفائز" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="champ-note" placeholder="ملاحظة" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"></div><button type="submit" class="px-5 py-2 rounded-xl bg-[#d9a760] text-[#140e09] text-xs font-extrabold">إضافة الفائز</button></form>${championsList.map(c => `<div class="flex items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-2xl p-3.5 text-xs text-start"><div><div class="font-black text-amber-300">${escapeHtml(c.tournament)}</div><div class="font-bold text-white">${escapeHtml(c.winner)}</div></div><button type="button" onclick="deleteChampionWinner('${c.id}')" class="text-red-400 font-bold">حذف</button></div>`).join('')}`;
             } else if (tab === 'lounge') {
-                content.innerHTML = loungeZones.map(z => `<div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-start"><div class="font-black text-white">${z.labelAr}</div><div class="flex flex-wrap items-center gap-2"><input type="number" min="0" max="200" id="zone-avail-${z.id}" value="${z.availableCount}" class="w-16 bg-black border border-white/20 rounded-xl px-2 py-1.5 text-center text-white font-bold"><input type="number" min="1" max="200" id="zone-total-${z.id}" value="${z.totalCount}" class="w-16 bg-black border border-white/20 rounded-xl px-2 py-1.5 text-center text-white font-bold"><label class="inline-flex items-center gap-1.5 text-slate-200 font-bold"><input type="checkbox" id="zone-open-${z.id}" ${z.open ? 'checked' : ''} class="w-4 h-4 accent-amber-500"><span>مفتوح</span></label><button type="button" onclick="updateLoungeZone('${z.id}', document.getElementById('zone-avail-${z.id}').value, document.getElementById('zone-total-${z.id}').value, document.getElementById('zone-open-${z.id}').checked)" class="px-3.5 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-extrabold">حفظ</button></div></div>`).join('');
+                content.innerHTML = loungeZones.map(z => `<div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-start"><div class="font-black text-white">${escapeHtml(z.labelAr)}</div><div class="flex flex-wrap items-center gap-2"><input type="number" min="0" max="200" id="zone-avail-${z.id}" value="${z.availableCount}" class="w-16 bg-black border border-white/20 rounded-xl px-2 py-1.5 text-center text-white font-bold"><input type="number" min="1" max="200" id="zone-total-${z.id}" value="${z.totalCount}" class="w-16 bg-black border border-white/20 rounded-xl px-2 py-1.5 text-center text-white font-bold"><label class="inline-flex items-center gap-1.5 text-slate-200 font-bold"><input type="checkbox" id="zone-open-${z.id}" ${z.open ? 'checked' : ''} class="w-4 h-4 accent-amber-500"><span>مفتوح</span></label><button type="button" onclick="updateLoungeZone('${z.id}', document.getElementById('zone-avail-${z.id}').value, document.getElementById('zone-total-${z.id}').value, document.getElementById('zone-open-${z.id}').checked)" class="px-3.5 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-extrabold">حفظ</button></div></div>`).join('');
             } else if (tab === 'tournaments') {
                 const cd = countdownConfig || { enabled: false, title: 'بطولة ديوانية مرقاب القادمة', target: '' };
                 content.innerHTML = `
                     <form onsubmit="addNewTournament(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start"><div class="grid grid-cols-1 sm:grid-cols-4 gap-3"><input type="text" id="new-tr-title-ar" required placeholder="اسم البطولة" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><select id="new-tr-type" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><option value="solo">فردية</option><option value="baloot">بلوت</option></select><input type="number" id="new-tr-slots" min="2" max="128" value="16" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="new-tr-time" placeholder="الموعد" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"></div><input type="text" id="new-tr-desc-ar" placeholder="وصف مختصر" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><button type="submit" class="px-5 py-2 rounded-xl bg-[#d9a760] text-[#140e09] text-xs font-extrabold">إضافة البطولة</button></form>
                     <form onsubmit="saveCountdownFromPanel(event)" class="bg-white/5 border border-amber-500/25 rounded-2xl p-4 space-y-3 text-start"><div class="flex items-center justify-between"><span class="text-xs font-extrabold text-amber-300">العدّاد التنازلي</span><label class="inline-flex items-center gap-2 text-xs font-bold text-white"><input type="checkbox" id="fc-cd-enabled" ${cd.enabled ? 'checked' : ''} class="w-4 h-4 accent-amber-500"><span>تفعيل</span></label></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="text" id="fc-cd-title" value="${escapeHtml(cd.title)}" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="datetime-local" id="fc-cd-target" value="${escapeHtml(cd.target)}" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"></div><button type="submit" class="px-5 py-2 rounded-xl bg-[#d9a760] text-[#140e09] text-xs font-extrabold">حفظ العدّاد</button></form>
-                    <form onsubmit="saveRedOffersConfig(event)" class="bg-white/5 border border-red-500/25 rounded-2xl p-4 space-y-3 text-start"><div class="flex items-center justify-between"><span class="text-xs font-extrabold text-red-300">الشريط الأحمر للعروض</span><label class="inline-flex items-center gap-2 text-xs font-bold text-white"><input type="checkbox" id="red-offer-enabled" ${redOffersConfig.enabled ? 'checked' : ''} class="w-4 h-4 accent-red-500"><span>تفعيل</span></label></div><textarea id="red-offer-messages" rows="2" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white">${(redOffersConfig.messages || []).join('\n')}</textarea><button type="submit" class="px-5 py-2 rounded-xl bg-red-600 text-white text-xs font-extrabold">حفظ الشريط الأحمر</button></form>`;
+                    <form onsubmit="saveRedOffersConfig(event)" class="bg-white/5 border border-red-500/25 rounded-2xl p-4 space-y-3 text-start"><div class="flex items-center justify-between"><span class="text-xs font-extrabold text-red-300">الشريط الأحمر للعروض</span><label class="inline-flex items-center gap-2 text-xs font-bold text-white"><input type="checkbox" id="red-offer-enabled" ${redOffersConfig.enabled ? 'checked' : ''} class="w-4 h-4 accent-red-500"><span>تفعيل</span></label></div><textarea id="red-offer-messages" rows="2" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white">${escapeHtml((redOffersConfig.messages || []).join('\n'))}</textarea><button type="submit" class="px-5 py-2 rounded-xl bg-red-600 text-white text-xs font-extrabold">حفظ الشريط الأحمر</button></form>`;
             } else if (tab === 'socials') {
-                content.innerHTML = `<form onsubmit="saveSocialLinks(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="text" id="soc-shop-phone" value="${storeLinks.shopPhone || storeLinks.phone || ''}" placeholder="رقم المحل" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="soc-whatsapp" value="${storeLinks.whatsapp || ''}" placeholder="واتساب" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"></div><input type="text" id="soc-deposit-note" value="${storeLinks.depositNote || ''}" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="text" id="soc-snapchat" value="${storeLinks.snapchat || ''}" placeholder="سناب" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="soc-tiktok" value="${storeLinks.tiktok || ''}" placeholder="تيك توك" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"></div><input type="text" id="soc-maps" value="${storeLinks.maps || ''}" placeholder="الموقع" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><button type="submit" class="px-5 py-2.5 rounded-xl bg-[#d9a760] text-[#140e09] text-xs font-extrabold">حفظ الروابط</button></form>`;
+                content.innerHTML = `<form onsubmit="saveSocialLinks(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="text" id="soc-shop-phone" value="${escapeHtml(storeLinks.shopPhone || storeLinks.phone || '')}" placeholder="رقم المحل" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="soc-whatsapp" value="${escapeHtml(storeLinks.whatsapp || '')}" placeholder="واتساب" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"></div><input type="text" id="soc-deposit-note" value="${escapeHtml(storeLinks.depositNote || '')}" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="text" id="soc-snapchat" value="${escapeHtml(storeLinks.snapchat || '')}" placeholder="سناب" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="soc-tiktok" value="${escapeHtml(storeLinks.tiktok || '')}" placeholder="تيك توك" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"></div><input type="text" id="soc-maps" value="${escapeHtml(storeLinks.maps || '')}" placeholder="الموقع" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><button type="submit" class="px-5 py-2.5 rounded-xl bg-[#d9a760] text-[#140e09] text-xs font-extrabold">حفظ الروابط</button></form>`;
             } else if (tab === 'users') {
                 const canManageRoles = canAssignRoles(); const actorIsOwner = isOwner();
                 content.innerHTML = users.length ? users.map(u => {
                     const targetIsOwner = isOwnerAccountObj(u); const targetRole = targetIsOwner ? 'owner' : (u.role || 'user'); const targetSuspended = !targetIsOwner && Boolean(u.suspended);
-                    return `<div class="flex flex-wrap items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-2xl p-3.5 text-xs"><div class="text-start"><div class="font-bold text-white">${u.name} <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 text-[10px]">${getRoleBadgeText(targetRole)}</span></div><div class="text-slate-400">${u.email || ''}</div></div><div class="flex items-center gap-2">${(canManageRoles && !targetIsOwner && (actorIsOwner || targetRole !== 'manager')) ? `<select onchange="setUserRole('${u.id}', this.value)" class="bg-black border border-white/20 rounded-xl px-2.5 py-1.5 text-xs text-white font-bold"><option value="user" ${targetRole === 'user' ? 'selected' : ''}>${getRoleBadgeText('user')}</option><option value="moderator" ${targetRole === 'moderator' ? 'selected' : ''}>${getRoleBadgeText('moderator')}</option>${actorIsOwner ? `<option value="manager" ${targetRole === 'manager' ? 'selected' : ''}>${getRoleBadgeText('manager')}</option>` : ''}</select>${(actorIsOwner && targetSuspended) ? `<button type="button" onclick="restoreUserPermissions('${u.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-extrabold">إعادة تفعيل</button>` : ''}` : `<span class="text-slate-400 text-[11px]">${u.lastLogin || '-'}</span>`}</div></div>`;
+                    return `<div class="flex flex-wrap items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-2xl p-3.5 text-xs"><div class="text-start"><div class="font-bold text-white">${escapeHtml(u.name)} <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 text-[10px]">${getRoleBadgeText(targetRole)}</span></div><div class="text-slate-400">${escapeHtml(u.email || '')}</div></div><div class="flex items-center gap-2">${(canManageRoles && !targetIsOwner && (actorIsOwner || targetRole !== 'manager')) ? `<select onchange="setUserRole('${u.id}', this.value)" class="bg-black border border-white/20 rounded-xl px-2.5 py-1.5 text-xs text-white font-bold"><option value="user" ${targetRole === 'user' ? 'selected' : ''}>${getRoleBadgeText('user')}</option><option value="moderator" ${targetRole === 'moderator' ? 'selected' : ''}>${getRoleBadgeText('moderator')}</option>${actorIsOwner ? `<option value="manager" ${targetRole === 'manager' ? 'selected' : ''}>${getRoleBadgeText('manager')}</option>` : ''}</select>${(actorIsOwner && targetSuspended) ? `<button type="button" onclick="restoreUserPermissions('${u.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-extrabold">إعادة تفعيل</button>` : ''}` : `<span class="text-slate-400 text-[11px]">${escapeHtml(u.lastLogin || '-')}</span>`}</div></div>`;
                 }).join('') : `<div class="text-center py-6 text-slate-400 text-sm">لا يوجد مستخدمون مسجلون بعد.</div>`;
             }
         }
-                function switchAuthMode(mode) {
+
+        function checkPasswordRules(pw) {
+            const val = String(pw || '');
+            return val.length >= 8
+                && /[A-Z]/.test(val)
+                && /[a-z]/.test(val)
+                && /[^A-Za-z0-9]/.test(val);
+        }
+
+        function updatePasswordRulesUI(pw) {
+            const val = String(pw || '');
+            const checks = [
+                { id: 'rule-len', ok: val.length >= 8, label: currentLang === 'ar' ? '8 أحرف على الأقل' : 'At least 8 characters' },
+                { id: 'rule-upper', ok: /[A-Z]/.test(val), label: currentLang === 'ar' ? 'حرف كبير واحد على الأقل (A-Z)' : 'At least 1 uppercase (A-Z)' },
+                { id: 'rule-lower', ok: /[a-z]/.test(val), label: currentLang === 'ar' ? 'حرف صغير واحد على الأقل (a-z)' : 'At least 1 lowercase (a-z)' },
+                { id: 'rule-sym', ok: /[^A-Za-z0-9]/.test(val), label: currentLang === 'ar' ? 'رمز واحد على الأقل (!@#$...)' : 'At least 1 symbol (!@#$...)' }
+            ];
+            checks.forEach(c => {
+                const el = document.getElementById(c.id);
+                if (!el) return;
+                el.className = `flex items-center gap-1.5 ${c.ok ? 'text-emerald-300 font-bold' : 'text-slate-400'}`;
+                el.innerHTML = `<span>${c.ok ? '✓' : '○'}</span> ${escapeHtml(c.label)}`;
+            });
+        }
+
+        function switchAuthMode(mode) {
             authMode = mode;
             const loginBtn = document.getElementById('mode-login-btn');
             const signupBtn = document.getElementById('mode-signup-btn');
@@ -1229,6 +1286,7 @@
             const submitBtn = document.getElementById('auth-submit-btn');
             const forgotWrap = document.getElementById('forgot-wrap');
             const forgotBox = document.getElementById('forgot-box');
+            const pwInput = document.getElementById('auth-password');
             const isLogin = mode === 'login';
 
             if (loginBtn && signupBtn) {
@@ -1246,6 +1304,7 @@
             forgotWrap?.classList.toggle('hidden', !isLogin);
             if (!isLogin) forgotBox?.classList.add('hidden');
             document.getElementById('pw-rules')?.classList.toggle('hidden', isLogin);
+            if (!isLogin) updatePasswordRulesUI(pwInput?.value || '');
         }
 
         function resetAuthViews(mode = 'login') {
@@ -1270,6 +1329,38 @@
             forgotWrap?.classList.toggle('hidden', mode !== 'login');
         }
 
+        function openForgotView() {
+            const form = document.querySelector('#login-modal form');
+            const forgotBox = document.getElementById('forgot-box');
+            const forgotInput = document.getElementById('forgot-input');
+            const authEmail = document.getElementById('auth-email')?.value.trim() || '';
+            const forgotMsg = document.getElementById('forgot-msg');
+            form?.classList.add('hidden');
+            forgotBox?.classList.remove('hidden');
+            if (forgotInput && authEmail && !forgotInput.value) forgotInput.value = authEmail;
+            if (forgotMsg) forgotMsg.textContent = '';
+        }
+
+        function startForgotCooldown(seconds = 60) {
+            const btn = document.getElementById('forgot-send');
+            if (!btn) return;
+            if (forgotCooldownInterval) clearInterval(forgotCooldownInterval);
+            let rem = Math.max(1, Number(seconds) || 60);
+            btn.disabled = true;
+            btn.textContent = `إعادة الإرسال بعد ${rem} ثانية`;
+            forgotCooldownInterval = setInterval(() => {
+                rem -= 1;
+                if (rem <= 0) {
+                    clearInterval(forgotCooldownInterval);
+                    forgotCooldownInterval = null;
+                    btn.disabled = false;
+                    btn.textContent = 'إرسال رمز الاستعادة';
+                } else {
+                    btn.textContent = `إعادة الإرسال بعد ${rem} ثانية`;
+                }
+            }, 1000);
+        }
+
         function openLoginModal(mode = 'login') {
             switchAuthMode(mode);
             resetAuthViews(mode);
@@ -1290,17 +1381,19 @@
             resetAuthViews('login');
         }
 
-
         async function handleAuthSubmit(e) {
             e.preventDefault();
             const email = document.getElementById('auth-email').value.trim();
             const password = document.getElementById('auth-password').value;
             const fullNameInput = document.getElementById('auth-name').value.trim();
-            if (!email || !supabaseClient) return;
-            if (authMode === 'signup' && password.length < 8) return;
-
+            if (!email) return;
+            if (!supabaseClient) {
+                showToast(currentLang === 'ar' ? 'تعذر الاتصال بخدمة المصادقة.' : 'Auth service unavailable.', 'error');
+                return;
+            }
             if (authMode === 'signup') {
                 if (!checkPasswordRules(password)) {
+                    updatePasswordRulesUI(password);
                     showToast(currentLang === 'ar' ? 'كلمة المرور غير مستوفية للشروط (8 أحرف، كبير، صغير، رمز)!' : 'Password must be 8+ chars with upper, lower, and symbol!', 'error');
                     return;
                 }
@@ -1332,9 +1425,11 @@
                     const savedRec = upsertLocalUser(localUser);
                     currentUser = { ...localUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended };
                     localStorage.setItem('falcon_user', JSON.stringify(currentUser));
+                    await syncStateToCloud();
                     closeLoginModal(); renderAuthUI(); renderTournaments();
                     showToast(currentLang === 'ar' ? 'تم إنشاء الحساب.' : 'Account created.', 'success');
                 } else {
+                    upsertLocalUser(localUser);
                     closeLoginModal();
                     showToast(currentLang === 'ar' ? 'تم إرسال رابط التحقق إلى إيميلك، فعّله ثم سجل دخول.' : 'Verification email sent. Confirm then sign in.', 'success');
                 }
@@ -1371,7 +1466,6 @@
                 document.getElementById('dash-modal-title').textContent = 'لوحة تحكم ديوانية مرقاب | Mirqab Lounge';
                 document.getElementById('dash-modal-subtitle').textContent = 'سجل التقديمات (Log)، الحجوزات والتايمر، الصالة، البطولات، الفائزين، وروابط التواصل';
             } else {
-
                 document.getElementById('header-subtitle').textContent = 'PC Gaming • PlayStation • Private Rooms • Baloot Tables';
                 document.getElementById('header-book-btn').textContent = 'Book Session';
                 document.getElementById('hero-badge').textContent = 'Mirqab Lounge | ديوانية مرقاب — Lounge & Arena';
@@ -1406,6 +1500,16 @@
                 }
             } catch (_) {}
         }
+
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key !== 'Escape') return;
+            closeLoginModal();
+            closeApplyModal();
+            closeBookingModal();
+            closeDashboardModal();
+            closeRulesModal();
+            closeFeedbackModal();
+        });
 
         visitorsCount += 1; persistLocalState(); startBookingTimerWatcher(); renderBrandLogos(); renderRulesModalList(); renderEventCountdownBanner(); applyLanguage(); updateDashboardStats(); restoreSupabaseSession(); loadStateFromCloud();
 
