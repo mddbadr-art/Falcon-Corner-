@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
         tailwind.config = {
-            darkMode: 'class',
+            darkMode: 'class', 
             theme: {
                 extend: {
                     fontFamily: { sans: ['Cairo', 'sans-serif'] }
@@ -28,61 +28,6 @@
             font-family: 'Cairo', sans-serif;
             position: relative;
             overflow-x: hidden;
-        }
-        #mirqab-splash {
-            position: fixed;
-            inset: 0;
-            z-index: 10000;
-            background: radial-gradient(circle at center, #1e160e 0%, #0b0907 75%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 16px;
-            transition: opacity 0.45s ease, visibility 0.45s ease;
-        }
-        #mirqab-splash.hide {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-        #mirqab-splash .loader-wrap {
-            position: relative;
-            width: 128px;
-            height: 128px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        #mirqab-splash .loader-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-        #mirqab-splash .coffee-drop-svg {
-            position: absolute;
-            top: 53.5%;
-            left: 42.5%;
-            width: 14px;
-            height: 21px;
-            opacity: 1;
-            pointer-events: none;
-            filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.75));
-            animation: mirqabDropClear 1.25s cubic-bezier(0.45, 0, 0.85, 0.6) infinite;
-        }
-        #mirqab-splash .loader-text {
-            margin: 0;
-            color: #f3e5c2;
-            font-size: 1rem;
-            letter-spacing: 0.3px;
-            text-align: center;
-            font-weight: 800;
-        }
-        @keyframes mirqabDropClear {
-            0% { opacity: 1; transform: translateY(0) scale(0.85); }
-            72% { opacity: 1; transform: translateY(44px) scale(1); }
-            88% { opacity: 0; transform: translateY(52px) scale(0.75); }
-            100% { opacity: 0; transform: translateY(0) scale(0.85); }
         }
         #stickers-bg-layer {
             position: fixed;
@@ -207,15 +152,27 @@
         #fc-timer-alert-btn.is-active { display: inline-flex !important; }
         #fc-countdown-banner, #fc-countdown-banner.is-open {
             position: relative !important;
-            top: auto !important; left: auto !important; right: auto !important; bottom: auto !important;
-            transform: none !important; width: 100% !important; max-width: 100% !important; margin: 0 !important;
-            z-index: 45 !important; flex-direction: row !important; flex-wrap: wrap !important;
-            align-items: center !important; justify-content: center !important; gap: 8px 14px !important;
-            padding: 8px 12px !important; border-radius: 0 !important;
+            top: auto !important;
+            left: auto !important;
+            right: auto !important;
+            bottom: auto !important;
+            transform: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            z-index: 45 !important;
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px 14px !important;
+            padding: 8px 12px !important;
+            border-radius: 0 !important;
             background: linear-gradient(90deg, rgba(34, 24, 14, 0.98), rgba(62, 41, 18, 0.98), rgba(34, 24, 14, 0.98)) !important;
             border-bottom: 1px solid rgba(217, 167, 96, 0.55) !important;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
-            color: #f6e3c2 !important; text-align: center !important;
+            color: #f6e3c2 !important;
+            text-align: center !important;
         }
         #fc-countdown-banner { display: none !important; }
         #fc-countdown-banner.is-open,
@@ -223,6 +180,24 @@
         #fc-countdown-banner .fc-timer-grid { transform: none !important; margin: 0 !important; gap: 5px !important; }
         #fc-countdown-banner .fc-timer-cell { min-width: 44px !important; padding: 3px 6px !important; }
         #fc-countdown-banner .fc-timer-num { font-size: 12px !important; }
+        #fc-timer-close-btn {
+            background: rgba(239, 68, 68, 0.22) !important;
+            border: 1px solid rgba(239, 68, 68, 0.65) !important;
+            color: #fca5a5 !important;
+            border-radius: 8px !important;
+            width: 26px !important;
+            height: 26px !important;
+            font-size: 13px !important;
+            font-weight: 800 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex-shrink: 0 !important;
+        }
+        @media (max-width: 639px) {
+            #fc-countdown-banner { font-size: 11px !important; padding: 7px 8px !important; gap: 6px !important; }
+            #fc-countdown-banner .fc-timer-cell { min-width: 40px !important; padding: 2px 5px !important; }
+        }
         .fc-rule-edit-item { background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(217, 167, 96, 0.14); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
         .fc-feedback-card { background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(217, 167, 96, 0.14); border-right: 3px solid #d9a760; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
         html, body { max-width: 100vw; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
@@ -240,16 +215,6 @@
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-400 selection:text-black">
-    <div id="mirqab-splash" aria-label="جاري التحميل">
-        <div class="loader-wrap">
-            <img src="./dalla-logo.png" alt="شعار ديوانية مرقاب" class="falcon-flicker">
-            <svg class="coffee-drop-svg" viewBox="0 0 24 36" fill="none" aria-hidden="true">
-                <path d="M12 2C12 2 3 14.2 3 22.5C3 28.3 7.03 33 12 33C16.97 33 21 28.3 21 22.5C21 14.2 12 2 12 2Z" fill="#d9a760"/>
-            </svg>
-        </div>
-        <p id="mirqab-loader-text" class="loader-text">جاري تجهيز ديوانية مرقاب...</p>
-    </div>
-
     <div id="stickers-bg-layer" aria-hidden="true"></div>
     <div id="falcon-toast-container" class="fixed bottom-5 end-5 z-[70] flex flex-col gap-2.5 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
@@ -535,7 +500,6 @@
                 <button id="forgot-send" type="button" class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-black text-xs font-extrabold">
                     إرسال رمز الاستعادة
                 </button>
-                <div id="forgot-timer" class="hidden text-[11px] text-amber-300 text-center"></div>
 
                 <div id="otp-step" class="hidden space-y-2 pt-2">
                     <input id="otp-input" type="text" inputmode="numeric" placeholder="رمز التحقق (6 أرقام)" class="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-sm text-white" />
@@ -554,6 +518,7 @@
                 <button type="button" onclick="resetAuthViews('login')" class="text-xs text-slate-400 hover:underline">
                     رجوع لتسجيل الدخول
                 </button>
+
                 <div id="forgot-msg" class="text-xs text-sky-300"></div>
             </div>
 
@@ -565,44 +530,12 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex flex-col items-start gap-1 text-start">
                 <span class="font-black text-white">ديوانية مرقاب <span class="text-amber-300">| Mirqab Lounge</span></span>
-                <span class="text-xs text-stone-400">2026 © جميع الحقوق محفوظة</span>
+                <span class="text-xs text-stone-400">جميع الحقوق محفوظة © 2026</span>
                 <span class="text-[11px] text-amber-300/80">Developed by Badr</span>
             </div>
             <div id="footer-links" class="flex flex-wrap items-center justify-center sm:justify-end gap-2 text-xs font-bold"></div>
         </div>
     </footer>
-
-    <script>
-        (function () {
-            const splash = document.getElementById("mirqab-splash");
-            const label = document.getElementById("mirqab-loader-text");
-            if (!splash) return;
-
-            const start = Date.now();
-            const minShowMs = 2400;
-
-            const slowTimer = setTimeout(() => {
-                if (label) label.textContent = "الشبكة بطيئة شوي... لحظة وتفتح";
-            }, 3500);
-
-            function closeSplash() {
-                const elapsed = Date.now() - start;
-                const wait = Math.max(0, minShowMs - elapsed);
-                setTimeout(() => {
-                    clearTimeout(slowTimer);
-                    splash.classList.add("hide");
-                    setTimeout(() => splash.remove(), 500);
-                }, wait);
-            }
-
-            if (document.readyState === "complete") {
-                closeSplash();
-            } else {
-                window.addEventListener("load", closeSplash, { once: true });
-                setTimeout(closeSplash, 6000);
-            }
-        })();
-    </script>
 
     <script>
         const SUPABASE_URL = 'https://sjwqdydypsnjknzmytik.supabase.co';
@@ -660,6 +593,7 @@
             } catch (_) { return new Date().toLocaleString(currentLang === 'ar' ? 'ar-SA' : 'en-US'); }
         }
 
+        function normalizePhone(val) { return String(val || '').replace(/\D/g, ''); }
         function toWhatsAppDigits(rawPhone) {
             let d = String(rawPhone || '').replace(/\D/g, '');
             if (!d) return '';
@@ -673,6 +607,18 @@
             window.open(`https://wa.me/${digits}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
             return true;
         }
+        async function copyReadyMessage(message) {
+            const text = String(message || '');
+            if (!text) return;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+                else {
+                    const ta = document.createElement('textarea');
+                    ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+                }
+                showToast(currentLang === 'ar' ? 'تم نسخ الرسالة الجاهزة بنجاح' : 'Ready message copied to clipboard', 'success');
+            } catch (_) { showToast(currentLang === 'ar' ? 'تعذر النسخ التلقائي، يمكنك نسخها من واتساب.' : 'Could not copy automatically.', 'warn'); }
+        }
         function buildTournamentReadyMessage(reg, schedule) {
             const shopContact = storeLinks.shopPhone || storeLinks.phone || storeLinks.whatsapp || '';
             return `حياك الله يا ${reg.name} في ديوانية مرقاب | Mirqab Lounge\nتم تأكيد تسجيلك في (${reg.tournamentTitle})\nوتبدأ البطولة في الموعد التالي: ${schedule}${shopContact ? `\nرقم المحل للتواصل: ${shopContact}` : ''}`;
@@ -682,10 +628,20 @@
             const depositText = storeLinks.depositNote || 'يرجى تحويل العربون لتثبيت حجزك وإرسال الإيصال.';
             return `حياك الله يا ${bk.name} في ديوانية مرقاب | Mirqab Lounge\nتم تأكيد حجزك المبدئي لـ (${bk.zone}) لمدة ${bk.hours} ساعة في وقت (${bk.time}).\n${depositText}${shopContact ? `\nرقم المحل للتحويل والتواصل: ${shopContact}` : ''}`;
         }
+        function buildBookingConfirmedMessage(bk) {
+            return `تم تأكيد تحويل العربون وحجزك نهائياً في ديوانية مرقاب | Mirqab Lounge\nالقسم: ${bk.zone}\nالوقت: ${bk.time} (${bk.hours} ساعة)\nننتظرك بالسلامة!`;
+        }
+        function requireAuthenticatedAccount(actionLabelAr, actionLabelEn) {
+            if (currentUser && currentUser.email) return true;
+            showToast(currentLang === 'ar' ? `يجب تسجيل الدخول أو إنشاء حساب أولاً لتتمكن من ${actionLabelAr}.` : `Please log in or create an account first to ${actionLabelEn}.`, 'warn');
+            openLoginModal('login');
+            return false;
+        }
 
         function getDallaLogoImg(extraClass = 'w-full h-full object-contain falcon-flicker') {
             return `<img src="./dalla-logo.png" alt="شعار ديوانية مرقاب" class="${extraClass} select-none" aria-hidden="true">`;
         }
+
         function getStickerItemHtml(index) {
             const mode = index % 4;
             if (mode === 0) return getDallaLogoImg('w-10 h-10 object-contain falcon-flicker');
@@ -693,6 +649,7 @@
             if (mode === 2) return `<i class="fa-brands fa-playstation text-2xl text-[#d9a760]"></i>`;
             return `<i class="fa-solid fa-clone text-xl text-emerald-300"></i>`;
         }
+
         function renderRandomStickerBackground() {
             const layer = document.getElementById('stickers-bg-layer');
             if (!layer) return;
@@ -751,12 +708,13 @@
         let currentUser = JSON.parse(localStorage.getItem('falcon_user') || 'null');
         let users = JSON.parse(localStorage.getItem('falcon_users') || '[]');
         let visitorsCount = parseInt(localStorage.getItem('falcon_visitors') || '0', 10);
+        let securityLogs = JSON.parse(localStorage.getItem('falcon_security_logs') || '[]');
+        let staffDeleteCounts = JSON.parse(localStorage.getItem('falcon_staff_delete_counts') || '{}');
         let authMode = 'login';
         let activeDashTab = 'registrations';
         let isSyncingCloud = false;
         let isLoadingCloud = false;
         let bookingTimerInterval = null;
-        let forgotCooldownId = null;
 
         function isCountdownOrTournamentAlertActive() {
             const cfg = countdownConfig || { enabled: false, title: '', target: '' };
@@ -778,7 +736,6 @@
                 btn.style.setProperty('display', active ? 'inline-flex' : 'none', 'important');
             }
         }
-
         function openRulesModal() { renderRulesModalList(); const el = document.getElementById('fcRulesModal'); if (el) el.classList.add('active'); }
         function closeRulesModal() { const el = document.getElementById('fcRulesModal'); if (el) el.classList.remove('active'); }
         function renderRulesModalList() {
@@ -833,16 +790,16 @@
             if (activeShopPhone) openDirectWhatsApp(activeShopPhone, `ديوانية مرقاب | Mirqab Lounge (${type})\nالاسم: ${name}\nالتقييم: ${rating}/5\nالرسالة: ${message}`);
             e.target.reset(); closeFeedbackModal();
             showToast(currentLang === 'ar' ? 'تم حفظ رسالتك في لوحة التحكم' + (activeShopPhone ? ' وفتح واتساب الفرع' : '') : 'Saved in dashboard', 'success');
-            if (document.getElementById('dashboard-modal')?.classList.contains('flex') && typeof isStaff === 'function' && isStaff() && activeDashTab === 'feedbacks') renderDashboardTab('feedbacks');
+            if (document.getElementById('dashboard-modal')?.classList.contains('flex') && isStaff() && activeDashTab === 'feedbacks') renderDashboardTab('feedbacks');
         }
         async function saveCountdownFromPanel(e) {
-            e.preventDefault(); if (typeof isStaff === 'function' && !isStaff()) return;
+            e.preventDefault(); if (!isStaff()) return;
             countdownConfig = { enabled: Boolean(document.getElementById('fc-cd-enabled')?.checked), title: (document.getElementById('fc-cd-title')?.value || '').trim() || 'عدّاد ديوانية مرقاب', target: document.getElementById('fc-cd-target')?.value || '' };
             await syncStateToCloud(); renderEventCountdownBanner();
             showToast(currentLang === 'ar' ? 'تم حفظ إعدادات العدّاد التنازلي' : 'Countdown settings saved', 'success');
         }
         async function addRuleFromPanel() {
-            if (typeof isStaff === 'function' && !isStaff()) return;
+            if (!isStaff()) return;
             const title = (document.getElementById('fc-new-rule-title')?.value || '').trim();
             const text = (document.getElementById('fc-new-rule-text')?.value || '').trim();
             if (!title || !text) { showToast(currentLang === 'ar' ? 'اكتب عنوان القانون ونصه أولاً' : 'Enter rule title and text first', 'warn'); return; }
@@ -850,15 +807,15 @@
             showToast(currentLang === 'ar' ? 'تم إضافة القانون الجديد' : 'Rule added', 'success');
         }
         async function saveEditedRuleFromPanel(index) {
-            if (typeof isStaff === 'function' && !isStaff()) return;
+            if (!isStaff()) return;
             const title = (document.getElementById(`fc-rule-title-${index}`)?.value || '').trim();
             const text = (document.getElementById(`fc-rule-text-${index}`)?.value || '').trim();
             if (!customRules[index] || !title || !text) return;
             customRules[index] = { title, text }; await syncStateToCloud(); renderRulesModalList();
             showToast(currentLang === 'ar' ? 'تم تحديث القانون' : 'Rule updated', 'success');
         }
-        async function deleteRuleFromPanel(index) { if (typeof isStaff === 'function' && !isStaff()) return; customRules.splice(index, 1); await syncStateToCloud(); renderRulesModalList(); renderDashboardTab('rules'); }
-        async function resetDefaultRulesFromPanel() { if (typeof isStaff === 'function' && !isStaff()) return; customRules = DEFAULT_RULES.slice(); await syncStateToCloud(); renderRulesModalList(); renderDashboardTab('rules'); }
+        async function deleteRuleFromPanel(index) { if (!isStaff()) return; customRules.splice(index, 1); await syncStateToCloud(); renderRulesModalList(); renderDashboardTab('rules'); }
+        async function resetDefaultRulesFromPanel() { if (!isStaff()) return; customRules = DEFAULT_RULES.slice(); await syncStateToCloud(); renderRulesModalList(); renderDashboardTab('rules'); }
         async function deleteFeedbackFromPanel(id) { if (typeof isOwner === 'function' && !isOwner()) return; feedbacksLog = feedbacksLog.filter(item => item.id !== id); await syncStateToCloud(); renderDashboardTab('feedbacks'); }
 
         function getRemainingBookingSeconds(bk) {
@@ -894,7 +851,7 @@
                 if (stateChanged) persistLocalState();
             }
             const dashOpen = document.getElementById('dashboard-modal')?.classList.contains('flex');
-            if (dashOpen && typeof isStaff === 'function' && isStaff() && activeDashTab === 'bookings') {
+            if (dashOpen && isStaff() && activeDashTab === 'bookings') {
                 if (newlyExpired.length > 0) renderDashboardTab('bookings');
                 else bookingsLog.forEach(bk => {
                     const cdEl = document.getElementById(`bk-countdown-${bk.id}`); if (!cdEl) return;
@@ -910,14 +867,14 @@
             }, 1000);
         }
         async function startBookingCustomerTimer(bookingId) {
-            if (typeof isStaff === 'function' && !isStaff()) return;
+            if (!isStaff()) return;
             const bk = bookingsLog.find(b => b.id === bookingId); if (!bk) return;
             const durationSec = Math.max(60, Number(bk.timerDurationSec || (Number(bk.hours || 1) * 3600)));
             bookingsLog = bookingsLog.map(b => b.id === bookingId ? { ...b, status: 'confirmed', timerRunning: true, timerStartedAt: Date.now(), timerDurationSec: durationSec, timerExpiredNotified: false } : b);
             await syncStateToCloud(); renderDashboardTab('bookings');
         }
         async function stopBookingCustomerTimer(bookingId) {
-            if (typeof isStaff === 'function' && !isStaff()) return;
+            if (!isStaff()) return;
             bookingsLog = bookingsLog.map(b => b.id === bookingId ? { ...b, timerRunning: false, timerStartedAt: 0, timerExpiredNotified: false } : b);
             await syncStateToCloud(); renderDashboardTab('bookings');
         }
@@ -964,10 +921,8 @@
                 if (Array.isArray(d.bookingsLog)) bookingsLog = d.bookingsLog.map(normalizeBookingItem);
                 if (Array.isArray(d.users) && d.users.length) users = d.users;
                 if (typeof d.visitorsCount === 'number' && d.visitorsCount > visitorsCount) visitorsCount = d.visitorsCount;
-                persistLocalState(); renderRedOffersBanner(); renderEventCountdownBanner(); renderRulesModalList(); renderLoungeStatus(); renderChampions(); renderFooterLinks();
-                if (typeof renderTournaments === 'function') renderTournaments();
-                if (typeof updateDashboardStats === 'function') updateDashboardStats();
-                if (document.getElementById('dashboard-modal')?.classList.contains('flex') && typeof isStaff === 'function' && isStaff()) renderDashboardTab(activeDashTab);
+                persistLocalState(); renderRedOffersBanner(); renderEventCountdownBanner(); renderRulesModalList(); renderLoungeStatus(); renderChampions(); renderFooterLinks(); renderTournaments(); updateDashboardStats();
+                if (document.getElementById('dashboard-modal').classList.contains('flex') && isStaff()) renderDashboardTab(activeDashTab);
             } catch (_) {} finally { isLoadingCloud = false; }
         }
         function showToast(message, type = 'success') {
@@ -1025,12 +980,210 @@
                 `<a href="${storeLinks.maps?.trim() || '#socials'}" ${storeLinks.maps?.trim() ? 'target="_blank" rel="noopener noreferrer"' : ''} class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200"><i class="fa-solid fa-location-dot me-1"></i>${currentLang === 'ar' ? 'الموقع' : 'Location'}</a>`
             ].join('');
         }
-
+        async function saveSocialLinks(e) {
+            e.preventDefault(); if (!isStaff()) return;
+            const shopNum = (document.getElementById('soc-shop-phone')?.value || '').trim();
+            storeLinks = { ...storeLinks, shopPhone: shopNum, phone: shopNum || (document.getElementById('soc-phone')?.value || '').trim(), whatsapp: (document.getElementById('soc-whatsapp')?.value || '').trim() || shopNum, snapchat: (document.getElementById('soc-snapchat')?.value || '').trim(), tiktok: (document.getElementById('soc-tiktok')?.value || '').trim(), maps: (document.getElementById('soc-maps')?.value || '').trim(), depositNote: (document.getElementById('soc-deposit-note')?.value || '').trim() || storeLinks.depositNote };
+            await syncStateToCloud(); renderFooterLinks(); showToast(currentLang === 'ar' ? 'تم حفظ رقم المحل ومنصات التواصل بنجاح' : 'Shop number and links saved', 'success');
+        }
+        function isOwnerAccountObj(u) { return Boolean(u && (u.id === OWNER_ID || (u.email && u.email.toLowerCase() === OWNER_EMAIL.toLowerCase()))); }
+        function isOwner() { return Boolean(currentUser && isOwnerAccountObj(currentUser)); }
+        function getStoredUserRecord(u) { if (!u) return null; return users.find(rec => (u.email && rec.email && rec.email.toLowerCase() === u.email.toLowerCase()) || rec.id === u.id) || null; }
+        function isUserSuspended(u = currentUser) { if (!u || isOwnerAccountObj(u)) return false; const rec = getStoredUserRecord(u); return Boolean(rec?.suspended || u.suspended); }
+        function getUserRole() { if (!currentUser) return 'user'; if (isOwner()) return 'owner'; const r = getStoredUserRecord(currentUser)?.role || currentUser.role || 'user'; return r === 'owner' ? 'user' : r; }
+        function canAssignRoles() { return Boolean(currentUser && !isUserSuspended(currentUser) && (isOwner() || getUserRole() === 'manager')); }
+        function isStaff() { if (!currentUser) return false; if (isOwner()) return true; if (isUserSuspended(currentUser)) return false; const r = getUserRole(); return r === 'manager' || r === 'moderator'; }
+        function getRoleBadgeText(role) {
+            const ar = { owner: 'مالك', manager: 'مدير', moderator: 'مشرف', user: 'عضو' };
+            const en = { owner: 'Owner', manager: 'Manager', moderator: 'Moderator', user: 'Member' };
+            return (currentLang === 'ar' ? ar[role] : en[role]) || (currentLang === 'ar' ? 'عضو' : 'Member');
+        }
+        function renderAuthUI() {
+            const authBox = document.getElementById('auth-actions-container'); const adminBar = document.getElementById('admin-panel-bar');
+            const adminNameEl = document.getElementById('logged-admin-name'); const adminRoleEl = document.getElementById('logged-admin-role');
+            if (currentUser && currentUser.email) {
+                const role = getUserRole();
+                if (authBox) authBox.innerHTML = `<div class="inline-flex items-center gap-1.5"><span class="hidden md:inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-amber-200"><i class="fa-solid fa-user"></i> ${escapeHtml(currentUser.name || currentUser.email)}</span><button type="button" onclick="logoutUser()" class="inline-flex items-center gap-1 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition"><i class="fa-solid fa-right-from-bracket"></i><span>${currentLang === 'ar' ? 'خروج' : 'Logout'}</span></button></div>`;
+                if (adminBar && isStaff()) { adminBar.classList.remove('hidden'); if (adminNameEl) adminNameEl.textContent = currentUser.name || 'أبو ساره'; if (adminRoleEl) adminRoleEl.textContent = getRoleBadgeText(role); }
+                else if (adminBar) adminBar.classList.add('hidden');
+            } else {
+                if (authBox) authBox.innerHTML = `<button type="button" onclick="openLoginModal('login')" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/15 border border-amber-400/35 text-amber-200 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition"><i class="fa-solid fa-right-to-bracket"></i><span>${currentLang === 'ar' ? 'دخول' : 'Login'}</span></button>`;
+                if (adminBar) adminBar.classList.add('hidden');
+            }
+        }
+        function setUserRole(userId, newRole) {
+            if (!canAssignRoles()) return; const actorIsOwner = isOwner(); const allowed = actorIsOwner ? ['manager', 'moderator', 'user'] : ['moderator', 'user'];
+            if (!allowed.includes(newRole)) return; const target = users.find(u => u.id === userId); if (!target || isOwnerAccountObj(target)) return;
+            users = users.map(u => u.id === userId ? { ...u, role: newRole, suspended: false } : u);
+            delete staffDeleteCounts[userId]; localStorage.setItem('falcon_staff_delete_counts', JSON.stringify(staffDeleteCounts)); syncStateToCloud();
+            if (currentUser && currentUser.id === userId) { currentUser = { ...currentUser, role: newRole, suspended: false }; localStorage.setItem('falcon_user', JSON.stringify(currentUser)); renderAuthUI(); }
+            renderDashboardTab(activeDashTab);
+        }
+        function restoreUserPermissions(userId) {
+            if (!isOwner()) return; const target = users.find(u => u.id === userId); if (!target || isOwnerAccountObj(target)) return;
+            users = users.map(u => u.id === userId ? { ...u, suspended: false } : u);
+            delete staffDeleteCounts[userId]; localStorage.setItem('falcon_staff_delete_counts', JSON.stringify(staffDeleteCounts)); syncStateToCloud();
+            renderDashboardTab(activeDashTab);
+        }
+        function getTournamentCount(trId) { return registrationsLog.filter(r => r.tournamentId === trId).length; }
+        function getExistingRegistrationForCurrentUser() {
+            if (!currentUser) return null;
+            if (currentUser.email) { const byEmail = registrationsLog.find(r => r.email && r.email.toLowerCase() === currentUser.email.toLowerCase()); if (byEmail) return byEmail; }
+            if (currentUser.userId) { const byUid = registrationsLog.find(r => r.userId && r.userId === currentUser.userId); if (byUid) return byUid; }
+            return null;
+        }
+        function isPhoneOrPartnerAlreadyRegistered(phone, partnerPhone = '') {
+            const cleanP = normalizePhone(phone); const cleanPartner = normalizePhone(partnerPhone);
+            return registrationsLog.some(r => { const existingPhones = [normalizePhone(r.phone), normalizePhone(r.partnerPhone)].filter(Boolean); return (cleanP && existingPhones.includes(cleanP)) || (cleanPartner && existingPhones.includes(cleanPartner)); });
+        }
+        function renderTournaments() {
+            const grid = document.getElementById('tournaments-grid'); const countEl = document.getElementById('tournaments-count'); if (!grid) return;
+            if (countEl) countEl.textContent = tournaments.length; syncAlertVisibility();
+            const isLoggedIn = Boolean(currentUser && currentUser.email); const existingUserReg = getExistingRegistrationForCurrentUser();
+            grid.innerHTML = tournaments.map(tr => {
+                const title = currentLang === 'ar' ? tr.titleAr : (tr.titleEn || tr.titleAr); const desc = currentLang === 'ar' ? tr.descAr : (tr.descEn || tr.descAr);
+                const tag = currentLang === 'ar' ? tr.tagAr : (tr.tagEn || tr.tagAr); const isBaloot = tr.type === 'baloot';
+                const maxSlots = Number(tr.maxSlots) || 16; const registered = getTournamentCount(tr.id); const isFull = registered >= maxSlots;
+                const alreadyInAnyTournament = Boolean(existingUserReg); const iconClass = isBaloot ? 'fa-clone' : (tr.icon || 'fa-gamepad');
+                const reqHint = isBaloot ? (currentLang === 'ar' ? 'يتطلب: تسجيل الدخول بحساب + اسمك ورقم جوالك + اسم ورقم جوال خويك' : 'Requires: Account login + your name & phone + partner name & phone') : (currentLang === 'ar' ? 'يتطلب: تسجيل الدخول بحساب + اسمك ورقم جوالك فقط' : 'Requires: Account login + your name & phone only');
+                let btnHtml = !isLoggedIn
+                    ? `<button type="button" onclick="openApplyModal('${tr.id}')" class="flex-1 py-3 px-5 rounded-xl text-sm font-black transition shadow-lg bg-white/10 hover:bg-[#d9a760] hover:text-[#140e09] border border-amber-400/40 text-amber-200"><i class="fa-solid fa-right-to-bracket me-1.5"></i>${currentLang === 'ar' ? 'سجّل دخولك للتقديم' : 'Login to Apply'}</button>`
+                    : alreadyInAnyTournament ? `<button type="button" disabled class="flex-1 py-3 px-5 rounded-xl text-sm font-black bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 cursor-not-allowed"><i class="fa-solid fa-circle-check me-1.5"></i>${currentLang === 'ar' ? 'أنت مسجل في بطولة' : 'Already Registered'}</button>`
+                    : isFull ? `<button type="button" disabled class="flex-1 py-3 px-5 rounded-xl text-sm font-black bg-white/10 text-slate-500 cursor-not-allowed"><i class="fa-solid fa-lock me-1.5"></i>${currentLang === 'ar' ? 'اكتمل العدد' : 'Full'}</button>`
+                    : `<button type="button" onclick="openApplyModal('${tr.id}')" class="flex-1 py-3 px-5 rounded-xl text-sm font-black transition shadow-lg bg-[#d9a760] hover:bg-[#e6be82] text-[#140e09]"><i class="fa-solid fa-paper-plane me-1.5"></i>${currentLang === 'ar' ? 'قدّم الآن' : 'Apply Now'}</button>`;
+                return `<div class="falcon-card rounded-3xl p-6 flex flex-col justify-between gap-5 text-start"><div><div class="flex items-center justify-between gap-2 mb-4"><span class="text-xs font-extrabold px-3 py-1 rounded-full ${isBaloot ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-amber-500/15 text-amber-200 border border-amber-400/30'}">${tag}</span><div class="flex items-center gap-2"><span class="text-[11px] font-black px-2.5 py-1 rounded-full ${isFull ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30' : 'bg-amber-500/15 text-amber-200 border border-amber-400/30'}">${currentLang === 'ar' ? `المسجلون: ${registered}/${maxSlots}` : `Slots: ${registered}/${maxSlots}`}</span><div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 text-base"><i class="fa-solid ${iconClass}"></i></div></div></div><h3 class="text-xl font-black text-white mb-2">${title}</h3><p class="text-sm text-stone-300 leading-relaxed mb-3">${desc}</p>${tr.startTime ? `<div class="text-xs font-extrabold text-amber-200 mb-3"><i class="fa-regular fa-clock me-1"></i> ${currentLang === 'ar' ? 'الموعد:' : 'Time:'} ${tr.startTime}</div>` : ''}<div class="text-xs font-bold text-amber-200/90 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5"><i class="fa-solid fa-circle-info text-amber-300 me-1.5"></i> ${reqHint}</div></div><div class="flex items-center gap-2 pt-2">${btnHtml}${isStaff() ? `<button type="button" onclick="deleteTournament('${tr.id}')" class="px-3.5 py-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}</div></div>`;
+            }).join('');
+        }
+        function openApplyModal(tournamentId) {
+            if (!requireAuthenticatedAccount('التسجيل في البطولة', 'join a tournament')) return;
+            const existing = getExistingRegistrationForCurrentUser();
+            if (existing) { showToast(currentLang === 'ar' ? `أنت مسجل في بطولة (${existing.tournamentTitle}).` : 'Already registered.', 'warn'); return; }
+            const tr = tournaments.find(item => item.id === tournamentId); if (!tr) return;
+            document.getElementById('apply-tournament-id').value = tr.id; document.getElementById('apply-tournament-type').value = tr.type;
+            document.getElementById('apply-modal-title').textContent = currentLang === 'ar' ? tr.titleAr : (tr.titleEn || tr.titleAr);
+            document.getElementById('apply-name').value = currentUser?.name || ''; document.getElementById('apply-phone').value = '';
+            const partnerBox = document.getElementById('baloot-partner-fields');
+            const partnerNameInput = document.getElementById('apply-partner-name'); const partnerPhoneInput = document.getElementById('apply-partner-phone');
+            if (tr.type === 'baloot') { partnerBox.classList.remove('hidden'); partnerNameInput.required = true; partnerPhoneInput.required = true; }
+            else { partnerBox.classList.add('hidden'); partnerNameInput.required = false; partnerPhoneInput.required = false; }
+            const modal = document.getElementById('apply-modal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function closeApplyModal() { const modal = document.getElementById('apply-modal'); if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } }
+        async function submitTournamentApplication(e) {
+            e.preventDefault(); if (!requireAuthenticatedAccount('التسجيل في البطولة', 'join a tournament')) { closeApplyModal(); return; }
+            const tr = tournaments.find(item => item.id === document.getElementById('apply-tournament-id').value); if (!tr) return;
+            const name = document.getElementById('apply-name').value.trim(); const phone = document.getElementById('apply-phone').value.trim();
+            const partnerName = document.getElementById('apply-partner-name').value.trim(); const partnerPhone = document.getElementById('apply-partner-phone').value.trim();
+            if (!name || !phone || (tr.type === 'baloot' && (!partnerName || !partnerPhone))) return;
+            if (isPhoneOrPartnerAlreadyRegistered(phone, tr.type === 'baloot' ? partnerPhone : '')) { showToast(currentLang === 'ar' ? 'هذا الرقم مسجل مسبقاً.' : 'Already registered.', 'warn'); return; }
+            registrationsLog.unshift({ id: 'REG-' + Date.now().toString().slice(-6), userId: currentUser.id, tournamentId: tr.id, tournamentType: tr.type, tournamentTitle: currentLang === 'ar' ? tr.titleAr : (tr.titleEn || tr.titleAr), startTime: tr.startTime || '', name, phone, partnerName: tr.type === 'baloot' ? partnerName : '', partnerPhone: tr.type === 'baloot' ? partnerPhone : '', email: currentUser.email, confirmedBy: '', submittedAt: formatSaudiTime() });
+            await syncStateToCloud(); updateDashboardStats(); renderTournaments(); closeApplyModal();
+            showToast(currentLang === 'ar' ? 'تم تسجيل تقديمك بنجاح.' : 'Application submitted.', 'success');
+        }
+        async function confirmRegistrationContact(regId) {
+            if (!isStaff() || !currentUser) return; const reg = registrationsLog.find(r => r.id === regId); if (!reg) return;
+            const finalSchedule = (prompt(currentLang === 'ar' ? 'اكتب أو أكد موعد بداية البطولة:' : 'Confirm start time:', reg.startTime || 'الموعد المعلن') || reg.startTime || '').trim();
+            registrationsLog = registrationsLog.map(r => r.id === regId ? { ...r, confirmedBy: currentUser.name, startTime: finalSchedule } : r);
+            await syncStateToCloud(); renderDashboardTab('registrations');
+            const msg = buildTournamentReadyMessage({ ...reg, startTime: finalSchedule }, finalSchedule);
+            await copyReadyMessage(msg); openDirectWhatsApp(reg.phone, msg);
+        }
+        function openBookingModal(defaultZone = 'غرفة خاصة') {
+            if (!requireAuthenticatedAccount('حجز غرفة أو جلسة', 'book a room or session')) return;
+            const sel = document.getElementById('book-zone'); if (sel) sel.value = defaultZone;
+            const nameInp = document.getElementById('book-name'); if (nameInp && currentUser?.name) nameInp.value = currentUser.name;
+            const m = document.getElementById('booking-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeBookingModal() { const m = document.getElementById('booking-modal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+        async function submitLoungeBooking(e) {
+            e.preventDefault(); if (!requireAuthenticatedAccount('حجز غرفة أو جلسة', 'book a room or session')) { closeBookingModal(); return; }
+            const zone = document.getElementById('book-zone').value; const name = document.getElementById('book-name').value.trim();
+            const phone = document.getElementById('book-phone').value.trim(); const time = document.getElementById('book-time').value.trim();
+            const hours = Math.max(1, Math.min(24, Number(document.getElementById('book-hours').value || 1)));
+            bookingsLog.unshift(normalizeBookingItem({ id: 'BK-' + Date.now().toString().slice(-5), userId: currentUser.id, email: currentUser.email, zone, name, phone, time, hours, status: 'pending', slotDeducted: false, timerRunning: false, timerStartedAt: 0, timerDurationSec: hours * 3600, timerExpiredNotified: false, createdAt: formatSaudiTime() }));
+            await syncStateToCloud(); updateDashboardStats(); closeBookingModal();
+            showToast(currentLang === 'ar' ? `تم تسجيل حجز (${zone}) بحالة معلق` : `Booking added`, 'success');
+        }
+        function matchZoneForBooking(zoneName) {
+            const zLower = String(zoneName || '').toLowerCase();
+            if (zLower.includes('بلوت') || zLower.includes('baloot')) return loungeZones.find(z => z.id === 'baloot') || null;
+            if (zLower.includes('pc') || zLower.includes('كمبيوتر')) return loungeZones.find(z => z.id === 'pc') || null;
+            if (zLower.includes('بلايستيشن') || zLower.includes('playstation')) return loungeZones.find(z => z.id === 'ps') || null;
+            return loungeZones.find(z => z.id === 'rooms') || null;
+        }
+        async function sendDepositRequestForBooking(bookingId) {
+            if (!isStaff()) return; const bk = bookingsLog.find(b => b.id === bookingId); if (!bk) return;
+            bookingsLog = bookingsLog.map(b => b.id === bookingId ? { ...b, status: 'awaiting_deposit', depositSentAt: formatSaudiTime() } : b);
+            await syncStateToCloud(); renderDashboardTab('bookings');
+            const msg = buildBookingDepositMessage(bk); await copyReadyMessage(msg); openDirectWhatsApp(bk.phone, msg);
+        }
+        async function markBookingPaidAndBooked(bookingId) {
+            if (!isStaff()) return; const bk = bookingsLog.find(b => b.id === bookingId); if (!bk) return;
+            const matchedZone = matchZoneForBooking(bk.zone);
+            bookingsLog = bookingsLog.map(b => {
+                if (b.id !== bookingId) return b;
+                let deducted = Boolean(b.slotDeducted);
+                if (!deducted && matchedZone && Number(matchedZone.availableCount) > 0) {
+                    loungeZones = loungeZones.map(z => z.id === matchedZone.id ? { ...z, availableCount: Math.max(0, Number(z.availableCount) - 1) } : z);
+                    deducted = true;
+                }
+                return { ...b, status: 'confirmed', slotDeducted: deducted, confirmedAt: formatSaudiTime() };
+            });
+            await syncStateToCloud(); renderLoungeStatus(); renderDashboardTab('bookings');
+            const msg = buildBookingConfirmedMessage(bk); await copyReadyMessage(msg); openDirectWhatsApp(bk.phone, msg);
+        }
+        async function deleteBookingEntry(bookingId) { if (!isStaff()) return; bookingsLog = bookingsLog.filter(b => b.id !== bookingId); await syncStateToCloud(); updateDashboardStats(); renderDashboardTab('bookings'); }
+        async function deleteTournament(id) {
+            if (!isStaff()) return; const target = tournaments.find(item => item.id === id); if (!target || !confirm(currentLang === 'ar' ? 'هل أنت متأكد من حذف هذه البطولة؟' : 'Delete?')) return;
+            tournaments = tournaments.filter(item => item.id !== id); await syncStateToCloud(); renderTournaments(); renderEventCountdownBanner(); updateDashboardStats();
+        }
+        async function addNewTournament(e) {
+            e.preventDefault(); if (!isStaff()) return;
+            const titleAr = document.getElementById('new-tr-title-ar').value.trim(); const type = document.getElementById('new-tr-type').value;
+            const maxSlots = Math.max(2, parseInt(document.getElementById('new-tr-slots').value || '16', 10));
+            const startTime = (document.getElementById('new-tr-time')?.value || '').trim(); const descAr = document.getElementById('new-tr-desc-ar').value.trim();
+            const isBaloot = type === 'baloot';
+            tournaments.push({ id: 'tr-' + Date.now(), type, maxSlots, startTime: startTime || 'يُحدد مع المتسابقين', titleAr, titleEn: titleAr, descAr: descAr || (isBaloot ? 'بطولة بلوت في ديوانية مرقاب — يتطلب بياناتك وبيانات خويك.' : 'بطولة في ديوانية مرقاب — يتطلب اسمك ورقم جوالك.'), descEn: descAr || 'Mirqab Lounge Tournament', tagAr: isBaloot ? 'بلوت (خويين)' : 'بطولة', tagEn: isBaloot ? 'Baloot Duo' : 'Tournament', icon: isBaloot ? 'fa-clone' : 'fa-trophy' });
+            await syncStateToCloud(); e.target.reset(); renderTournaments(); renderEventCountdownBanner(); updateDashboardStats(); renderDashboardTab('tournaments');
+        }
+        async function addChampionWinner(e) { e.preventDefault(); if (!isStaff()) return; championsList.unshift({ id: 'c-' + Date.now(), tournament: document.getElementById('champ-tournament').value.trim(), winner: document.getElementById('champ-winner').value.trim(), note: document.getElementById('champ-note').value.trim() }); await syncStateToCloud(); e.target.reset(); renderChampions(); renderDashboardTab('champions'); }
+        async function deleteChampionWinner(champId) { if (!isStaff()) return; championsList = championsList.filter(c => c.id !== champId); await syncStateToCloud(); renderChampions(); renderDashboardTab('champions'); }
+        async function updateLoungeZone(zoneId, availableCount, totalCount, open) {
+            if (!isStaff()) return;
+            loungeZones = loungeZones.map(z => z.id !== zoneId ? z : { ...z, totalCount: Math.max(1, parseInt(totalCount || z.totalCount || '1', 10) || 1), availableCount: Math.max(0, Math.min(Math.max(1, parseInt(totalCount || z.totalCount || '1', 10) || 1), parseInt(availableCount || '0', 10) || 0)), open: Boolean(open) });
+            await syncStateToCloud(); renderLoungeStatus(); renderDashboardTab('lounge');
+        }
+        async function saveRedOffersConfig(e) { e.preventDefault(); if (!isStaff()) return; redOffersConfig = { enabled: Boolean(document.getElementById('red-offer-enabled').checked), messages: (document.getElementById('red-offer-messages').value || '').split('\n').map(s => s.trim()).filter(Boolean) }; await syncStateToCloud(); renderRedOffersBanner(); }
+        async function deleteRegistrationEntry(regId) { if (!isStaff()) return; registrationsLog = registrationsLog.filter(r => r.id !== regId); await syncStateToCloud(); updateDashboardStats(); renderTournaments(); renderDashboardTab('registrations'); }
+        function updateDashboardStats() {
+            const vEl = document.getElementById('stat-visitors'); const rEl = document.getElementById('stat-registrations'); const bEl = document.getElementById('stat-bookings'); const uEl = document.getElementById('stat-users');
+            if (vEl) vEl.textContent = visitorsCount; if (rEl) rEl.textContent = registrationsLog.length; if (bEl) bEl.textContent = bookingsLog.length; if (uEl) uEl.textContent = users.length;
+        }
+        async function openDashboardModal(tab = 'registrations') { if (!isStaff()) return; activeDashTab = tab; await loadStateFromCloud(); updateDashboardStats(); renderDashboardSidebar(); renderDashboardTab(tab); const m = document.getElementById('dashboard-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+        function closeDashboardModal() { const m = document.getElementById('dashboard-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function renderDashboardSidebar() {
+            const navItems = [
+                { id: 'registrations', icon: 'fa-clipboard-list', label: currentLang === 'ar' ? 'سجل التقديمات (Log)' : 'Registrations Log' },
+                { id: 'bookings', icon: 'fa-calendar-check', label: currentLang === 'ar' ? 'سجل الحجوزات والتايمر' : 'Bookings & Timer Log' },
+                { id: 'rules', icon: 'fa-scroll', label: currentLang === 'ar' ? 'إدارة القوانين' : 'Rules Manager' },
+                { id: 'feedbacks', icon: 'fa-comment-dots', label: currentLang === 'ar' ? `التقييمات والاقتراحات (${feedbacksLog.length})` : `Feedback & Suggestions (${feedbacksLog.length})` },
+                { id: 'champions', icon: 'fa-award', label: currentLang === 'ar' ? 'الفائزون / الأبطال' : 'Champions / Winners' },
+                { id: 'lounge', icon: 'fa-signal', label: currentLang === 'ar' ? 'حالة الصالة والغرف' : 'Lounge Status' },
+                { id: 'tournaments', icon: 'fa-trophy', label: currentLang === 'ar' ? 'البطولات والعدّاد والعروض' : 'Tournaments, Timer & Offers' },
+                { id: 'socials', icon: 'fa-share-nodes', label: currentLang === 'ar' ? 'رقم المحل والتواصل' : 'Shop Number & Socials' },
+                { id: 'users', icon: 'fa-users', label: currentLang === 'ar' ? 'المستخدمون والرتب' : 'Users & Roles' }
+            ];
+            const sidebar = document.getElementById('dash-sidebar'); if (!sidebar) return;
+            sidebar.innerHTML = navItems.map(item => `<button type="button" onclick="selectDashTab('${item.id}')" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-extrabold transition text-start ${activeDashTab === item.id ? 'bg-[#d9a760] text-[#140e09]' : 'text-slate-300 hover:bg-white/10'}"><i class="fa-solid ${item.icon} w-4 text-center"></i><span class="flex-1">${item.label}</span></button>`).join('');
+        }
+        function selectDashTab(tab) { activeDashTab = tab; renderDashboardSidebar(); renderDashboardTab(tab); }
+        function getBookingStatusBadge(status) {
+            if (status === 'confirmed') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">${currentLang === 'ar' ? 'محجوز ومؤكد' : 'Booked'}</span>`;
+            if (status === 'awaiting_deposit') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/35">${currentLang === 'ar' ? 'معلق — بانتظار التحويل' : 'Pending — Awaiting Deposit'}</span>`;
+            return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-sky-500/20 text-sky-300 border border-sky-400/35">${currentLang === 'ar' ? 'معلق' : 'Pending'}</span>`;
+        }
         function renderDashboardTab(tab) {
-            if (typeof updateDashboardStats === 'function') updateDashboardStats();
-            const content = document.getElementById('dashboard-content'); if (!content) return;
-            const ownerCheck = typeof isOwner === 'function' ? isOwner() : false;
-            const canManageRoles = typeof canAssignRoles === 'function' ? canAssignRoles() : false;
+            updateDashboardStats(); const content = document.getElementById('dashboard-content'); if (!content) return;
             if (tab === 'registrations') {
                 content.innerHTML = registrationsLog.length ? registrationsLog.map(r => {
                     const tr = tournaments.find(t => t.id === r.tournamentId); const sched = r.startTime || tr?.startTime || 'الموعد المعلن للبطولة';
@@ -1040,14 +1193,13 @@
             } else if (tab === 'bookings') {
                 content.innerHTML = bookingsLog.length ? bookingsLog.map(b => {
                     const remSec = getRemainingBookingSeconds(b); const isExpired = b.timerRunning && remSec <= 0;
-                    const badge = typeof getBookingStatusBadge === 'function' ? getBookingStatusBadge(b.status) : '';
-                    return `<div class="bg-white/5 border ${isExpired ? 'border-rose-500/50' : 'border-white/10'} rounded-2xl p-4 text-xs space-y-2.5 text-start"><div class="flex flex-wrap items-center justify-between gap-2 font-bold"><div class="flex items-center gap-2"><span class="text-amber-300 font-black">${b.zone} (${b.hours} س)</span>${badge}</div><span class="text-slate-400">${b.createdAt}</span></div><div class="text-white font-bold">${b.name} — <span class="text-amber-200">${b.phone}</span></div><div>${b.timerRunning ? `<span id="bk-countdown-${b.id}" class="font-mono text-sm font-black px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300">${formatCountdownHMS(remSec)}</span> <button type="button" onclick="stopBookingCustomerTimer('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 text-[11px] font-bold">إيقاف</button>` : `<button type="button" onclick="startBookingCustomerTimer('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-black text-xs">بدأ الوقت</button>`}</div><div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10"><div class="flex flex-wrap items-center gap-2">${b.status !== 'confirmed' ? `<button type="button" onclick="sendDepositRequestForBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-extrabold">طلب العربون</button><button type="button" onclick="markBookingPaidAndBooked('${b.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold">تأكيد الحجز</button>` : `<span class="text-emerald-300 font-bold">مؤكد</span>`}</div><button type="button" onclick="deleteBookingEntry('${b.id}')" class="text-red-400 font-bold">حذف</button></div></div>`;
+                    return `<div class="bg-white/5 border ${isExpired ? 'border-rose-500/50' : 'border-white/10'} rounded-2xl p-4 text-xs space-y-2.5 text-start"><div class="flex flex-wrap items-center justify-between gap-2 font-bold"><div class="flex items-center gap-2"><span class="text-amber-300 font-black">${b.zone} (${b.hours} س)</span>${getBookingStatusBadge(b.status)}</div><span class="text-slate-400">${b.createdAt}</span></div><div class="text-white font-bold">${b.name} — <span class="text-amber-200">${b.phone}</span></div><div>${b.timerRunning ? `<span id="bk-countdown-${b.id}" class="font-mono text-sm font-black px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300">${formatCountdownHMS(remSec)}</span> <button type="button" onclick="stopBookingCustomerTimer('${b.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 text-[11px] font-bold">إيقاف</button>` : `<button type="button" onclick="startBookingCustomerTimer('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-black text-xs">بدأ الوقت</button>`}</div><div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10"><div class="flex flex-wrap items-center gap-2">${b.status !== 'confirmed' ? `<button type="button" onclick="sendDepositRequestForBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#d9a760] text-[#140e09] font-extrabold">طلب العربون</button><button type="button" onclick="markBookingPaidAndBooked('${b.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold">تأكيد الحجز</button>` : `<span class="text-emerald-300 font-bold">مؤكد</span>`}</div><button type="button" onclick="deleteBookingEntry('${b.id}')" class="text-red-400 font-bold">حذف</button></div></div>`;
                 }).join('') : `<div class="text-center py-8 text-slate-400 text-sm">لا توجد حجوزات مسجلة بعد.</div>`;
             } else if (tab === 'rules') {
                 const rules = Array.isArray(customRules) && customRules.length ? customRules : DEFAULT_RULES;
                 content.innerHTML = `<div class="fc-extra-box" style="margin-top:0;"><div class="fc-extra-title"><span>إدارة قوانين ديوانية مرقاب (${rules.length})</span><button type="button" class="fc-btn-dark" onclick="resetDefaultRulesFromPanel()">استعادة الافتراضي</button></div><div class="fc-grid-2" style="margin-bottom:10px;"><input type="text" id="fc-new-rule-title" class="fc-input" placeholder="عنوان القانون"><input type="text" id="fc-new-rule-text" class="fc-input" placeholder="نص القانون"></div><button type="button" class="fc-btn-gold" style="margin-bottom:14px;" onclick="addRuleFromPanel()">+ إضافة قانون</button>${rules.map((r, idx) => `<div class="fc-rule-edit-item"><div class="fc-grid-2" style="margin-bottom:8px;"><input type="text" id="fc-rule-title-${idx}" class="fc-input" value="${escapeHtml(r.title)}"><input type="text" id="fc-rule-text-${idx}" class="fc-input" value="${escapeHtml(r.text)}"></div><div style="display:flex;gap:8px;"><button type="button" class="fc-btn-dark" onclick="saveEditedRuleFromPanel(${idx})">حفظ</button><button type="button" class="fc-btn-danger" onclick="deleteRuleFromPanel(${idx})">حذف</button></div></div>`).join('')}</div>`;
             } else if (tab === 'feedbacks') {
-                content.innerHTML = feedbacksLog.length ? feedbacksLog.map(f => `<div class="fc-feedback-card"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;"><strong style="font-size:12px;color:#e6be82;">${escapeHtml(f.type)} — ${escapeHtml(f.name)} (${escapeHtml(f.rating)}/5)</strong>${ownerCheck ? `<button type="button" class="fc-btn-danger" onclick="deleteFeedbackFromPanel(${f.id})">حذف</button>` : ''}</div><div style="font-size:12px;color:#e2e8f0;">${escapeHtml(f.message)}</div></div>`).join('') : `<div class="text-center py-8 text-slate-400 text-sm">لا توجد تقييمات أو اقتراحات حتى الآن.</div>`;
+                content.innerHTML = feedbacksLog.length ? feedbacksLog.map(f => `<div class="fc-feedback-card"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;"><strong style="font-size:12px;color:#e6be82;">${escapeHtml(f.type)} — ${escapeHtml(f.name)} (${escapeHtml(f.rating)}/5)</strong>${isOwner() ? `<button type="button" class="fc-btn-danger" onclick="deleteFeedbackFromPanel(${f.id})">حذف</button>` : ''}</div><div style="font-size:12px;color:#e2e8f0;">${escapeHtml(f.message)}</div></div>`).join('') : `<div class="text-center py-8 text-slate-400 text-sm">لا توجد تقييمات أو اقتراحات حتى الآن.</div>`;
             } else if (tab === 'champions') {
                 content.innerHTML = `<form onsubmit="addChampionWinner(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start"><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><input type="text" id="champ-tournament" required placeholder="اسم البطولة" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="champ-winner" required placeholder="اسم الفائز" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="champ-note" placeholder="ملاحظة" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"></div><button type="submit" class="px-5 py-2 rounded-xl bg-[#d9a760] text-[#140e09] text-xs font-extrabold">إضافة الفائز</button></form>${championsList.map(c => `<div class="flex items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-2xl p-3.5 text-xs text-start"><div><div class="font-black text-amber-300">${c.tournament}</div><div class="font-bold text-white">${c.winner}</div></div><button type="button" onclick="deleteChampionWinner('${c.id}')" class="text-red-400 font-bold">حذف</button></div>`).join('')}`;
             } else if (tab === 'lounge') {
@@ -1055,50 +1207,28 @@
             } else if (tab === 'tournaments') {
                 const cd = countdownConfig || { enabled: false, title: 'بطولة ديوانية مرقاب القادمة', target: '' };
                 content.innerHTML = `
-                    <form onsubmit="addNewTournament(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start"><div class="grid grid-cols-1 sm:grid-cols-4 gap-3"><input type="text" id="new-tr-title-ar" required placeholder="اسم البطولة" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><select id="new-tr-type" class="bg-black border border-white/20 rounded-xl px-3 py-2 text-xs text-white"><option value="solo">فردية</option><option value="baloot">بلوت</option></select><input type="number" id="new-tr-slots" min="2" max="128" value="16" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="new-tr-time" placeholder="الموعد" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"></div><input type="text" id="new-tr-desc-ar" placeholder="وصف مختصر" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><button type="submit" class="px-5 py-2 rounded-xl bg-[#d9a760] text-[#140e09] text-xs font-extrabold">إضافة البطولة</button></form>
+                    <form onsubmit="addNewTournament(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start"><div class="grid grid-cols-1 sm:grid-cols-4 gap-3"><input type="text" id="new-tr-title-ar" required placeholder="اسم البطولة" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><select id="new-tr-type" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><option value="solo">فردية</option><option value="baloot">بلوت</option></select><input type="number" id="new-tr-slots" min="2" max="128" value="16" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="new-tr-time" placeholder="الموعد" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"></div><input type="text" id="new-tr-desc-ar" placeholder="وصف مختصر" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><button type="submit" class="px-5 py-2 rounded-xl bg-[#d9a760] text-[#140e09] text-xs font-extrabold">إضافة البطولة</button></form>
                     <form onsubmit="saveCountdownFromPanel(event)" class="bg-white/5 border border-amber-500/25 rounded-2xl p-4 space-y-3 text-start"><div class="flex items-center justify-between"><span class="text-xs font-extrabold text-amber-300">العدّاد التنازلي</span><label class="inline-flex items-center gap-2 text-xs font-bold text-white"><input type="checkbox" id="fc-cd-enabled" ${cd.enabled ? 'checked' : ''} class="w-4 h-4 accent-amber-500"><span>تفعيل</span></label></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="text" id="fc-cd-title" value="${escapeHtml(cd.title)}" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="datetime-local" id="fc-cd-target" value="${escapeHtml(cd.target)}" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"></div><button type="submit" class="px-5 py-2 rounded-xl bg-[#d9a760] text-[#140e09] text-xs font-extrabold">حفظ العدّاد</button></form>
                     <form onsubmit="saveRedOffersConfig(event)" class="bg-white/5 border border-red-500/25 rounded-2xl p-4 space-y-3 text-start"><div class="flex items-center justify-between"><span class="text-xs font-extrabold text-red-300">الشريط الأحمر للعروض</span><label class="inline-flex items-center gap-2 text-xs font-bold text-white"><input type="checkbox" id="red-offer-enabled" ${redOffersConfig.enabled ? 'checked' : ''} class="w-4 h-4 accent-red-500"><span>تفعيل</span></label></div><textarea id="red-offer-messages" rows="2" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white">${(redOffersConfig.messages || []).join('\n')}</textarea><button type="submit" class="px-5 py-2 rounded-xl bg-red-600 text-white text-xs font-extrabold">حفظ الشريط الأحمر</button></form>`;
             } else if (tab === 'socials') {
                 content.innerHTML = `<form onsubmit="saveSocialLinks(event)" class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-start"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="text" id="soc-shop-phone" value="${storeLinks.shopPhone || storeLinks.phone || ''}" placeholder="رقم المحل" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="soc-whatsapp" value="${storeLinks.whatsapp || ''}" placeholder="واتساب" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"></div><input type="text" id="soc-deposit-note" value="${storeLinks.depositNote || ''}" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="text" id="soc-snapchat" value="${storeLinks.snapchat || ''}" placeholder="سناب" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><input type="text" id="soc-tiktok" value="${storeLinks.tiktok || ''}" placeholder="تيك توك" class="bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"></div><input type="text" id="soc-maps" value="${storeLinks.maps || ''}" placeholder="الموقع" class="w-full bg-black border border-white/20 rounded-xl px-3.5 py-2 text-xs text-white"><button type="submit" class="px-5 py-2.5 rounded-xl bg-[#d9a760] text-[#140e09] text-xs font-extrabold">حفظ الروابط</button></form>`;
             } else if (tab === 'users') {
-                const badgeFn = typeof getRoleBadgeText === 'function' ? getRoleBadgeText : (r => r);
+                const canManageRoles = canAssignRoles(); const actorIsOwner = isOwner();
                 content.innerHTML = users.length ? users.map(u => {
-                    const targetIsOwner = typeof isOwnerAccountObj === 'function' ? isOwnerAccountObj(u) : false;
-                    const targetRole = targetIsOwner ? 'owner' : (u.role || 'user');
-                    const targetSuspended = !targetIsOwner && Boolean(u.suspended);
-                    return `<div class="flex flex-wrap items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-2xl p-3.5 text-xs"><div class="text-start"><div class="font-bold text-white">${u.name} <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 text-[10px]">${badgeFn(targetRole)}</span></div><div class="text-slate-400">${u.email || ''}</div></div><div class="flex items-center gap-2">${(canManageRoles && !targetIsOwner && (ownerCheck || targetRole !== 'manager')) ? `<select onchange="setUserRole('${u.id}', this.value)" class="bg-black border border-white/20 rounded-xl px-2.5 py-1.5 text-xs text-white font-bold"><option value="user" ${targetRole === 'user' ? 'selected' : ''}>${badgeFn('user')}</option><option value="moderator" ${targetRole === 'moderator' ? 'selected' : ''}>${badgeFn('moderator')}</option>${ownerCheck ? `<option value="manager" ${targetRole === 'manager' ? 'selected' : ''}>${badgeFn('manager')}</option>` : ''}</select>${(ownerCheck && targetSuspended) ? `<button type="button" onclick="restoreUserPermissions('${u.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-extrabold">إعادة تفعيل</button>` : ''}` : `<span class="text-slate-400 text-[11px]">${u.lastLogin || '-'}</span>`}</div></div>`;
+                    const targetIsOwner = isOwnerAccountObj(u); const targetRole = targetIsOwner ? 'owner' : (u.role || 'user'); const targetSuspended = !targetIsOwner && Boolean(u.suspended);
+                    return `<div class="flex flex-wrap items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-2xl p-3.5 text-xs"><div class="text-start"><div class="font-bold text-white">${u.name} <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 text-[10px]">${getRoleBadgeText(targetRole)}</span></div><div class="text-slate-400">${u.email || ''}</div></div><div class="flex items-center gap-2">${(canManageRoles && !targetIsOwner && (actorIsOwner || targetRole !== 'manager')) ? `<select onchange="setUserRole('${u.id}', this.value)" class="bg-black border border-white/20 rounded-xl px-2.5 py-1.5 text-xs text-white font-bold"><option value="user" ${targetRole === 'user' ? 'selected' : ''}>${getRoleBadgeText('user')}</option><option value="moderator" ${targetRole === 'moderator' ? 'selected' : ''}>${getRoleBadgeText('moderator')}</option>${actorIsOwner ? `<option value="manager" ${targetRole === 'manager' ? 'selected' : ''}>${getRoleBadgeText('manager')}</option>` : ''}</select>${(actorIsOwner && targetSuspended) ? `<button type="button" onclick="restoreUserPermissions('${u.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-extrabold">إعادة تفعيل</button>` : ''}` : `<span class="text-slate-400 text-[11px]">${u.lastLogin || '-'}</span>`}</div></div>`;
                 }).join('') : `<div class="text-center py-6 text-slate-400 text-sm">لا يوجد مستخدمون مسجلون بعد.</div>`;
             }
         }
-
         function switchAuthMode(mode) {
-            authMode = mode;
-            const loginBtn = document.getElementById('mode-login-btn');
-            const signupBtn = document.getElementById('mode-signup-btn');
-            const nameGroup = document.getElementById('signup-name-group');
-            const title = document.getElementById('auth-modal-title');
-            const submitBtn = document.getElementById('auth-submit-btn');
-            const forgotWrap = document.getElementById('forgot-wrap');
-            const forgotBox = document.getElementById('forgot-box');
-            const isLogin = mode === 'login';
-            if (isLogin) {
-                loginBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]';
-                signupBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300';
-                nameGroup.classList.add('hidden');
-                title.textContent = currentLang === 'ar' ? 'تسجيل الدخول' : 'Login';
-                submitBtn.textContent = currentLang === 'ar' ? 'دخول' : 'Login';
-            } else {
-                signupBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]';
-                loginBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300';
-                nameGroup.classList.remove('hidden');
-                title.textContent = currentLang === 'ar' ? 'إنشاء حساب جديد' : 'Create Account';
-                submitBtn.textContent = currentLang === 'ar' ? 'إنشاء الحساب' : 'Sign Up';
-            }
-            forgotWrap?.classList.toggle('hidden', !isLogin);
-            if (!isLogin) forgotBox?.classList.add('hidden');
+            authMode = mode; const loginBtn = document.getElementById('mode-login-btn'); const signupBtn = document.getElementById('mode-signup-btn');
+            const nameGroup = document.getElementById('signup-name-group'); const title = document.getElementById('auth-modal-title'); const submitBtn = document.getElementById('auth-submit-btn');
+            const forgotWrap = document.getElementById('forgot-wrap'); const forgotBox = document.getElementById('forgot-box'); const isLogin = mode === 'login';
+            if (isLogin) { loginBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]'; signupBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300'; nameGroup.classList.add('hidden'); title.textContent = currentLang === 'ar' ? 'تسجيل الدخول' : 'Login'; submitBtn.textContent = currentLang === 'ar' ? 'دخول' : 'Login'; }
+            else { signupBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]'; loginBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300'; nameGroup.classList.remove('hidden'); title.textContent = currentLang === 'ar' ? 'إنشاء حساب جديد' : 'Create Account'; submitBtn.textContent = currentLang === 'ar' ? 'إنشاء الحساب' : 'Sign Up'; }
+            forgotWrap?.classList.toggle('hidden', !isLogin); if (!isLogin) forgotBox?.classList.add('hidden');
             document.getElementById('pw-rules')?.classList.toggle('hidden', isLogin);
         }
-
         function checkPasswordRules(pw) {
             const rules = {
                 len: pw.length >= 8,
@@ -1125,6 +1255,8 @@
         document.getElementById('auth-password')?.addEventListener('input', (e) => {
             checkPasswordRules(e.target.value);
         });
+
+        let forgotCooldownId = null;
 
         function resetAuthViews(mode = 'login') {
             const form = document.querySelector('#login-modal form');
@@ -1156,24 +1288,15 @@
 
         function startForgotCooldown(seconds = 60) {
             const btn = document.getElementById('forgot-send');
-            const timerEl = document.getElementById('forgot-timer');
             if (!btn) return;
             clearInterval(forgotCooldownId);
             let left = seconds;
             const baseText = btn.dataset.baseText || btn.textContent.trim();
             btn.dataset.baseText = baseText;
 
-            const syncUi = () => {
-                btn.disabled = true;
-                btn.classList.add('opacity-50', 'cursor-not-allowed');
-                btn.textContent = `إعادة الإرسال بعد ${left}ث`;
-                if (timerEl) {
-                    timerEl.textContent = `إعادة الإرسال متاحة بعد ${left} ثانية`;
-                    timerEl.classList.remove('hidden');
-                }
-            };
-
-            syncUi();
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            btn.textContent = `إعادة الإرسال بعد ${left}ث`;
 
             forgotCooldownId = setInterval(() => {
                 left -= 1;
@@ -1182,10 +1305,9 @@
                     btn.disabled = false;
                     btn.classList.remove('opacity-50', 'cursor-not-allowed');
                     btn.textContent = baseText;
-                    if (timerEl) timerEl.classList.add('hidden');
                     return;
                 }
-                syncUi();
+                btn.textContent = `إعادة الإرسال بعد ${left}ث`;
             }, 1000);
         }
 
@@ -1207,7 +1329,7 @@
         }
 
         function upsertLocalUser(userObj) {
-            const isOwnerAcc = typeof isOwnerAccountObj === 'function' ? isOwnerAccountObj(userObj) : false;
+            const isOwnerAcc = isOwnerAccountObj(userObj);
             const idx = users.findIndex(u => (userObj.email && u.email && u.email.toLowerCase() === userObj.email.toLowerCase()) || u.id === userObj.id);
             const existing = idx >= 0 ? users[idx] : null;
             const record = { id: existing?.id || userObj.id, name: userObj.name || existing?.name || '', email: userObj.email || existing?.email || '', role: isOwnerAcc ? 'owner' : (existing?.role && existing.role !== 'owner' ? existing.role : 'user'), suspended: isOwnerAcc ? false : Boolean(existing?.suspended), lastLogin: formatSaudiTime() };
@@ -1215,7 +1337,249 @@
             syncStateToCloud(); return record;
         }
 
-        (function initForgotPasswordFlows() {
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const fullNameInput = document.getElementById('auth-name').value.trim();
+            if (!email || !supabaseClient) return;
+            if (authMode === 'signup' && password.length < 8) return;
+
+            if (authMode === 'signup') {
+                if (!checkPasswordRules(password)) {
+                    showToast(currentLang === 'ar' ? 'كلمة المرور غير مستوفية للشروط (8 أحرف، كبير، صغير، رمز)!' : 'Password must be 8+ chars with upper, lower, and symbol!', 'error');
+                    return;
+                }
+                const displayName = fullNameInput || email.split('@')[0];
+                const { data, error } = await supabaseClient.auth.signUp({
+                    email,
+                    password,
+                    options: { data: { full_name: displayName }, emailRedirectTo: window.location.href }
+                });
+                if (error) {
+                    console.error('SIGNUP ERROR:', error);
+                    showToast(error.message, 'error');
+                    return;
+                }
+                const isOwnerAcc = email.toLowerCase() === OWNER_EMAIL.toLowerCase();
+                const localUser = { id: isOwnerAcc ? OWNER_ID : (data?.user?.id || ('u_' + Date.now())), name: isOwnerAcc ? (fullNameInput || 'أبو ساره') : displayName, email };
+                if (data?.session) {
+                    const savedRec = upsertLocalUser(localUser);
+                    currentUser = { ...localUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended };
+                    localStorage.setItem('falcon_user', JSON.stringify(currentUser));
+                    closeLoginModal(); renderAuthUI(); renderTournaments();
+                    showToast(currentLang === 'ar' ? 'تم إنشاء الحساب.' : 'Account created.', 'success');
+                } else {
+                    closeLoginModal();
+                    showToast(currentLang === 'ar' ? 'تم إرسال رابط التحقق إلى إيميلك، فعّله ثم سجل دخول.' : 'Verification email sent. Confirm then sign in.', 'success');
+                }
+                return;
+            }
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error || !data?.user) { showToast(currentLang === 'ar' ? 'بيانات الدخول غير صحيحة.' : 'Invalid credentials.', 'error'); return; }
+            const supaUser = data.user; const resolvedEmail = supaUser.email || email; const isOwnerAcc = resolvedEmail.toLowerCase() === OWNER_EMAIL.toLowerCase() || supaUser.id === OWNER_ID;
+            const baseUser = { id: isOwnerAcc ? OWNER_ID : supaUser.id, name: supaUser.user_metadata?.full_name || supaUser.user_metadata?.name || (isOwnerAcc ? 'أبو ساره' : resolvedEmail.split('@')[0]), email: resolvedEmail };
+            const savedRec = upsertLocalUser(baseUser); currentUser = { ...baseUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended };
+            localStorage.setItem('falcon_user', JSON.stringify(currentUser)); closeLoginModal(); renderAuthUI(); renderTournaments();
+            showToast(currentLang === 'ar' ? `أهلاً بك ${currentUser.name} في ديوانية مرقاب` : `Welcome ${currentUser.name} to Mirqab Lounge`, 'success');
+        }
+
+        async function logoutUser() { try { if (supabaseClient) await supabaseClient.auth.signOut(); } catch (_) {} currentUser = null; localStorage.removeItem('falcon_user'); closeDashboardModal(); closeApplyModal(); closeBookingModal(); renderAuthUI(); renderTournaments(); }
+
+        function applyLanguage() {
+            document.documentElement.lang = currentLang; document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-toggle-label').textContent = currentLang === 'ar' ? 'EN' : 'AR';
+            document.getElementById('dash-lang-label').textContent = currentLang === 'ar' ? 'English' : 'العربية';
+            if (currentLang === 'ar') {
+                document.getElementById('header-subtitle').textContent = 'مقهى ألعاب PC • بلايستيشن • غرف خاصة • طاولات بلوت';
+                document.getElementById('header-book-btn').textContent = 'احجز جلسة';
+                document.getElementById('hero-badge').textContent = 'ديوانية مرقاب | Mirqab Lounge — Lounge & Arena';
+                document.getElementById('hero-title').innerHTML = 'أهلاً بك في <span class="text-transparent bg-clip-text bg-gradient-to-l from-[#f0d09d] via-[#d9a760] to-[#9b6b32]">ديوانية مرقاب | Mirqab Lounge</span>';
+                document.getElementById('hero-desc').textContent = 'مقهى متكامل لألعاب الكمبيوتر (PC)، جلسات البلايستيشن، الغرف الخاصة، وطاولات البلوت — وبطولات أسبوعية بمنافسات قوية.';
+                document.getElementById('lounge-status-title').lastElementChild.textContent = 'حالة الصالة والغرف والطاولات الآن';
+                document.getElementById('lounge-book-cta').textContent = 'حجز جلسة أو غرفة';
+                document.getElementById('tournaments-badge').textContent = 'قسم البطولات';
+                document.getElementById('tournaments-heading').innerHTML = 'البطولات المفتوحة للتسجيل — <span class="text-amber-300">ديوانية مرقاب | Mirqab Lounge</span>';
+                document.getElementById('tournaments-count-label').textContent = 'البطولات المتاحة:';
+                document.getElementById('champions-title').lastElementChild.textContent = 'قاعة أبطال ديوانية مرقاب';
+                document.getElementById('apply-modal-tag').textContent = 'قدّم الآن';
+                document.getElementById('apply-submit-btn').textContent = 'إرسال التقديم';
+                document.getElementById('dash-modal-title').textContent = 'لوحة تحكم ديوانية مرقاب | Mirqab Lounge';
+                document.getElementById('dash-modal-subtitle').textContent = 'سجل التقديمات (Log)، الحجوزات والتايمر، الصالة، البطولات، الفائزين، وروابط التواصل';
+            } else {
+                document.getElementById('header-subtitle').textContent = 'PC Gaming • PlayStation • Private Rooms • Baloot Tables';
+                document.getElementById('header-book-btn').textContent = 'Book Session';
+                document.getElementById('hero-badge').textContent = 'Mirqab Lounge | ديوانية مرقاب — Lounge & Arena';
+                document.getElementById('hero-title').innerHTML = 'Welcome to <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#f0d09d] via-[#d9a760] to-[#9b6b32]">Mirqab Lounge | ديوانية مرقاب</span>';
+                document.getElementById('hero-desc').textContent = 'A dedicated lounge for PC gaming, PlayStation, private rooms, and Baloot tables — with competitive tournaments.';
+                document.getElementById('lounge-status-title').lastElementChild.textContent = 'Live Lounge, Rooms & Tables Status';
+                document.getElementById('lounge-book-cta').textContent = 'Book Session or Room';
+                document.getElementById('tournaments-badge').textContent = 'Tournaments Section';
+                document.getElementById('tournaments-heading').innerHTML = 'Open Tournaments — <span class="text-amber-300">Mirqab Lounge | ديوانية مرقاب</span>';
+                document.getElementById('tournaments-count-label').textContent = 'Available Tournaments:';
+                document.getElementById('champions-title').lastElementChild.textContent = 'Mirqab Lounge Hall of Fame';
+                document.getElementById('apply-modal-tag').textContent = 'Apply Now';
+                document.getElementById('apply-submit-btn').textContent = 'Submit Application';
+                document.getElementById('dash-modal-title').textContent = 'Mirqab Lounge | ديوانية مرقاب Dashboard';
+                document.getElementById('dash-modal-subtitle').textContent = 'Applications Log, Bookings & Timer, Lounge, Tournaments, Champions & Socials';
+            }
+            renderBrandLogos(); renderRedOffersBanner(); renderEventCountdownBanner(); renderRulesModalList(); renderLoungeStatus(); renderChampions(); renderFooterLinks(); renderAuthUI(); renderTournaments();
+            if (document.getElementById('dashboard-modal').classList.contains('flex') && isStaff()) { renderDashboardSidebar(); renderDashboardTab(activeDashTab); }
+        }
+
+        function toggleLanguage() { currentLang = currentLang === 'ar' ? 'en' : 'ar'; localStorage.setItem('falcon_lang', currentLang); applyLanguage(); }
+
+        async function restoreSupabaseSession() {
+            if (!supabaseClient) return;
+            try {
+                const { data } = await supabaseClient.auth.getSession(); const supaUser = data?.session?.user;
+                if (supaUser) {
+                    const resolvedEmail = supaUser.email || ''; const isOwnerAcc = resolvedEmail.toLowerCase() === OWNER_EMAIL.toLowerCase() || supaUser.id === OWNER_ID;
+                    const baseUser = { id: isOwnerAcc ? OWNER_ID : supaUser.id, name: supaUser.user_metadata?.full_name || supaUser.user_metadata?.name || (isOwnerAcc ? 'أبو ساره' : (resolvedEmail ? resolvedEmail.split('@')[0] : 'زائر')), email: resolvedEmail };
+                    const savedRec = upsertLocalUser(baseUser); currentUser = { ...baseUser, id: savedRec.id, role: savedRec.role, suspended: savedRec.suspended };
+                    localStorage.setItem('falcon_user', JSON.stringify(currentUser)); renderAuthUI(); renderTournaments();
+                }
+            } catch (_) {}
+        }
+
+        visitorsCount += 1; persistLocalState(); startBookingTimerWatcher(); renderBrandLogos(); renderRulesModalList(); renderEventCountdownBanner(); applyLanguage(); updateDashboardStats(); restoreSupabaseSession(); loadStateFromCloud();
+
+        (function () {
+            const banner = document.getElementById('fc-countdown-banner'); if (!banner) return;
+            const categoryBar = document.querySelector('[class*="category"], .pc-gaming, .playstation')?.closest('div') || document.querySelector('header, nav');
+            const targetParent = categoryBar?.parentElement || banner.parentElement;
+            let btn = document.getElementById('fc-timer-alert-btn');
+            if (!btn) { btn = document.createElement('button'); btn.id = 'fc-timer-alert-btn'; btn.type = 'button'; btn.innerHTML = '<i class="fa-solid fa-stopwatch"></i><span>تنبيه بطولة</span>'; }
+            if (categoryBar && categoryBar.nextSibling) categoryBar.parentNode.insertBefore(btn, categoryBar.nextSibling); else if (targetParent) targetParent.appendChild(btn);
+            let closeBtn = document.getElementById('fc-timer-close-btn');
+            if (!closeBtn) { closeBtn = document.createElement('button'); closeBtn.id = 'fc-timer-close-btn'; closeBtn.type = 'button'; closeBtn.textContent = '✕'; banner.appendChild(closeBtn); }
+            btn.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (!isCountdownOrTournamentAlertActive()) { syncAlertVisibility(); return; } banner.classList.toggle('is-open'); syncAlertVisibility(); };
+            const closeBanner = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } banner.classList.remove('is-open', 'is-active'); banner.dataset.lastDisplay = 'none'; banner.style.setProperty('display', 'none', 'important'); };
+            closeBtn.onclick = closeBanner; closeBtn.addEventListener('touchend', closeBanner, { passive: false });
+            syncAlertVisibility();
+        })();
+    </script>
+
+    <!-- شاشة البداية والتحميل (قطرة واضحة من فتحة الدلة بدون شريط) -->
+    <div id="mirqab-splash" class="splash" aria-hidden="true">
+        <div class="splash-content">
+            <div class="man-wrap">
+                <img src="welcome-man.png" alt="ديوانية مرقاب" class="man-img" />
+                <svg class="coffee-drop-svg" viewBox="0 0 24 36" aria-hidden="true">
+                    <path
+                        d="M12 2 C12 2 3 15.5 3 23.5 C3 29.2 7.1 33.5 12 33.5 C16.9 33.5 21 29.2 21 23.5 C21 15.5 12 2 12 2 Z"
+                        fill="#c48a28"
+                        stroke="#2b1906"
+                        stroke-width="2.4"
+                        stroke-linejoin="round"
+                    />
+                    <ellipse cx="8.6" cy="22.5" rx="2.1" ry="4.6" transform="rotate(-14 8.6 22.5)" fill="#f6d57a" />
+                </svg>
+            </div>
+            <p id="mirqab-loader-text" class="loader-text">جاري التحميل...</p>
+        </div>
+    </div>
+
+    <style>
+        #mirqab-splash.splash {
+            position: fixed;
+            inset: 0;
+            z-index: 2147483647;
+            background: #0a0b0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+        #mirqab-splash.splash.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #mirqab-splash .splash-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            width: 100%;
+            max-width: 340px;
+            padding: 0 20px;
+        }
+        #mirqab-splash .man-wrap {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            width: 260px;
+            max-width: 80vw;
+        }
+        #mirqab-splash .man-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+        }
+        #mirqab-splash .coffee-drop-svg {
+            position: absolute;
+            top: 53.5%;
+            left: 42.5%;
+            width: 14px;
+            height: 21px;
+            opacity: 1;
+            pointer-events: none;
+            filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.75));
+            animation: mirqabDropClear 1.25s cubic-bezier(0.45, 0, 0.85, 0.6) infinite;
+        }
+        #mirqab-splash .loader-text {
+            margin: 0;
+            color: #f3e5c2;
+            font-size: 1rem;
+            letter-spacing: 0.3px;
+            text-align: center;
+        }
+        @keyframes mirqabDropClear {
+            0% { opacity: 1; transform: translateY(0) scale(0.85); }
+            72% { opacity: 1; transform: translateY(44px) scale(1); }
+            88% { opacity: 0; transform: translateY(52px) scale(0.75); }
+            100% { opacity: 0; transform: translateY(0) scale(0.85); }
+        }
+    </style>
+
+    <script>
+        (function () {
+            const splash = document.getElementById("mirqab-splash");
+            const label = document.getElementById("mirqab-loader-text");
+            if (!splash) return;
+
+            const start = Date.now();
+            const minShowMs = 2400;
+
+            const slowTimer = setTimeout(() => {
+                if (label) label.textContent = "الشبكة بطيئة شوي... لحظة وتفتح";
+            }, 3500);
+
+            function closeSplash() {
+                const elapsed = Date.now() - start;
+                const wait = Math.max(0, minShowMs - elapsed);
+                setTimeout(() => {
+                    clearTimeout(slowTimer);
+                    splash.classList.add("hide");
+                    setTimeout(() => splash.remove(), 500);
+                }, wait);
+            }
+
+            if (document.readyState === "complete") {
+                closeSplash();
+            } else {
+                window.addEventListener("load", closeSplash, { once: true });
+                setTimeout(closeSplash, 6000);
+            }
+        })();
+    </script>
+
+    <script>
+        (function () {
             if (!sbReset) return;
             const forgotMsg = document.getElementById("forgot-msg");
             const authStatus = document.getElementById("auth-status");
@@ -1226,9 +1590,11 @@
                     if (forgotMsg) forgotMsg.textContent = "اكتب البريد الإلكتروني أولاً.";
                     return;
                 }
+
                 const { error } = await sbReset.auth.resetPasswordForEmail(email, {
                     redirectTo: "https://mddbadr-art.github.io/Falcon-Corner-/"
                 });
+
                 if (error) {
                     if (forgotMsg) {
                         forgotMsg.textContent = /rate limit/i.test(error.message)
@@ -1237,6 +1603,7 @@
                     }
                     return;
                 }
+
                 if (forgotMsg) forgotMsg.textContent = "تم إرسال رمز الاستعادة إلى بريدك الإلكتروني.";
                 startForgotCooldown(60);
                 document.getElementById("otp-step")?.classList.remove("hidden");
@@ -1249,7 +1616,13 @@
                     if (forgotMsg) forgotMsg.textContent = "أدخل البريد ورمز التحقق.";
                     return;
                 }
-                const { error } = await sbReset.auth.verifyOtp({ email, token, type: "recovery" });
+
+                const { error } = await sbReset.auth.verifyOtp({
+                    email,
+                    token,
+                    type: "recovery"
+                });
+
                 if (error) {
                     if (forgotMsg) {
                         forgotMsg.textContent = /rate limit/i.test(error.message)
@@ -1260,6 +1633,7 @@
                     }
                     return;
                 }
+
                 if (forgotMsg) forgotMsg.textContent = "تم التحقق، أدخل كلمة المرور الجديدة.";
                 document.getElementById("reset-step")?.classList.remove("hidden");
             });
@@ -1270,25 +1644,21 @@
                     if (authStatus) authStatus.textContent = "كلمة المرور لازم تكون 6 أحرف على الأقل.";
                     return;
                 }
+
                 const { error } = await sbReset.auth.updateUser({ password });
                 if (authStatus) {
-                    if (!error) authStatus.textContent = "تم تحديث كلمة المرور بنجاح.";
-                    else if (/weak|password/i.test(error.message)) authStatus.textContent = "كلمة المرور ضعيفة أو غير صالحة.";
-                    else if (/session|auth/i.test(error.message)) authStatus.textContent = "انتهت جلسة التحقق، أعد إدخال رمز التحقق.";
-                    else authStatus.textContent = "تعذر تحديث كلمة المرور، حاول مرة أخرى.";
+                    if (!error) {
+                        authStatus.textContent = "تم تحديث كلمة المرور بنجاح.";
+                    } else if (/weak|password/i.test(error.message)) {
+                        authStatus.textContent = "كلمة المرور ضعيفة أو غير صالحة.";
+                    } else if (/session|auth/i.test(error.message)) {
+                        authStatus.textContent = "انتهت جلسة التحقق، أعد إدخال رمز التحقق.";
+                    } else {
+                        authStatus.textContent = "تعذر تحديث كلمة المرور، حاول مرة أخرى.";
+                    }
                 }
             });
         })();
-
-        renderBrandLogos();
-        renderRedOffersBanner();
-        renderEventCountdownBanner();
-        renderRulesModalList();
-        renderLoungeStatus();
-        renderChampions();
-        renderFooterLinks();
-        startBookingTimerWatcher();
-        loadStateFromCloud();
     </script>
 </body>
 </html>
