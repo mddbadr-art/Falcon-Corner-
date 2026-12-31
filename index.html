@@ -471,25 +471,28 @@
                 <button type="button" id="mode-signup-btn" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-xs font-bold text-slate-300">إنشاء حساب جديد</button>
             </div>
             <form onsubmit="handleAuthSubmit(event)" class="space-y-4 text-start">
-                <div id="signup-name-group" class="hidden"><label class="block text-xs font-bold text-slate-300 mb-1.5">الاسم الكامل *</label><input type="text" id="auth-name" placeholder="مثال: أبو ساره" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none"></div>
-                <div><label class="block text-xs font-bold text-slate-300 mb-1.5">البريد الإلكتروني *</label><input type="email" id="auth-email" required placeholder="example@gmail.com" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none"></div>
-                <div><label class="block text-xs font-bold text-slate-300 mb-1.5">كلمة المرور *</label><input type="password" id="auth-password" required minlength="6" placeholder="6 أحرف أو أرقام على الأقل" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none"></div>
-                <div class="flex justify-end gap-2 pt-3 border-t border-white/10">
-                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl bg-white/5 text-sm font-bold text-slate-300">إلغاء</button>
-                    <button type="submit" id="auth-submit-btn" class="px-6 py-2 rounded-xl bg-[#d9a760] hover:bg-[#e6be82] text-[#140e09] text-sm font-extrabold">دخول</button>
-                </div>
-            </form>
+  <div id="signup-name-group" class="hidden"><label class="block text-xs font-bold text-slate-300 mb-1.5">الاسم الكامل *</label><input type="text" id="auth-name" placeholder="مثال: أبو ساره" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none"></div>
+  <div><label class="block text-xs font-bold text-slate-300 mb-1.5">البريد الإلكتروني *</label><input type="email" id="auth-email" required placeholder="example@gmail.com" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none"></div>
+  <div><label class="block text-xs font-bold text-slate-300 mb-1.5">كلمة المرور *</label><input type="password" id="auth-password" required minlength="6" placeholder="6 أحرف أو أرقام على الأقل" class="w-full bg-black border border-white/20 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white outline-none"><small class="block mt-1 text-[11px] text-slate-400">الحد الأدنى 6 خانات؛ يُفضّل مزيج من أحرف وأرقام.</small></div>
+  <div class="flex justify-end gap-2 pt-3 border-t border-white/10">
+    <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl bg-white/5 text-sm font-bold text-slate-300">إلغاء</button>
+    <button type="submit" id="auth-submit-btn" class="px-6 py-2 rounded-xl bg-[#d9a760] hover:bg-[#e6be82] text-[#140e09] text-sm font-extrabold">دخول</button>
+  </div>
+</form>
 
-  <div class="mt-4 pt-3 border-t border-white/10">
-    <button type="button" onclick="document.getElementById('forgot-box').classList.toggle('hidden')" class="text-xs text-amber-400 hover:underline">
-      نسيت كلمة المرور؟
-    </button>
+<div id="forgot-wrap" class="mt-4 pt-3 border-t border-white/10">
+  <button type="button" onclick="document.getElementById('forgot-box').classList.toggle('hidden')" class="text-xs text-amber-400 hover:underline">
+    نسيت كلمة المرور؟
+  </button>
+</div>
 
-    <div id="forgot-box" class="hidden mt-3 space-y-2">
-      <input id="forgot-input" type="email" placeholder="example@gmail.com" class="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-sm text-white" />
-      <button id="forgot-send" type="button" class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-black text-xs font-extrabold">
-        إرسال رمز الاستعادة
-      </button>
+<div id="forgot-box" class="hidden mt-3 space-y-2">
+  <input id="forgot-input" type="email" placeholder="example@gmail.com" class="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-sm text-white" />
+  <button id="forgot-send" type="button" class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-black text-xs font-extrabold">
+    إرسال رمز الاستعادة
+  </button>
+</div>
+
 
       <div id="otp-step" class="hidden space-y-2 pt-2">
         <input id="otp-input" type="text" inputmode="numeric" placeholder="رمز التحقق (6 أرقام)" class="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-sm text-white" />
@@ -1207,10 +1210,14 @@
             }
         }
         function switchAuthMode(mode) {
-            authMode = mode; const loginBtn = document.getElementById('mode-login-btn'); const signupBtn = document.getElementById('mode-signup-btn');
-            const nameGroup = document.getElementById('signup-name-group'); const title = document.getElementById('auth-modal-title'); const submitBtn = document.getElementById('auth-submit-btn');
-            if (mode === 'login') { loginBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]'; signupBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300'; nameGroup.classList.add('hidden'); title.textContent = currentLang === 'ar' ? 'تسجيل الدخول' : 'Login'; submitBtn.textContent = currentLang === 'ar' ? 'دخول' : 'Login'; }
-            else { signupBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]'; loginBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300'; nameGroup.classList.remove('hidden'); title.textContent = currentLang === 'ar' ? 'إنشاء حساب جديد' : 'Create Account'; submitBtn.textContent = currentLang === 'ar' ? 'إنشاء الحساب' : 'Sign Up'; }
+  authMode = mode; const loginBtn = document.getElementById('mode-login-btn'); const signupBtn = document.getElementById('mode-signup-btn');
+  const nameGroup = document.getElementById('signup-name-group'); const title = document.getElementById('auth-modal-title'); const submitBtn = document.getElementById('auth-submit-btn');
+  const forgotWrap = document.getElementById('forgot-wrap'); const forgotBox = document.getElementById('forgot-box'); const isLogin = mode === 'login';
+  if (isLogin) { loginBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]'; signupBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300'; nameGroup.classList.add('hidden'); title.textContent = currentLang === 'ar' ? 'تسجيل الدخول' : 'Login'; submitBtn.textContent = currentLang === 'ar' ? 'دخول' : 'Login'; }
+  else { signupBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-[#d9a760] text-[#140e09]'; loginBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300'; nameGroup.classList.remove('hidden'); title.textContent = currentLang === 'ar' ? 'إنشاء حساب جديد' : 'Create Account'; submitBtn.textContent = currentLang === 'ar' ? 'إنشاء الحساب' : 'Sign Up'; }
+  forgotWrap?.classList.toggle('hidden', !isLogin); if (!isLogin) forgotBox?.classList.add('hidden');
+}
+
         }
         function openLoginModal(mode = 'login') { switchAuthMode(mode); const m = document.getElementById('login-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
         function closeLoginModal() { const m = document.getElementById('login-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
