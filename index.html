@@ -1220,6 +1220,14 @@
                 }).join('') : `<div class="text-center py-6 text-slate-400 text-sm">لا يوجد مستخدمون مسجلون بعد.</div>`;
             }
         }
+        function openLoginModal(mode = 'login') {
+            if (typeof switchAuthMode === 'function') switchAuthMode(mode);
+            if (typeof resetAuthViews === 'function') resetAuthViews(mode);
+            const m = document.getElementById('login-modal');
+            if (!m) return;
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
 
         async function handleAuthSubmit(e) {
             e.preventDefault();
